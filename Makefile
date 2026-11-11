@@ -6,7 +6,7 @@ install:
 
 run:
 	@echo "Starting Pac Man..."
-	$(UV) run python -m $(PROJECT)
+	$(UV) run python -m $(PROJECT) config.json
 
 lint:
 	$(UV) run flake8 --exclude=.venv/ .

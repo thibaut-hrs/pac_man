@@ -3,10 +3,14 @@ name = "pac-man"
 version = "0.1.0"
 description = "Reproduction the famous arcade game Pac-man"
 readme = "README.md"
-requires-python = "==3.12.14"
+requires-python = ">=3.10"
 dependencies = [
     "pydantic>=2.7",
     "flake8==7.3.0",
     "mypy==2.3.0",
     "pygame>=2.6.1",
+    "mazegenerator",
 ]
+
+[tool.uv.sources]
+mazegenerator = { path = "mazegenerator-00001/mazegenerator-2.1.0-py3-none-any.whl" }

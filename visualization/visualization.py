@@ -1,0 +1,71 @@
+import pygame
+from pydantic import BaseModel
+from utils.check_wall import _has_W_wall, _has_S_wall, _has_N_wall, _has_E_wall
+
+class Design:
+	def __init__(self) -> None:
+		self.font = pygame.font.SysFont("Arial", 24)
+		self.text_color = (255, 255, 255)
+		
+		self.bg_image = pygame.image.load("assets/background.jpg")
+
+class BasicDataScreen(BaseModel):
+	screen_height: int = 1000
+	screen_width: int = 1600
+	padding: int = 150
+
+
+
+def main_visual(maze: list[list[int]]):
+	row_len = len(maze)
+	col_len = len(maze[0])
+	pygame.init()
+	screen_data = BasicDataScreen()
+	design = Design()
+	
+	available_height = screen_data.screen_height - (screen_data.padding * 2)
+	available_width = screen_data.screen_width - (screen_data.padding * 2)
+	cell_size_from_height = available_height / row_len
+	cell_size_from_width = available_width / col_len
+	cell_size = min(cell_size_from_height, cell_size_from_width)
+	line_size = (4 if row_len < 10 else
+		(3 if row_len < 20 else 2))
+
+	clock = pygame.time.Clock()
+	screen = pygame.display.set_mode((screen_data.screen_width, screen_data.screen_height))
+	pygame.display.set_caption("Pac-man")
+	running = True
+	while running:
+		mouse_pos = pygame.mouse.get_pos()
+		for event in pygame.event.get():
+			if event.type == pygame.QUIT:
+				running = False
+				break
+
+		bg_image = pygame.transform.scale(
+										design.bg_image,
+										(screen_data.screen_width,
+										screen_data.screen_height)
+										)
+		screen.blit(bg_image, (0, 0))
+
+		for row in range(row_len):
+			for col in range(col_len):
+				x = ((screen_data.screen_width - cell_size * col_len) / 2) + cell_size * col
+				y = ((screen_data.screen_height - cell_size * row_len) / 2) + cell_size * row
+
+				if _has_N_wall(maze[row][col]):
+					pygame.draw.line(screen, "green", (x, y), (x + cell_size, y), line_size)
+
+				if _has_S_wall(maze[row][col]):
+					pygame.draw.line(screen, "green", (x, y + cell_size), (x + cell_size, y + cell_size), line_size)
+
+				if _has_W_wall(maze[row][col]):
+					pygame.draw.line(screen, "green", (x, y), (x, y + cell_size), line_size)
+
+				if _has_E_wall(maze[row][col]):
+					pygame.draw.line(screen, "green", (x + cell_size, y), (x + cell_size, y + cell_size), line_size)
+
+		pygame.display.flip()
+		clock.tick(60)
+	pygame.quit()
