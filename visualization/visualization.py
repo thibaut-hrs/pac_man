@@ -39,7 +39,7 @@ def main_visual(maze: list[list[int]]):
 
     player_start = get_player_start(maze)
     player = Player(player_start)
-    pacgums = PacgumManager(maze, player_start)
+    pacgums = PacgumManager(maze, player_start, ratio=0.7)
 
     clock = pygame.time.Clock()
     screen = pygame.display.set_mode((screen_data.screen_width, screen_data.screen_height))
@@ -53,11 +53,11 @@ def main_visual(maze: list[list[int]]):
                 running = False
                 break
 
-        previous_position = (player.row, player.col)
+            previous_position = (player.row, player.col)
 
-        player.handle_input(event, maze)
+            player.handle_input(event, maze)
 
-        current_position = (player.row, player.col)
+            current_position = (player.row, player.col)
 
         if current_position != previous_position:
             if pacgums.collect(current_position):

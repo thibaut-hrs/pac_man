@@ -1,4 +1,5 @@
 import pygame
+import random
 
 
 class PacgumManager:
@@ -6,8 +7,10 @@ class PacgumManager:
         self,
         maze: list[list[int]],
         player_start: tuple[int, int],
+        ratio: float = 0.5
     ) -> None:
         self.pacgums: set[tuple[int, int]] = set()
+        self.ratio = ratio
         self.generate(maze, player_start)
 
     def generate(
@@ -17,9 +20,15 @@ class PacgumManager:
     ) -> None:
         for row in range(len(maze)):
             for col in range(len(maze[0])):
-                if maze[row][col] != 15:
-                    if (row, col) != player_start:
-                        self.pacgums.add((row, col))
+                if maze[row][col] == 15:
+                    continue
+
+                if (row, col) == player_start:
+                    continue
+
+                if random.random() < self.ratio:
+                    self.pacgums.add((row, col))
+
 
     def collect(self, player_position: tuple[int, int]) -> bool:
         if player_position in self.pacgums:
