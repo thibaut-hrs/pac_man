@@ -1,5 +1,6 @@
 UV = uv
 PROJECT = pac_man
+F ?= .
 
 install:
 	$(UV) sync
@@ -9,8 +10,8 @@ run:
 	$(UV) run python -m $(PROJECT) config.json
 
 lint:
-	$(UV) run flake8 --exclude=.venv/ .
-	$(UV) run mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	$(UV) run flake8 --exclude=.venv/ $(F)
+	$(UV) run mypy $(F) --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 debug:
 	$(UV) run python -m pdb $(PROJECT)
