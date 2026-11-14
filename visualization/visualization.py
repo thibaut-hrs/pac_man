@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from utils.check_wall import _has_W_wall, _has_S_wall, _has_N_wall, _has_E_wall
 from utils.get_player_start import get_player_start
 from game.player import Player
+from game.pacgums import PacgumManager
 
 class Design:
     def __init__(self) -> None:
@@ -36,7 +37,9 @@ def main_visual(maze: list[list[int]]):
     offset_x = (screen_data.screen_width - cell_size * col_len) / 2
     offset_y = (screen_data.screen_height - cell_size * row_len) / 2
 
-    player = Player(get_player_start(maze))
+    player_start = get_player_start(maze)
+    player = Player(player_start)
+    pacgums = PacgumManager(maze, player_start)
 
     clock = pygame.time.Clock()
     screen = pygame.display.set_mode((screen_data.screen_width, screen_data.screen_height))
@@ -50,8 +53,15 @@ def main_visual(maze: list[list[int]]):
                 running = False
                 break
 
-            player.handle_input(event, maze)
+        previous_position = (player.row, player.col)
 
+        player.handle_input(event, maze)
+
+        current_position = (player.row, player.col)
+
+        if current_position != previous_position:
+            if pacgums.collect(current_position):
+                print("Pacgum collected!")
 
         bg_image = pygame.transform.scale(
                                         design.bg_image,
@@ -76,6 +86,13 @@ def main_visual(maze: list[list[int]]):
 
                 if _has_E_wall(maze[row][col]):
                     pygame.draw.line(screen, "green", (x + cell_size, y), (x + cell_size, y + cell_size), line_size)
+
+        pacgums.draw(
+            screen,
+            cell_size,
+            offset_x,
+            offset_y,
+        )
 
         player.draw(
             screen,
