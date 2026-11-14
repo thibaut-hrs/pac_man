@@ -60,8 +60,13 @@ def main_visual(maze: list[list[int]]):
             current_position = (player.row, player.col)
 
         if current_position != previous_position:
-            if pacgums.collect(current_position):
+            collected = pacgums.collect(current_position)
+
+            if collected == "normal":
                 print("Pacgum collected!")
+
+            elif collected == "super":
+                print("Super pacgum collected!")
 
         bg_image = pygame.transform.scale(
                                         design.bg_image,
