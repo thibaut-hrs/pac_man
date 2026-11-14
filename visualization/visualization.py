@@ -1,9 +1,12 @@
 import pygame
 from pydantic import BaseModel
+from get_data.parsing_config import BasicData
 from utils.check_wall import _has_W_wall, _has_S_wall, _has_N_wall, _has_E_wall
 from utils.get_player_start import get_player_start
 from game.player import Player
 from game.pacgums import PacgumManager
+from game.score import ScoreManager
+
 
 class Design:
     def __init__(self) -> None:
@@ -18,8 +21,16 @@ class BasicDataScreen(BaseModel):
     padding: int = 150
 
 
+def draw_score(
+    screen: pygame.Surface,
+    font: pygame.font.Font,
+    score: int,
+) -> None:
+    text = font.render(f"Score: {score}", True, (255, 255, 255))
+    screen.blit(text, (20, 20))
 
-def main_visual(maze: list[list[int]]):
+
+def main_visual(maze: list[list[int]], data: BasicData):
     row_len = len(maze)
     col_len = len(maze[0])
     pygame.init()
@@ -40,6 +51,11 @@ def main_visual(maze: list[list[int]]):
     player_start = get_player_start(maze)
     player = Player(player_start)
     pacgums = PacgumManager(maze, player_start, ratio=0.7)
+    score_manager = ScoreManager(
+        data.points_per_pacgum,
+        data.points_per_super_pacgum,
+        data.points_per_ghost
+    )
 
     clock = pygame.time.Clock()
     screen = pygame.display.set_mode((screen_data.screen_width, screen_data.screen_height))
@@ -62,11 +78,8 @@ def main_visual(maze: list[list[int]]):
         if current_position != previous_position:
             collected = pacgums.collect(current_position)
 
-            if collected == "normal":
-                print("Pacgum collected!")
-
-            elif collected == "super":
-                print("Super pacgum collected!")
+            if collected is not None:
+                score_manager.collect_pacgum(collected)
 
         bg_image = pygame.transform.scale(
                                         design.bg_image,
@@ -104,6 +117,12 @@ def main_visual(maze: list[list[int]]):
             cell_size,
             offset_x,
             offset_y,
+        )
+
+        draw_score(
+            screen,
+            design.font,
+            score_manager.score,
         )
 
         pygame.display.flip()
