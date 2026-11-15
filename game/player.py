@@ -17,7 +17,7 @@ class Player:
 
         self.color = (255, 255, 0)
 
-        self.speed = 5.0
+        self.speed = 4.0
 
         self.direction = None
         self.next_direction = None
@@ -111,6 +111,9 @@ class Player:
             else:
                 distance = (self.col + 1.5) - self.x
 
+            if distance <= 0:
+                break
+
             step = min(remaining_distance, distance)
 
             # Move Pac-Man
@@ -164,7 +167,7 @@ class Player:
         target_row = round(self.y - 0.5)
 
         # Check if Pac-Man is aligned with a cell center
-        tolerance = 0.03
+        tolerance = 0.1
 
         if abs(self.x - (target_col + 0.5)) > tolerance:
             return False
@@ -182,7 +185,10 @@ class Player:
         if not can_turn:
             return False
 
-        # Snap to the cell center
+        # Synchronize logical and graphical positions
+        self.row = target_row
+        self.col = target_col
+
         self.x = target_col + 0.5
         self.y = target_row + 0.5
 
