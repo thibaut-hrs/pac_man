@@ -4,7 +4,7 @@ from collections import deque
 import pygame
 
 class Ghost(ABC):
-    def __init__(self, maze, start_x, start_y, color) -> None:
+    def __init__(self, maze, start_x, start_y, color, speed) -> None:
         self.map_width = len(maze[0])
         self.map_height = len(maze)
         self.maze = maze
@@ -12,6 +12,7 @@ class Ghost(ABC):
         self.y = start_y
         self.path = ""
         self.color = color
+        self.speed = speed
 
     def get_way(self, target_x: int, target_y: int) -> str | None:
         moves = [(0, -1, 1, 'N'), (1, 0, 2, 'E'),
@@ -95,7 +96,7 @@ class Ghost(ABC):
 
 class RedGhost(Ghost):
     def __init__(self, maze) -> None:
-        super().__init__(maze, start_x=len(maze) - 2, start_y=len(maze) - 1, color=(255, 0, 0))
+        super().__init__(maze, start_x=len(maze) - 2, start_y=len(maze) - 1, color=(255, 0, 0), speed = 4.0)
 
     def get_target(self, player_x, player_y) -> tuple[int, int]:
         return (player_x, player_y)
@@ -109,7 +110,7 @@ class RedGhost(Ghost):
 
 class BlueGhost(Ghost):
     def __init__(self, maze) -> None:
-        super().__init__(maze, start_x=1, start_y=0, color=(0, 0, 255))
+        super().__init__(maze, start_x=1, start_y=0, color=(0, 0, 255), speed = 3.0)
 
     def get_target(self, player_x, player_y) -> tuple[int, int]:
         return (player_x + 2, player_y)
@@ -117,15 +118,15 @@ class BlueGhost(Ghost):
 
 class GreenGhost(Ghost):
     def __init__(self, maze) -> None:
-        super().__init__(maze, start_x=0, start_y=len(maze[0]) - 2, color=(0, 255, 0))
+        super().__init__(maze, start_x=0, start_y=len(maze[0]) - 2, color=(0, 255, 0), speed = 4.0)
 
     def get_target(self, player_x, player_y) -> tuple[int, int]:
-        return (player_x + 2, player_y)
+        return (player_x + 2, player_y + 2)
 
 
 class YellowGhost(Ghost):
     def __init__(self, maze) -> None:
-        super().__init__(maze, start_x=len(maze) - 1, start_y=1, color=(255, 255, 10))
+        super().__init__(maze, start_x=len(maze) - 1, start_y=1, color=(255, 255, 10), speed = 4.0)
 
     def get_target(self, player_x, player_y) -> tuple[int, int]:
-        return (player_x + 2, player_y)
+        return (player_x + 5, player_y + 5)
