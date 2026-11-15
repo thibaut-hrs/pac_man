@@ -28,6 +28,32 @@ class Player:
 
         return row, col
 
+    def get_distance_to_next_center(self) -> float:
+        if self.direction == "UP":
+            return self.y - (self.row - 0.5)
+
+        if self.direction == "DOWN":
+            return (self.row + 1.5) - self.y
+
+        if self.direction == "LEFT":
+            return self.x - (self.col - 0.5)
+
+        if self.direction == "RIGHT":
+            return (self.col + 1.5) - self.x
+
+        return 0.0
+
+    def is_at_cell_center(self) -> bool:
+        target_col = round(self.x - 0.5)
+        target_row = round(self.y - 0.5)
+
+        tolerance = 0.1
+
+        return (
+            abs(self.x - (target_col + 0.5)) <= tolerance
+            and abs(self.y - (target_row + 0.5)) <= tolerance
+        )
+
     def can_move(
         self,
         maze: list[list[int]],
@@ -57,25 +83,15 @@ class Player:
 
         return False
 
-    def move(
-        self,
-        maze: list[list[int]],
-        direction: str,
-    ) -> None:
-        if not self.can_move(maze, self.row, self.col, direction):
-            return
-
-        if direction == "UP":
-            self.row -= 1
-
-        elif direction == "DOWN":
-            self.row += 1
-
-        elif direction == "LEFT":
-            self.col -= 1
-
-        elif direction == "RIGHT":
-            self.col += 1
+    def move_distance(self, distance: float) -> None:
+        if self.direction == "UP":
+            self.y -= distance
+        elif self.direction == "DOWN":
+            self.y += distance
+        elif self.direction == "LEFT":
+            self.x -= distance
+        elif self.direction == "RIGHT":
+            self.x += distance
 
     def update(
         self,
@@ -101,30 +117,14 @@ class Player:
                 self.direction = None
                 break
 
-            # Distance to the next cell center
-            if self.direction == "UP":
-                distance = self.y - (self.row - 0.5)
-            elif self.direction == "DOWN":
-                distance = (self.row + 1.5) - self.y
-            elif self.direction == "LEFT":
-                distance = self.x - (self.col - 0.5)
-            else:
-                distance = (self.col + 1.5) - self.x
-
+            distance = self.get_distance_to_next_center()
             if distance <= 0:
                 break
 
             step = min(remaining_distance, distance)
 
             # Move Pac-Man
-            if self.direction == "UP":
-                self.y -= step
-            elif self.direction == "DOWN":
-                self.y += step
-            elif self.direction == "LEFT":
-                self.x -= step
-            elif self.direction == "RIGHT":
-                self.x += step
+            self.move_distance(step)
 
             remaining_distance -= step
 
@@ -162,18 +162,11 @@ class Player:
         if self.next_direction is None:
             return False
 
-        # Determine the nearest cell center
+        if not self.is_at_cell_center():
+            return False
+
         target_col = round(self.x - 0.5)
         target_row = round(self.y - 0.5)
-
-        # Check if Pac-Man is aligned with a cell center
-        tolerance = 0.1
-
-        if abs(self.x - (target_col + 0.5)) > tolerance:
-            return False
-
-        if abs(self.y - (target_row + 0.5)) > tolerance:
-            return False
 
         can_turn = self.can_move(
             maze,
