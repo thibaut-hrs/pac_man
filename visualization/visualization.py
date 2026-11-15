@@ -1,3 +1,4 @@
+from game.ghosts import RedGhost, YellowGhost, GreenGhost, BlueGhost
 from visualization.visual_data import Design, ScreenLayout
 from utils.get_player_start import get_player_start
 from visualization.draw import draw_maze, draw_score
@@ -21,7 +22,11 @@ def main_visual(maze: list[list[int]], data: BasicData):
 		data.points_per_super_pacgum,
 		data.points_per_ghost
 	)
-
+	red_ghost = RedGhost(maze)
+	blue_ghost = BlueGhost(maze)
+	green_ghost = GreenGhost(maze)
+	yellow_ghost = YellowGhost(maze)
+	
 	clock = pygame.time.Clock()
 	screen = pygame.display.set_mode((layout.screen_width, layout.screen_height))
 	pygame.display.set_caption("Pac-man")
@@ -78,6 +83,34 @@ def main_visual(maze: list[list[int]], data: BasicData):
 			design.font,
 			score_manager.score,
 		)
+
+		red_ghost.draw(
+			screen,
+			layout,
+			player.col,
+			player.row
+		)
+
+		blue_ghost.draw(
+			screen,
+			layout,
+			player.col,
+			player.row
+		)
+		
+		green_ghost.draw(
+			screen,
+			layout,
+			player.col,
+			player.row
+		)
+		yellow_ghost.draw(
+			screen,
+			layout,
+			player.col,
+			player.row
+		)
+
 
 		pygame.display.flip()
 		clock.tick(60)
