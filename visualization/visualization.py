@@ -71,7 +71,7 @@ def main_visual(maze: list[list[int]], data: BasicData):
 
             previous_position = (player.row, player.col)
 
-            player.handle_input(event, maze)
+            player.handle_input(event)
 
             current_position = (player.row, player.col)
 
@@ -80,6 +80,9 @@ def main_visual(maze: list[list[int]], data: BasicData):
 
             if collected is not None:
                 score_manager.collect_pacgum(collected)
+
+        delta_time = clock.tick(60) / 1000
+        player.update(maze, delta_time)
 
         bg_image = pygame.transform.scale(
                                         design.bg_image,
@@ -126,5 +129,5 @@ def main_visual(maze: list[list[int]], data: BasicData):
         )
 
         pygame.display.flip()
-        clock.tick(60)
+
     pygame.quit()
