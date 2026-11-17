@@ -39,20 +39,18 @@ def main_visual(maze: list[list[int]], data: BasicData):
 				running = False
 				break
 
-			previous_position = (player.row, player.col)
-
 			player.handle_input(event)
-
-			current_position = (player.row, player.col)
-
-		if current_position != previous_position:
-			collected = pacgums.collect(current_position)
-
-			if collected is not None:
-				score_manager.collect_pacgum(collected)
 
 		delta_time = clock.tick(60) / 1000
 		player.update(maze, delta_time)
+
+		# Check pacgum collection
+		current_position = player.get_current_cell()
+
+		collected = pacgums.collect(current_position)
+
+		if collected is not None:
+			score_manager.collect_pacgum(collected)
 
 		bg_image = pygame.transform.scale(
 										design.bg_image,
@@ -91,30 +89,33 @@ def main_visual(maze: list[list[int]], data: BasicData):
 			screen,
 			layout,
 			player.col,
-			player.row
+			player.row,
+			delta_time
 		)
 
 		blue_ghost.draw(
 			screen,
 			layout,
 			player.col,
-			player.row
+			player.row,
+			delta_time
 		)
 
 		green_ghost.draw(
 			screen,
 			layout,
 			player.col,
-			player.row
+			player.row,
+			delta_time
 		)
 
 		yellow_ghost.draw(
 			screen,
 			layout,
 			player.col,
-			player.row
+			player.row,
+			delta_time
 		)
 
 		pygame.display.flip()
-		clock.tick(60)
 	pygame.quit()
