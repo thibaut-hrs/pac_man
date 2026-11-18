@@ -4,7 +4,7 @@ from collections import deque
 import pygame
 
 class Ghost(ABC):
-    def __init__(self, maze, col, row, color, speed, target_offset) -> None:
+    def __init__(self, maze, col, row, color, speed) -> None:
         self.map_width = len(maze[0])
         self.map_height = len(maze)
         self.maze = maze
@@ -19,12 +19,10 @@ class Ghost(ABC):
         self.speed = speed
 
         self.direction = ""
-        self.target_offset = target_offset
 
     def get_target(self, target_x, target_y) -> tuple[int, int]:
-        dx, dy = self.target_offset
-        target_x = max(0, min(target_x + dx, self.map_width - 1))
-        target_y = max(0, min(target_y + dy, self.map_height - 1))
+        target_x = max(0, min(target_x, self.map_width - 1))
+        target_y = max(0, min(target_y, self.map_height - 1))
         return (target_x, target_y)
 
     def get_direction(self, target_x: int, target_y: int) -> str | None:
@@ -146,25 +144,25 @@ class Ghost(ABC):
             screen,
             self.color,
             (int(center_x), int(center_y)),
-            radius,
+            radius
         )
 
 
 class RedGhost(Ghost):
     def __init__(self, maze) -> None:
-        super().__init__(maze, col=len(maze[1]) - 2, row=len(maze) - 1, color=(255, 0, 0), speed = 3.0, target_offset=(0, 0))
+        super().__init__(maze, col=len(maze[1]) - 2, row=len(maze) - 1, color=(255, 0, 0), speed = 3.0)
 
 
 class BlueGhost(Ghost):
     def __init__(self, maze) -> None:
-        super().__init__(maze, col=1, row=0, color=(0, 0, 255), speed = 3.0, target_offset=(2, 0))
+        super().__init__(maze, col=1, row=0, color=(0, 0, 255), speed = 3.0)
 
 
-class GreenGhost(Ghost):
+class PinkGhost(Ghost):
     def __init__(self, maze) -> None:
-        super().__init__(maze, col=0, row=len(maze) - 2, color=(0, 255, 0), speed = 4.0, target_offset=(2, 2))
+        super().__init__(maze, col=0, row=len(maze) - 2, color=(255, 192, 203), speed = 4.0)
 
 
-class YellowGhost(Ghost):
+class OrangeGhost(Ghost):
     def __init__(self, maze) -> None:
-        super().__init__(maze, col=len(maze[0]) - 1, row=1, color=(255, 255, 10), speed = 4.0, target_offset=(5, 5))
+        super().__init__(maze, col=len(maze[0]) - 1, row=1, color=(255, 165, 0), speed = 4.0)

@@ -1,11 +1,12 @@
-from game.ghosts import RedGhost, YellowGhost, GreenGhost, BlueGhost
+from game.ghosts import RedGhost, OrangeGhost, PinkGhost, BlueGhost
+from visualization.draw import draw_maze, draw_score, draw_lives
 from visualization.visual_data import Design, ScreenLayout
 from utils.get_player_start import get_player_start
-from visualization.draw import draw_maze, draw_score
 from get_data.parsing_config import BasicData
 from game.pacgums import PacgumManager
 from game.score import ScoreManager
 from game.player import Player
+import random
 import pygame
 
 
@@ -15,7 +16,7 @@ def main_visual(maze: list[list[int]], data: BasicData):
 	design = Design()
 
 	player_start = get_player_start(maze)
-	player = Player(player_start)
+	player = Player(player_start, 3)
 	pacgums = PacgumManager(maze, player_start, ratio=0.7)
 	score_manager = ScoreManager(
 		data.points_per_pacgum,
@@ -24,8 +25,9 @@ def main_visual(maze: list[list[int]], data: BasicData):
 	)
 	red_ghost = RedGhost(maze)
 	blue_ghost = BlueGhost(maze)
-	green_ghost = GreenGhost(maze)
-	yellow_ghost = YellowGhost(maze)
+	pink_ghost = PinkGhost(maze)
+	orange_ghost = OrangeGhost(maze)
+	ghosts = [red_ghost, blue_ghost, pink_ghost, orange_ghost]
 	
 	clock = pygame.time.Clock()
 	screen = pygame.display.set_mode((layout.screen_width, layout.screen_height))
@@ -51,6 +53,17 @@ def main_visual(maze: list[list[int]], data: BasicData):
 
 		if collected is not None:
 			score_manager.collect_pacgum(collected)
+
+		for ghost in ghosts:
+			if ghost.row == current_position[0] and ghost.col == current_position[1]:
+				player.lives -= 1
+				red_ghost = RedGhost(maze)
+				blue_ghost = BlueGhost(maze)
+				pink_ghost = PinkGhost(maze)
+				orange_ghost = OrangeGhost(maze)
+				player_start = get_player_start(maze)
+				player = Player(player_start, player.lives)
+				ghosts = [red_ghost, blue_ghost, pink_ghost, orange_ghost]
 
 		bg_image = pygame.transform.scale(
 										design.bg_image,
@@ -96,26 +109,47 @@ def main_visual(maze: list[list[int]], data: BasicData):
 		blue_ghost.draw(
 			screen,
 			layout,
-			player.col,
-			player.row,
+			player.col + (player.col - red_ghost.col),
+			player.row + (player.row - red_ghost.row),
 			delta_time
 		)
 
-		green_ghost.draw(
+		dx, dy = 0, 0
+		if player.direction == "UP":
+			dy = -4
+		elif player.direction == "DOWN":
+			dy = 4
+		elif player.direction == "LEFT":
+			dx = -4
+		elif player.direction == "RIGHT":
+			dx = 4
+
+		pink_ghost.draw(
 			screen,
 			layout,
-			player.col,
-			player.row,
+			player.col + dx,
+			player.row + dy,
 			delta_time
 		)
 
-		yellow_ghost.draw(
+		distance = ((orange_ghost.col - player.col) ** 2 + (orange_ghost.row - player.row) ** 2) ** 0.5
+		orange_ghost.draw(
 			screen,
 			layout,
-			player.col,
-			player.row,
+			player.col if distance > 4 else random.choice((0, layout.col_len)),
+			player.row if distance > 4 else random.choice((0, layout.row_len)),
 			delta_time
 		)
 
+		draw_lives(
+			screen,
+			layout,
+			player.lives
+		)
+		
+		if player.lives <= 0: # To change
+			running = False
+			print("You lost")
+		
 		pygame.display.flip()
 	pygame.quit()
