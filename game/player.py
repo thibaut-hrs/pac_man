@@ -95,12 +95,27 @@ class Player:
         elif self.direction == "RIGHT":
             self.x += distance
 
+    def advance_to_next_cell(self) -> None:
+        if self.direction == "UP":
+            self.row -= 1
+        elif self.direction == "DOWN":
+            self.row += 1
+        elif self.direction == "LEFT":
+            self.col -= 1
+        elif self.direction == "RIGHT":
+            self.col += 1
+
+        # Synchronize graphical position with logical position
+        self.x = self.col + 0.5
+        self.y = self.row + 0.5
+
     def update(
         self,
         maze: list[list[int]],
         delta_time: float,
     ) -> None:
         remaining_distance = self.speed * delta_time
+        epsilon = 0.000001
 
         while remaining_distance > 0:
             # Try to change direction at the cell center
@@ -120,8 +135,11 @@ class Player:
                 break
 
             distance = self.get_distance_to_next_center()
-            if distance <= 0:
-                break
+
+            # Handle floating-point precision
+            if distance <= epsilon:
+                self.advance_to_next_cell()
+                continue
 
             step = min(remaining_distance, distance)
 
@@ -132,14 +150,7 @@ class Player:
 
             # Update logical position when reaching the next cell center
             if step >= distance:
-                if self.direction == "UP":
-                    self.row -= 1
-                elif self.direction == "DOWN":
-                    self.row += 1
-                elif self.direction == "LEFT":
-                    self.col -= 1
-                elif self.direction == "RIGHT":
-                    self.col += 1
+                self.advance_to_next_cell()
 
     def handle_input(
         self,
