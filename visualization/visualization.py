@@ -1,64 +1,46 @@
-import pygame
-from pydantic import BaseModel
-from get_data.parsing_config import BasicData
-from utils.check_wall import _has_W_wall, _has_S_wall, _has_N_wall, _has_E_wall
+from game.ghosts import RedGhost, OrangeGhost, PinkGhost, BlueGhost, Ghost
+from visualization.draw import draw_maze, draw_score, draw_lives, draw_ghosts
+from visualization.visual_data import Design, ScreenLayout
 from utils.get_player_start import get_player_start
-from game.player import Player
+from get_data.parsing_config import BasicData
 from game.pacgums import PacgumManager
 from game.score import ScoreManager
+from game.player import Player
+import pygame
 
 
-class Design:
-    def __init__(self) -> None:
-        self.font = pygame.font.SysFont("Arial", 24)
-        self.text_color = (255, 255, 255)
-        
-        self.bg_image = pygame.image.load("assets/background.jpg")
+def initialize_entities(
+    maze: list[list[int]],
+    player_start: tuple[int, int],
+    lives: int
+) -> tuple[Player, list[Ghost]]:
+    player = Player(player_start, lives)
+    ghosts = [
+        RedGhost(maze),
+        BlueGhost(maze),
+        PinkGhost(maze),
+        OrangeGhost(maze)
+    ]
+    return player, ghosts
 
-class BasicDataScreen(BaseModel):
-    screen_height: int = 1000
-    screen_width: int = 1600
-    padding: int = 150
-
-
-def draw_score(
-    screen: pygame.Surface,
-    font: pygame.font.Font,
-    score: int,
-) -> None:
-    text = font.render(f"Score: {score}", True, (255, 255, 255))
-    screen.blit(text, (20, 20))
-
-
-def main_visual(maze: list[list[int]], data: BasicData):
-    row_len = len(maze)
-    col_len = len(maze[0])
+def main_visual(maze: list[list[int]], data: BasicData) -> None:
     pygame.init()
-    screen_data = BasicDataScreen()
+    layout = ScreenLayout(maze)
     design = Design()
-    
-    available_height = screen_data.screen_height - (screen_data.padding * 2)
-    available_width = screen_data.screen_width - (screen_data.padding * 2)
-    cell_size_from_height = available_height / row_len
-    cell_size_from_width = available_width / col_len
-    cell_size = min(cell_size_from_height, cell_size_from_width)
-    line_size = (4 if row_len < 10 else
-        (3 if row_len < 20 else 2))
-
-    offset_x = (screen_data.screen_width - cell_size * col_len) / 2
-    offset_y = (screen_data.screen_height - cell_size * row_len) / 2
 
     player_start = get_player_start(maze)
-    player = Player(player_start)
     pacgums = PacgumManager(maze, player_start, ratio=0.7)
     score_manager = ScoreManager(
         data.points_per_pacgum,
         data.points_per_super_pacgum,
         data.points_per_ghost
     )
+    player, ghosts = initialize_entities(maze, player_start, 3)
+
+    frightened = False
 
     clock = pygame.time.Clock()
-    screen = pygame.display.set_mode((screen_data.screen_width, screen_data.screen_height))
+    screen = pygame.display.set_mode((layout.screen_width, layout.screen_height))
     pygame.display.set_caption("Pac-man")
     running = True
     while running:
@@ -69,57 +51,69 @@ def main_visual(maze: list[list[int]], data: BasicData):
                 running = False
                 break
 
-            previous_position = (player.row, player.col)
-
             player.handle_input(event)
 
-            current_position = (player.row, player.col)
+        delta_time = clock.tick(60) / 1000
+        player.update(maze, delta_time)
 
-        if current_position != previous_position:
-            collected = pacgums.collect(current_position)
+        # Check pacgum collection
+        current_position = player.get_current_cell()
 
-            if collected is not None:
-                score_manager.collect_pacgum(collected)
+        collected = pacgums.collect(current_position)
+
+        if collected is not None:
+            score_manager.collect_pacgum(collected)
+
+        if collected == "super":
+            frightened = True
+            frightened_start = pygame.time.get_ticks()
+
+        if frightened and pygame.time.get_ticks() - frightened_start >= 7000:
+            frightened = False
+
+        # Check collision with ghosts/restart game
+        for ghost in ghosts:
+            distance_to_ghost = ((ghost.x - player.x) ** 2 + (ghost.y - player.y) ** 2) ** 0.5
+
+            if distance_to_ghost < 0.5:
+                if not frightened:
+                    player.lives -= 1
+                    player, ghosts = initialize_entities(maze, player_start, player.lives)
+                    break
+                else:
+                    if not ghost.eaten:
+                        score_manager.collect_ghost()
+                    ghost.eaten = True
 
         delta_time = clock.tick(60) / 1000
         player.update(maze, delta_time)
 
         bg_image = pygame.transform.scale(
                                         design.bg_image,
-                                        (screen_data.screen_width,
-                                        screen_data.screen_height)
+                                        (layout.screen_width,
+                                        layout.screen_height)
                                         )
         screen.blit(bg_image, (0, 0))
 
-        for row in range(row_len):
-            for col in range(col_len):
-                x = ((screen_data.screen_width - cell_size * col_len) / 2) + cell_size * col
-                y = ((screen_data.screen_height - cell_size * row_len) / 2) + cell_size * row
 
-                if _has_N_wall(maze[row][col]):
-                    pygame.draw.line(screen, "green", (x, y), (x + cell_size, y), line_size)
-
-                if _has_S_wall(maze[row][col]):
-                    pygame.draw.line(screen, "green", (x, y + cell_size), (x + cell_size, y + cell_size), line_size)
-
-                if _has_W_wall(maze[row][col]):
-                    pygame.draw.line(screen, "green", (x, y), (x, y + cell_size), line_size)
-
-                if _has_E_wall(maze[row][col]):
-                    pygame.draw.line(screen, "green", (x + cell_size, y), (x + cell_size, y + cell_size), line_size)
+        draw_maze(
+            screen,
+            layout,
+            maze
+        )
 
         pacgums.draw(
             screen,
-            cell_size,
-            offset_x,
-            offset_y,
+            layout.cell_size,
+            layout.offset_x,
+            layout.offset_y,
         )
 
         player.draw(
             screen,
-            cell_size,
-            offset_x,
-            offset_y,
+            layout.cell_size,
+            layout.offset_x,
+            layout.offset_y,
         )
 
         draw_score(
@@ -128,6 +122,24 @@ def main_visual(maze: list[list[int]], data: BasicData):
             score_manager.score,
         )
 
-        pygame.display.flip()
+        draw_ghosts(
+            screen,
+            ghosts,
+            layout,
+            player,
+            delta_time,
+            frightened
+        )
 
+        draw_lives(
+            screen,
+            layout,
+            player.lives
+        )
+
+        if player.lives <= 0: # To change
+            running = False
+            print("You lost")
+
+        pygame.display.flip()
     pygame.quit()

@@ -9,7 +9,7 @@ from utils.check_wall import (
 
 
 class Player:
-    def __init__(self, position: tuple[int, int]) -> None:
+    def __init__(self, position: tuple[int, int], lives: int) -> None:
         self.row, self.col = position
 
         self.x = float(self.col) + 0.5
@@ -21,6 +21,8 @@ class Player:
 
         self.direction = None
         self.next_direction = None
+
+        self.lives = lives
 
     def get_current_cell(self) -> tuple[int, int]:
         row = int(self.y)
