@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from visualization.visual_data import ScreenLayout
 from collections import deque
+import random
 import pygame
 
 class Ghost(ABC):
@@ -8,6 +9,9 @@ class Ghost(ABC):
         self.map_width = len(maze[0])
         self.map_height = len(maze)
         self.maze = maze
+
+        self.start_col = col
+        self.start_row = row
 
         self.col = col
         self.row = row
@@ -20,16 +24,35 @@ class Ghost(ABC):
 
         self.direction = ""
 
+        self.eaten = False
+        self.frightened = False
+
     def get_target(self, target_x, target_y) -> tuple[int, int]:
         target_x = max(0, min(target_x, self.map_width - 1))
         target_y = max(0, min(target_y, self.map_height - 1))
         return (target_x, target_y)
 
-    def get_direction(self, target_x: int, target_y: int) -> str | None:
+    def get_direction(self, target_x: int, target_y: int) -> str:
+
+        def get_fist_possible(moves, forbidden_dir) -> str:
+            for dx, dy, code, dir in moves:
+                nx, ny = self.col + dx, self.row + dy
+                if (0 <= nx < self.map_width and 0 <= ny < self.map_height
+                        and (self.maze[self.row][self.col] & code) == 0
+                        and forbidden_dir != dir):
+                    return dir
+
         moves = [(0, -1, 1, 'UP'), (1, 0, 2, 'RIGHT'),
                  (0, 1, 4, 'DOWN'), (-1, 0, 8, 'LEFT')]
+        opposites = {'UP': 'DOWN', 'DOWN': 'UP', 'LEFT': 'RIGHT', 'RIGHT': 'LEFT'}
+
         start = (self.col, self.row)
         goal = (target_x, target_y)
+
+        forbidden_dir = opposites.get(self.direction)
+
+        if start == goal:
+            return get_fist_possible(moves, forbidden_dir)
 
         prev: dict = {start: None}
         queue = deque([start])
@@ -40,6 +63,8 @@ class Ghost(ABC):
                 break
             for dx, dy, code, dir in moves:
                 nx, ny = col + dx, row + dy
+                if (col, row) == start and dir == forbidden_dir:
+                    continue
                 if (0 <= nx < self.map_width and 0 <= ny < self.map_height
                         and (self.maze[row][col] & code) == 0
                         and (nx, ny) not in prev):
@@ -47,7 +72,7 @@ class Ghost(ABC):
                     queue.append((nx, ny))
 
         if goal not in prev:
-            return None
+            return get_fist_possible(moves, forbidden_dir)
 
         directions = []
         cur = goal
@@ -56,7 +81,7 @@ class Ghost(ABC):
             directions.append(dir)
             cur = parent
 
-        return directions[-1] if directions else None
+        return directions[-1]
 
     def get_distance_to_next_center(self) -> float:
         if self.direction == "UP":
@@ -83,23 +108,15 @@ class Ghost(ABC):
         elif self.direction == "RIGHT":
             self.x += distance
 
-
-    def update(self, target_x, target_y, delta_time):
+    def update(self, target_x, target_y, delta_time, speed):
         target_x, target_y = self.get_target(target_x, target_y)
 
         if not self.direction:
-            direction = self.get_direction(target_x, target_y)
-            if direction:
-                self.direction = direction
-            else:
-                self.direction = ""
-                return
+            self.direction = self.get_direction(target_x, target_y)
 
-        remaining_distance = self.speed * delta_time
+        remaining_distance = speed * delta_time
 
         while remaining_distance > 0:
-            if not self.direction:
-                break
 
             distance = self.get_distance_to_next_center()
 
@@ -113,12 +130,10 @@ class Ghost(ABC):
                 elif self.direction == 'LEFT':
                     self.col -= 1
 
-                direction = self.get_direction(target_x, target_y)
-                if direction:
-                    self.direction = direction
-                else:
-                    self.direction = ""
-                    break
+                self.x = float(self.col) + 0.5
+                self.y = float(self.row) + 0.5
+
+                self.direction = self.get_direction(target_x, target_y)
 
                 distance = self.get_distance_to_next_center()
 
@@ -134,23 +149,35 @@ class Ghost(ABC):
         target_y: int,
         delta_time: float
     ) -> None:
-        self.update(target_x, target_y, delta_time)
+        if self.eaten:
+            self.update(self.start_col, self.start_row, delta_time, 6)
+            color = self.color
+            radius = int(layout.cell_size * 0.35) - 5
+            if self.start_col == self.col and self.start_row == self.row:
+                self.eaten = False
+        elif not self.frightened:
+            self.update(target_x, target_y, delta_time, self.speed)
+            color = self.color
+            radius = int(layout.cell_size * 0.35)
+        else:
+            self.update(
+                random.choice(range(self.map_width)),
+                random.choice(range(self.map_width)),
+                delta_time,
+                2
+            )
+            color = (135, 206, 235)
+            radius = int(layout.cell_size * 0.35)
+
         center_x = layout.offset_x + self.x * layout.cell_size
         center_y = layout.offset_y + self.y * layout.cell_size
+        pygame.draw.circle(screen, color, (int(center_x), int(center_y)), radius)
 
-        radius = int(layout.cell_size * 0.35)
-
-        pygame.draw.circle(
-            screen,
-            self.color,
-            (int(center_x), int(center_y)),
-            radius
-        )
 
 
 class RedGhost(Ghost):
     def __init__(self, maze) -> None:
-        super().__init__(maze, col=len(maze[1]) - 2, row=len(maze) - 1, color=(255, 0, 0), speed = 3.0)
+        super().__init__(maze, col=len(maze[1]) - 2, row=len(maze) - 1, color=(255, 0, 0), speed = 2.5)
 
 
 class BlueGhost(Ghost):
@@ -160,9 +187,9 @@ class BlueGhost(Ghost):
 
 class PinkGhost(Ghost):
     def __init__(self, maze) -> None:
-        super().__init__(maze, col=0, row=len(maze) - 2, color=(255, 192, 203), speed = 4.0)
+        super().__init__(maze, col=0, row=len(maze) - 2, color=(255, 192, 203), speed = 2.7)
 
 
 class OrangeGhost(Ghost):
     def __init__(self, maze) -> None:
-        super().__init__(maze, col=len(maze[0]) - 1, row=1, color=(255, 165, 0), speed = 4.0)
+        super().__init__(maze, col=len(maze[0]) - 1, row=1, color=(255, 165, 0), speed = 3.3)

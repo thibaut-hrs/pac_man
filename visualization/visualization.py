@@ -1,155 +1,140 @@
-from game.ghosts import RedGhost, OrangeGhost, PinkGhost, BlueGhost
-from visualization.draw import draw_maze, draw_score, draw_lives
+from game.ghosts import RedGhost, OrangeGhost, PinkGhost, BlueGhost, Ghost
+from visualization.draw import draw_maze, draw_score, draw_lives, draw_ghosts
 from visualization.visual_data import Design, ScreenLayout
 from utils.get_player_start import get_player_start
 from get_data.parsing_config import BasicData
 from game.pacgums import PacgumManager
 from game.score import ScoreManager
 from game.player import Player
-import random
 import pygame
 
 
-def main_visual(maze: list[list[int]], data: BasicData):
-	pygame.init()
-	layout = ScreenLayout(maze)
-	design = Design()
+def initialize_entities(
+    maze: list[list[int]],
+    player_start: tuple[int, int],
+    lives: int
+) -> tuple[Player, list[Ghost]]:
+    player = Player(player_start, lives)
+    ghosts = [
+        RedGhost(maze),
+        BlueGhost(maze),
+        PinkGhost(maze),
+        OrangeGhost(maze)
+    ]
+    return player, ghosts
 
-	player_start = get_player_start(maze)
-	player = Player(player_start, 3)
-	pacgums = PacgumManager(maze, player_start, ratio=0.7)
-	score_manager = ScoreManager(
-		data.points_per_pacgum,
-		data.points_per_super_pacgum,
-		data.points_per_ghost
-	)
-	red_ghost = RedGhost(maze)
-	blue_ghost = BlueGhost(maze)
-	pink_ghost = PinkGhost(maze)
-	orange_ghost = OrangeGhost(maze)
-	ghosts = [red_ghost, blue_ghost, pink_ghost, orange_ghost]
-	
-	clock = pygame.time.Clock()
-	screen = pygame.display.set_mode((layout.screen_width, layout.screen_height))
-	pygame.display.set_caption("Pac-man")
-	running = True
-	while running:
-		mouse_pos = pygame.mouse.get_pos()
+def main_visual(maze: list[list[int]], data: BasicData) -> None:
+    pygame.init()
+    layout = ScreenLayout(maze)
+    design = Design()
 
-		for event in pygame.event.get():
-			if event.type == pygame.QUIT:
-				running = False
-				break
+    player_start = get_player_start(maze)
+    pacgums = PacgumManager(maze, player_start, ratio=0.7)
+    score_manager = ScoreManager(
+        data.points_per_pacgum,
+        data.points_per_super_pacgum,
+        data.points_per_ghost
+    )
+    player, ghosts = initialize_entities(maze, player_start, 3)
+    
+    frightened = False
 
-			player.handle_input(event)
+    clock = pygame.time.Clock()
+    screen = pygame.display.set_mode((layout.screen_width, layout.screen_height))
+    pygame.display.set_caption("Pac-man")
+    running = True
+    while running:
+        mouse_pos = pygame.mouse.get_pos()
 
-		delta_time = clock.tick(60) / 1000
-		player.update(maze, delta_time)
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+                break
 
-		# Check pacgum collection
-		current_position = player.get_current_cell()
+            player.handle_input(event)
 
-		collected = pacgums.collect(current_position)
+        delta_time = clock.tick(60) / 1000
+        player.update(maze, delta_time)
 
-		if collected is not None:
-			score_manager.collect_pacgum(collected)
+        # Check pacgum collection
+        current_position = player.get_current_cell()
 
-		for ghost in ghosts:
-			if ghost.row == current_position[0] and ghost.col == current_position[1]:
-				player.lives -= 1
-				red_ghost = RedGhost(maze)
-				blue_ghost = BlueGhost(maze)
-				pink_ghost = PinkGhost(maze)
-				orange_ghost = OrangeGhost(maze)
-				player_start = get_player_start(maze)
-				player = Player(player_start, player.lives)
-				ghosts = [red_ghost, blue_ghost, pink_ghost, orange_ghost]
+        collected = pacgums.collect(current_position)
 
-		bg_image = pygame.transform.scale(
-										design.bg_image,
-										(layout.screen_width,
-										layout.screen_height)
-										)
-		screen.blit(bg_image, (0, 0))
+        if collected is not None:
+            score_manager.collect_pacgum(collected)
 
-		draw_maze(
-			screen,
-			layout,
-			maze
-		)
+        if collected == "super":
+            frightened = True
+            frightened_start = pygame.time.get_ticks()
 
-		pacgums.draw(
-			screen,
-			layout.cell_size,
-			layout.offset_x,
-			layout.offset_y,
-		)
+        if frightened and pygame.time.get_ticks() - frightened_start >= 7000:
+            frightened = False
+    
+        # Check collision with ghosts/restart game
+        for ghost in ghosts:
+            distance_to_ghost = ((ghost.x - player.x) ** 2 + (ghost.y - player.y) ** 2) ** 0.5
+    
+            if distance_to_ghost < 0.5:
+                if not frightened:
+                    player.lives -= 1
+                    player, ghosts = initialize_entities(maze, player_start, 3)
+                    break
+                else:
+                    ghost.eaten = True
 
-		player.draw(
-			screen,
-			layout.cell_size,
-			layout.offset_x,
-			layout.offset_y,
-		)
+        bg_image = pygame.transform.scale(
+                                        design.bg_image,
+                                        (layout.screen_width,
+                                        layout.screen_height)
+                                        )
+        screen.blit(bg_image, (0, 0))
 
-		draw_score(
-			screen,
-			design.font,
-			score_manager.score,
-		)
+        
+        draw_maze(
+            screen,
+            layout,
+            maze
+        )
 
-		red_ghost.draw(
-			screen,
-			layout,
-			player.col,
-			player.row,
-			delta_time
-		)
+        pacgums.draw(
+            screen,
+            layout.cell_size,
+            layout.offset_x,
+            layout.offset_y,
+        )
 
-		blue_ghost.draw(
-			screen,
-			layout,
-			player.col + (player.col - red_ghost.col),
-			player.row + (player.row - red_ghost.row),
-			delta_time
-		)
+        player.draw(
+            screen,
+            layout.cell_size,
+            layout.offset_x,
+            layout.offset_y,
+        )
 
-		dx, dy = 0, 0
-		if player.direction == "UP":
-			dy = -4
-		elif player.direction == "DOWN":
-			dy = 4
-		elif player.direction == "LEFT":
-			dx = -4
-		elif player.direction == "RIGHT":
-			dx = 4
+        draw_score(
+            screen,
+            design.font,
+            score_manager.score,
+        )
 
-		pink_ghost.draw(
-			screen,
-			layout,
-			player.col + dx,
-			player.row + dy,
-			delta_time
-		)
+        draw_ghosts(
+            screen,
+            ghosts,
+            layout,
+            player,
+            delta_time,
+            frightened
+        )
 
-		distance = ((orange_ghost.col - player.col) ** 2 + (orange_ghost.row - player.row) ** 2) ** 0.5
-		orange_ghost.draw(
-			screen,
-			layout,
-			player.col if distance > 4 else random.choice((0, layout.col_len)),
-			player.row if distance > 4 else random.choice((0, layout.row_len)),
-			delta_time
-		)
+        draw_lives(
+            screen,
+            layout,
+            player.lives
+        )
 
-		draw_lives(
-			screen,
-			layout,
-			player.lives
-		)
-		
-		if player.lives <= 0: # To change
-			running = False
-			print("You lost")
-		
-		pygame.display.flip()
-	pygame.quit()
+        if player.lives <= 0: # To change
+            running = False
+            print("You lost")
+        
+        pygame.display.flip()
+    pygame.quit()

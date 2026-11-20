@@ -1,6 +1,9 @@
 from utils.check_wall import _has_W_wall, _has_S_wall, _has_N_wall, _has_E_wall
+from game.ghosts import RedGhost, OrangeGhost, PinkGhost, BlueGhost
 from visualization.visual_data import ScreenLayout
+from game.player import Player
 import pygame
+import random
 
 def draw_maze(screen: pygame.Surface, layout: ScreenLayout, maze: list[list[int]]) -> None:
     l = layout
@@ -72,3 +75,64 @@ def draw_lives(
             (x, y),
             radius
         )
+
+def draw_ghosts(
+    screen: pygame.Surface,
+    ghosts: list[RedGhost, BlueGhost, PinkGhost, OrangeGhost],
+    layout: ScreenLayout,
+    player: Player,
+    delta_time: int,
+    frightened: bool
+) -> None:
+    red_ghost = ghosts[0]
+    blue_ghost = ghosts[1]
+    pink_ghost = ghosts[2]
+    orange_ghost = ghosts[3]
+
+    if red_ghost.frightened != frightened:
+        for ghost in ghosts:
+            ghost.frightened = frightened
+
+    red_ghost.draw(
+        screen,
+        layout,
+        player.col,
+        player.row,
+        delta_time
+    )
+
+    blue_ghost.draw(
+        screen,
+        layout,
+        player.col + (player.col - red_ghost.col),
+        player.row + (player.row - red_ghost.row),
+        delta_time
+    )
+
+    dx, dy = 0, 0
+    if player.direction == "UP":
+        dy = -4
+    elif player.direction == "DOWN":
+        dy = 4
+    elif player.direction == "LEFT":
+        dx = -4
+    elif player.direction == "RIGHT":
+        dx = 4
+
+    pink_ghost.draw(
+        screen,
+        layout,
+        player.col + dx,
+        player.row + dy,
+        delta_time
+    )
+
+    distance = ((orange_ghost.col - player.col) ** 2 + (orange_ghost.row - player.row) ** 2) ** 0.5
+    orange_ghost.draw(
+        screen,
+        layout,
+        player.col if distance > 4 else random.choice((0, layout.col_len)),
+        player.row if distance > 4 else random.choice((0, layout.row_len)),
+        delta_time
+    )
+
