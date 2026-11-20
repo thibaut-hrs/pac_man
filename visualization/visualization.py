@@ -78,9 +78,11 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
             if distance_to_ghost < 0.5:
                 if not frightened:
                     player.lives -= 1
-                    player, ghosts = initialize_entities(maze, player_start, 3)
+                    player, ghosts = initialize_entities(maze, player_start, player.lives)
                     break
                 else:
+                    if not ghost.eaten:
+                        score_manager.collect_ghost()
                     ghost.eaten = True
 
         bg_image = pygame.transform.scale(
