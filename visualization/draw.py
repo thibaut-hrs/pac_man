@@ -4,49 +4,62 @@ from visualization.visual_data import ScreenLayout
 from game.player import Player
 import pygame
 import random
+from visualization.primitives import draw_line
 
-def draw_maze(screen: pygame.Surface, layout: ScreenLayout, maze: list[list[int]]) -> None:
+
+def draw_maze(
+    screen: pygame.Surface,
+    layout: ScreenLayout,
+    maze: list[list[int]]
+) -> None:
+    """Draw the maze walls."""
     l = layout
+
     for row in range(l.row_len):
         for col in range(l.col_len):
-            x = ((l.screen_width - l.cell_size * l.col_len) / 2) + l.cell_size * col
-            y = ((l.screen_height - l.cell_size * l.row_len) / 2) + l.cell_size * row
+            x = l.offset_x + l.cell_size * col
+            y = l.offset_y + l.cell_size * row
 
             if _has_N_wall(maze[row][col]):
-                pygame.draw.line(
-                        screen, 
-                        "green", 
-                        (x, y), 
-                        (x + l.cell_size, y), 
-                        l.line_size
-                    )
+                draw_line(
+                    screen,
+                    int(x),
+                    int(y),
+                    int(x + l.cell_size),
+                    int(y),
+                    (0, 128, 0)
+                )
 
             if _has_S_wall(maze[row][col]):
-                pygame.draw.line(
-                        screen,
-                        "green",
-                        (x, y + l.cell_size),
-                        (x + l.cell_size, y + l.cell_size),
-                        l.line_size
-                    )
+                draw_line(
+                    screen,
+                    int(x),
+                    int(y + l.cell_size),
+                    int(x + l.cell_size),
+                    int(y + l.cell_size),
+                    (0, 128, 0)
+                )
 
             if _has_W_wall(maze[row][col]):
-                pygame.draw.line(
-                        screen,
-                        "green",
-                        (x, y),
-                        (x, y + l.cell_size),
-                        l.line_size
-                    )
+                draw_line(
+                    screen,
+                    int(x),
+                    int(y),
+                    int(x),
+                    int(y + l.cell_size),
+                    (0, 128, 0)
+                )
 
             if _has_E_wall(maze[row][col]):
-                pygame.draw.line(
-                        screen,
-                        "green",
-                        (x + l.cell_size, y),
-                        (x + l.cell_size, y + l.cell_size),
-                        l.line_size
-                    )
+                draw_line(
+                    screen,
+                    int(x + l.cell_size),
+                    int(y),
+                    int(x + l.cell_size),
+                    int(y + l.cell_size),
+                    (0, 128, 0)
+                )
+
 
 
 def draw_score(
