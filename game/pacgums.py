@@ -4,10 +4,7 @@ import random
 
 class PacgumManager:
     def __init__(
-        self,
-        maze: list[list[int]],
-        player_start: tuple[int, int],
-        ratio: float = 0.5
+        self, maze: list[list[int]], player_start: tuple[int, int], ratio: float = 0.5
     ) -> None:
         self.pacgums: set[tuple[int, int]] = set()
         self.super_pacgums: set[tuple[int, int]] = set()

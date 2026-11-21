@@ -9,7 +9,7 @@ from utils.check_wall import (
 
 
 class Player:
-    def __init__(self, position: tuple[int, int], lives: int) -> None:
+    def __init__(self, position: tuple[int, int], lives: int, speed: float) -> None:
         self.row, self.col = position
 
         self.x = float(self.col) + 0.5
@@ -17,7 +17,7 @@ class Player:
 
         self.color = (255, 255, 0)
 
-        self.speed = 4.0
+        self.speed = speed
 
         self.direction = None
         self.next_direction = None

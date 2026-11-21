@@ -5,7 +5,10 @@ from game.player import Player
 import pygame
 import random
 
-def draw_maze(screen: pygame.Surface, layout: ScreenLayout, maze: list[list[int]]) -> None:
+
+def draw_maze(
+    screen: pygame.Surface, layout: ScreenLayout, maze: list[list[int]]
+) -> None:
     l = layout
     for row in range(l.row_len):
         for col in range(l.col_len):
@@ -14,39 +17,31 @@ def draw_maze(screen: pygame.Surface, layout: ScreenLayout, maze: list[list[int]
 
             if _has_N_wall(maze[row][col]):
                 pygame.draw.line(
-                        screen, 
-                        "green", 
-                        (x, y), 
-                        (x + l.cell_size, y), 
-                        l.line_size
-                    )
+                    screen, "green", (x, y), (x + l.cell_size, y), l.line_size
+                )
 
             if _has_S_wall(maze[row][col]):
                 pygame.draw.line(
-                        screen,
-                        "green",
-                        (x, y + l.cell_size),
-                        (x + l.cell_size, y + l.cell_size),
-                        l.line_size
-                    )
+                    screen,
+                    "green",
+                    (x, y + l.cell_size),
+                    (x + l.cell_size, y + l.cell_size),
+                    l.line_size,
+                )
 
             if _has_W_wall(maze[row][col]):
                 pygame.draw.line(
-                        screen,
-                        "green",
-                        (x, y),
-                        (x, y + l.cell_size),
-                        l.line_size
-                    )
+                    screen, "green", (x, y), (x, y + l.cell_size), l.line_size
+                )
 
             if _has_E_wall(maze[row][col]):
                 pygame.draw.line(
-                        screen,
-                        "green",
-                        (x + l.cell_size, y),
-                        (x + l.cell_size, y + l.cell_size),
-                        l.line_size
-                    )
+                    screen,
+                    "green",
+                    (x + l.cell_size, y),
+                    (x + l.cell_size, y + l.cell_size),
+                    l.line_size,
+                )
 
 
 def draw_score(
@@ -58,23 +53,15 @@ def draw_score(
     screen.blit(text, (20, 20))
 
 
-def draw_lives(
-    screen: pygame.Surface,
-    layout: ScreenLayout,
-    lives: int
-) -> None:
+def draw_lives(screen: pygame.Surface, layout: ScreenLayout, lives: int) -> None:
     radius = int(layout.cell_size * 0.35)
 
     for i in range(lives):
         x = layout.cell_size + i * (radius * 2 + layout.cell_size / 3)
         y = layout.screen_height - layout.cell_size
-        
-        pygame.draw.circle(
-            screen,
-            (255, 255, 0),
-            (x, y),
-            radius
-        )
+
+        pygame.draw.circle(screen, (255, 255, 0), (x, y), radius)
+
 
 def draw_ghosts(
     screen: pygame.Surface,
@@ -82,7 +69,8 @@ def draw_ghosts(
     layout: ScreenLayout,
     player: Player,
     delta_time: int,
-    frightened: bool
+    frightened: bool,
+    freeze: bool,
 ) -> None:
     red_ghost = ghosts[0]
     blue_ghost = ghosts[1]
@@ -93,20 +81,15 @@ def draw_ghosts(
         for ghost in ghosts:
             ghost.frightened = frightened
 
-    red_ghost.draw(
-        screen,
-        layout,
-        player.col,
-        player.row,
-        delta_time
-    )
+    red_ghost.draw(screen, layout, player.col, player.row, delta_time, freeze)
 
     blue_ghost.draw(
         screen,
         layout,
         player.col + (player.col - red_ghost.col),
         player.row + (player.row - red_ghost.row),
-        delta_time
+        delta_time,
+        freeze,
     )
 
     dx, dy = 0, 0
@@ -120,19 +103,17 @@ def draw_ghosts(
         dx = 4
 
     pink_ghost.draw(
-        screen,
-        layout,
-        player.col + dx,
-        player.row + dy,
-        delta_time
+        screen, layout, player.col + dx, player.row + dy, delta_time, freeze
     )
 
-    distance = ((orange_ghost.col - player.col) ** 2 + (orange_ghost.row - player.row) ** 2) ** 0.5
+    distance = (
+        (orange_ghost.col - player.col) ** 2 + (orange_ghost.row - player.row) ** 2
+    ) ** 0.5
     orange_ghost.draw(
         screen,
         layout,
         player.col if distance > 4 else random.choice((0, layout.col_len)),
         player.row if distance > 4 else random.choice((0, layout.row_len)),
-        delta_time
+        delta_time,
+        freeze,
     )
-
