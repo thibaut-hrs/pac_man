@@ -29,28 +29,25 @@ def draw_line(
     y0: int,
     x1: int,
     y1: int,
-    color: tuple[int, int, int]
+    color: tuple[int, int, int],
+    thickness: int = 1
 ) -> None:
-    """Draw a line between two points using Bresenham's algorithm.
+    """Draw a line with a specified thickness using Bresenham's algorithm."""
+    if thickness <= 0:
+        return
 
-    Args:
-        surface: The Pygame surface on which to draw.
-        x0: Starting point X coordinate.
-        y0: Starting point Y coordinate.
-        x1: Ending point X coordinate.
-        y1: Ending point Y coordinate.
-        color: RGB color of the line.
-    """
     dx = abs(x1 - x0)
     dy = -abs(y1 - y0)
-
     sx = 1 if x0 < x1 else -1
     sy = 1 if y0 < y1 else -1
-
     error = dx + dy
 
+    offset = thickness // 2
+
     while True:
-        draw_pixel(surface, x0, y0, color)
+        for y in range(-offset, thickness - offset):
+            for x in range(-offset, thickness - offset):
+                draw_pixel(surface, x0 + x, y0 + y, color)
 
         if x0 == x1 and y0 == y1:
             break
@@ -64,6 +61,7 @@ def draw_line(
         if e2 <= dx:
             error += dx
             y0 += sy
+
 
 
 def draw_circle(

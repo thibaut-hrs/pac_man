@@ -27,7 +27,8 @@ def draw_maze(
                     int(y),
                     int(x + l.cell_size),
                     int(y),
-                    (0, 128, 0)
+                    (0, 128, 0),
+                    thickness=layout.line_size
                 )
 
             if _has_S_wall(maze[row][col]):
@@ -37,7 +38,8 @@ def draw_maze(
                     int(y + l.cell_size),
                     int(x + l.cell_size),
                     int(y + l.cell_size),
-                    (0, 128, 0)
+                    (0, 128, 0),
+                    thickness=layout.line_size
                 )
 
             if _has_W_wall(maze[row][col]):
@@ -47,7 +49,8 @@ def draw_maze(
                     int(y),
                     int(x),
                     int(y + l.cell_size),
-                    (0, 128, 0)
+                    (0, 128, 0),
+                    thickness=layout.line_size
                 )
 
             if _has_E_wall(maze[row][col]):
@@ -57,7 +60,8 @@ def draw_maze(
                     int(y),
                     int(x + l.cell_size),
                     int(y + l.cell_size),
-                    (0, 128, 0)
+                    (0, 128, 0),
+                    thickness=layout.line_size
                 )
 
 
