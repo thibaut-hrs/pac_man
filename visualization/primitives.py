@@ -23,6 +23,7 @@ def draw_pixel(
     surface.set_at((x, y), color)
 
 
+
 def draw_line(
     surface: pygame.Surface,
     x0: int,
@@ -36,32 +37,65 @@ def draw_line(
     if thickness <= 0:
         return
 
-    dx = abs(x1 - x0)
-    dy = -abs(y1 - y0)
-    sx = 1 if x0 < x1 else -1
-    sy = 1 if y0 < y1 else -1
-    error = dx + dy
-
+    width, height = surface.get_size()
     offset = thickness // 2
 
-    while True:
-        for y in range(-offset, thickness - offset):
-            for x in range(-offset, thickness - offset):
-                draw_pixel(surface, x0 + x, y0 + y, color)
+    surface.lock()
+    try:
+        # Horizontal line
+        if y0 == y1:
+            start_x = max(0, min(x0, x1))
+            end_x = min(width - 1, max(x0, x1))
+            start_y = max(0, y0 - offset)
+            end_y = min(height - 1, y0 + thickness - offset - 1)
 
-        if x0 == x1 and y0 == y1:
-            break
+            for y in range(start_y, end_y + 1):
+                for x in range(start_x, end_x + 1):
+                    surface.set_at((x, y), color)
+            return
 
-        e2 = 2 * error
+        # Vertical line
+        if x0 == x1:
+            start_y = max(0, min(y0, y1))
+            end_y = min(height - 1, max(y0, y1))
+            start_x = max(0, x0 - offset)
+            end_x = min(width - 1, x0 + thickness - offset - 1)
 
-        if e2 >= dy:
-            error += dy
-            x0 += sx
+            for x in range(start_x, end_x + 1):
+                for y in range(start_y, end_y + 1):
+                    surface.set_at((x, y), color)
+            return
 
-        if e2 <= dx:
-            error += dx
-            y0 += sy
+        # General line: Bresenham
+        dx = abs(x1 - x0)
+        dy = -abs(y1 - y0)
+        sx = 1 if x0 < x1 else -1
+        sy = 1 if y0 < y1 else -1
+        error = dx + dy
 
+        while True:
+            for y in range(-offset, thickness - offset):
+                for x in range(-offset, thickness - offset):
+                    px = x0 + x
+                    py = y0 + y
+
+                    if 0 <= px < width and 0 <= py < height:
+                        surface.set_at((px, py), color)
+
+            if x0 == x1 and y0 == y1:
+                break
+
+            e2 = 2 * error
+
+            if e2 >= dy:
+                error += dy
+                x0 += sx
+
+            if e2 <= dx:
+                error += dx
+                y0 += sy
+    finally:
+        surface.unlock()
 
 
 def draw_circle(
