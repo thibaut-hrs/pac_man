@@ -3,6 +3,7 @@ from visualization.visual_data import ScreenLayout
 from collections import deque
 import random
 import pygame
+from visualization.primitives import draw_circle
 
 class Ghost(ABC):
     def __init__(self, maze, col, row, color, speed) -> None:
@@ -153,26 +154,35 @@ class Ghost(ABC):
             self.update(self.start_col, self.start_row, delta_time, 6)
             color = self.color
             radius = int(layout.cell_size * 0.35) - 5
+
             if self.start_col == self.col and self.start_row == self.row:
                 self.eaten = False
+
         elif not self.frightened:
             self.update(target_x, target_y, delta_time, self.speed)
             color = self.color
             radius = int(layout.cell_size * 0.35)
+
         else:
             self.update(
                 random.choice(range(self.map_width)),
-                random.choice(range(self.map_width)),
+                random.choice(range(self.map_height)),
                 delta_time,
                 2
             )
             color = (135, 206, 235)
             radius = int(layout.cell_size * 0.35)
 
-        center_x = layout.offset_x + self.x * layout.cell_size
-        center_y = layout.offset_y + self.y * layout.cell_size
-        pygame.draw.circle(screen, color, (int(center_x), int(center_y)), radius)
+        center_x = int(layout.offset_x + self.x * layout.cell_size)
+        center_y = int(layout.offset_y + self.y * layout.cell_size)
 
+        draw_circle(
+            screen,
+            center_x,
+            center_y,
+            max(0, radius),
+            color
+        )
 
 
 class RedGhost(Ghost):

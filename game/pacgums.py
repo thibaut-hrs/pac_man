@@ -1,5 +1,6 @@
 import pygame
 import random
+from visualization.primitives import draw_circle
 
 
 class PacgumManager:
@@ -74,26 +75,30 @@ class PacgumManager:
         offset_x: float,
         offset_y: float,
     ) -> None:
+        """Draw all pacgums on the screen."""
+
         # Draw normal pacgums
         for row, col in self.pacgums:
-            center_x = offset_x + (col + 0.5) * cell_size
-            center_y = offset_y + (row + 0.5) * cell_size
+            center_x = int(offset_x + (col + 0.5) * cell_size)
+            center_y = int(offset_y + (row + 0.5) * cell_size)
 
-            pygame.draw.circle(
+            draw_circle(
                 screen,
-                (255, 255, 255),
-                (int(center_x), int(center_y)),
+                center_x,
+                center_y,
                 max(2, int(cell_size * 0.08)),
+                (255, 255, 255)
             )
 
         # Draw super pacgums
         for row, col in self.super_pacgums:
-            center_x = offset_x + (col + 0.5) * cell_size
-            center_y = offset_y + (row + 0.5) * cell_size
+            center_x = int(offset_x + (col + 0.5) * cell_size)
+            center_y = int(offset_y + (row + 0.5) * cell_size)
 
-            pygame.draw.circle(
+            draw_circle(
                 screen,
-                (255, 194, 41),
-                (int(center_x), int(center_y)),
+                center_x,
+                center_y,
                 max(4, int(cell_size * 0.20)),
+                (255, 194, 41)
             )

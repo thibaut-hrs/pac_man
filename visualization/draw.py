@@ -4,7 +4,7 @@ from visualization.visual_data import ScreenLayout
 from game.player import Player
 import pygame
 import random
-from visualization.primitives import draw_line
+from visualization.primitives import draw_line, draw_circle
 
 
 def draw_maze(
@@ -76,18 +76,25 @@ def draw_lives(
     layout: ScreenLayout,
     lives: int
 ) -> None:
+    """Draw the remaining lives."""
+
     radius = int(layout.cell_size * 0.35)
 
     for i in range(lives):
-        x = layout.cell_size + i * (radius * 2 + layout.cell_size / 3)
-        y = layout.screen_height - layout.cell_size
-        
-        pygame.draw.circle(
-            screen,
-            (255, 255, 0),
-            (x, y),
-            radius
+        x = int(
+            layout.cell_size
+            + i * (radius * 2 + layout.cell_size / 3)
         )
+        y = int(layout.screen_height - layout.cell_size)
+
+        draw_circle(
+            screen,
+            x,
+            y,
+            radius,
+            (255, 255, 0)
+        )
+
 
 def draw_ghosts(
     screen: pygame.Surface,

@@ -1,4 +1,5 @@
 import pygame
+from visualization.primitives import draw_circle
 
 from utils.check_wall import (
     _has_N_wall,
@@ -199,14 +200,16 @@ class Player:
         offset_x: float,
         offset_y: float,
     ) -> None:
-        center_x = offset_x + self.x * cell_size
-        center_y = offset_y + self.y * cell_size
+        """Draw Pac-Man on the screen."""
+        center_x = int(offset_x + self.x * cell_size)
+        center_y = int(offset_y + self.y * cell_size)
 
         radius = int(cell_size * 0.35)
 
-        pygame.draw.circle(
+        draw_circle(
             screen,
-            self.color,
-            (int(center_x), int(center_y)),
+            center_x,
+            center_y,
             radius,
+            self.color
         )

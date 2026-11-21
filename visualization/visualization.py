@@ -7,6 +7,7 @@ from game.pacgums import PacgumManager
 from game.score import ScoreManager
 from game.player import Player
 import pygame
+from visualization.primitives import draw_circle
 
 
 def initialize_entities(
