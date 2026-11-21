@@ -1,4 +1,5 @@
 import pygame
+import math
 
 
 def draw_pixel(
@@ -15,11 +16,6 @@ def draw_pixel(
         y: Vertical coordinate of the pixel.
         color: RGB color of the pixel.
     """
-    width, height = surface.get_size()
-
-    if not (0 <= x < width and 0 <= y < height):
-        return
-
     surface.set_at((x, y), color)
 
 
@@ -33,7 +29,17 @@ def draw_line(
     color: tuple[int, int, int],
     thickness: int = 1
 ) -> None:
-    """Draw a line with a specified thickness using Bresenham's algorithm."""
+    """Draw a line between two points using Bresenham's algorithm.
+
+    Args:
+        surface: The Pygame surface on which to draw.
+        x0: Starting point X coordinate.
+        y0: Starting point Y coordinate.
+        x1: Ending point X coordinate.
+        y1: Ending point Y coordinate.
+        color: RGB color of the line.
+    """
+
     if thickness <= 0:
         return
 
@@ -117,12 +123,22 @@ def draw_circle(
     if radius < 0:
         return
 
+    width, height = surface.get_size()
     radius_squared = radius * radius
 
-    for y in range(center_y - radius, center_y + radius + 1):
-        for x in range(center_x - radius, center_x + radius + 1):
-            dx = x - center_x
-            dy = y - center_y
+    surface.lock()
+    try:
+        for dy in range(-radius, radius + 1):
+            dx = math.isqrt(radius_squared - dy * dy)
 
-            if dx * dx + dy * dy <= radius_squared:
-                draw_pixel(surface, x, y, color)
+            y = center_y + dy
+            if not 0 <= y < height:
+                continue
+
+            start_x = max(0, center_x - dx)
+            end_x = min(width - 1, center_x + dx)
+
+            for x in range(start_x, end_x + 1):
+                surface.set_at((x, y), color)
+    finally:
+        surface.unlock()
