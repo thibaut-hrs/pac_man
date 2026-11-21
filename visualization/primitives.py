@@ -64,3 +64,33 @@ def draw_line(
         if e2 <= dx:
             error += dx
             y0 += sy
+
+
+def draw_circle(
+    surface: pygame.Surface,
+    center_x: int,
+    center_y: int,
+    radius: int,
+    color: tuple[int, int, int]
+) -> None:
+    """Draw a filled circle using the circle equation.
+
+    Args:
+        surface: The Pygame surface on which to draw.
+        center_x: Horizontal coordinate of the circle center.
+        center_y: Vertical coordinate of the circle center.
+        radius: Radius of the circle.
+        color: RGB color of the circle.
+    """
+    if radius < 0:
+        return
+
+    radius_squared = radius * radius
+
+    for y in range(center_y - radius, center_y + radius + 1):
+        for x in range(center_x - radius, center_x + radius + 1):
+            dx = x - center_x
+            dy = y - center_y
+
+            if dx * dx + dy * dy <= radius_squared:
+                draw_pixel(surface, x, y, color)

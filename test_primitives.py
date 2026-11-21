@@ -1,12 +1,12 @@
 
 import pygame
-from visualization.primitives import draw_line
+from visualization.primitives import draw_circle
 
 
 pygame.init()
 
 screen = pygame.display.set_mode((800, 600))
-pygame.display.set_caption("Line test")
+pygame.display.set_caption("Circle test")
 
 BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
@@ -17,22 +17,23 @@ YELLOW = (255, 255, 0)
 
 screen.fill(BLACK)
 
-# Horizontal line
-draw_line(screen, 50, 100, 350, 100, WHITE)
+# Large circle
+draw_circle(screen, 200, 200, 80, RED)
 
-# Vertical line
-draw_line(screen, 400, 50, 400, 350, RED)
+# Small circle
+draw_circle(screen, 400, 200, 20, GREEN)
 
-# Diagonal lines
-draw_line(screen, 50, 150, 350, 450, GREEN)
-draw_line(screen, 350, 150, 50, 450, BLUE)
+# Different radius
+draw_circle(screen, 600, 200, 50, BLUE)
 
-# Steep and shallow lines
-draw_line(screen, 500, 50, 550, 450, YELLOW)
-draw_line(screen, 600, 100, 750, 150, WHITE)
+# Small Pac-Man sized circle
+draw_circle(screen, 200, 400, 15, YELLOW)
 
-# Reverse direction
-draw_line(screen, 750, 500, 500, 400, RED)
+# Circle touching the window boundary
+draw_circle(screen, 0, 0, 40, WHITE)
+
+# Circle with radius 0
+draw_circle(screen, 400, 400, 0, WHITE)
 
 pygame.display.flip()
 
