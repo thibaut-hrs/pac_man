@@ -6,8 +6,10 @@ install:
 	$(UV) sync
 
 run:
-	@echo "Starting Pac Man..."
 	$(UV) run python -m $(PROJECT) config.json
+
+test:
+	$(UV) run python -m test_primitives.py
 
 lint:
 	$(UV) run flake8 --exclude=.venv/ $(F)
