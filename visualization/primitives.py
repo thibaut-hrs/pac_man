@@ -1,5 +1,6 @@
 import pygame
 import math
+import numpy as np
 
 
 def draw_pixel(
@@ -149,34 +150,67 @@ def scale_image(
     target_width: int,
     target_height: int,
 ) -> pygame.Surface:
-    """Resize an image using the nearest-neighbor interpolation method."""
+    """Resize an image using nearest-neighbor interpolation."""
+
     if target_width <= 0 or target_height <= 0:
         raise ValueError("Target dimensions must be positive")
 
     source_width, source_height = source.get_size()
+    bytes_per_pixel = source.get_bytesize()
 
-    scaled_image = pygame.Surface((target_width, target_height))
+    if bytes_per_pixel not in (3, 4):
+        raise ValueError("Only 24-bit and 32-bit images are supported")
 
-    # Precompute the source coordinate corresponding to each destination pixel
-    x_mapping = [
-        (x * source_width) // target_width
-        for x in range(target_width)
+    scaled_image = pygame.Surface(
+        (target_width, target_height),
+        depth=source.get_bitsize(),
+        masks=source.get_masks()
+    )
+
+    # Create arrays directly from the surfaces' pixel buffers
+    source_buffer = source.get_buffer()
+    target_buffer = scaled_image.get_buffer()
+
+    source_pixels = np.ndarray(
+        shape=(source_height, source_width, bytes_per_pixel),
+        dtype=np.uint8,
+        buffer=source_buffer,
+        strides=(
+            source.get_pitch(),
+            bytes_per_pixel,
+            1
+        )
+    )
+
+    target_pixels = np.ndarray(
+        shape=(target_height, target_width, bytes_per_pixel),
+        dtype=np.uint8,
+        buffer=target_buffer,
+        strides=(
+            scaled_image.get_pitch(),
+            bytes_per_pixel,
+            1
+        )
+    )
+
+    # Calculate source coordinates
+    x_indices = (
+        np.arange(target_width) * source_width // target_width
+    )
+
+    y_indices = (
+        np.arange(target_height) * source_height // target_height
+    )
+
+    # Resize the image using nearest-neighbor interpolation
+    target_pixels[:] = source_pixels[
+        y_indices[:, np.newaxis],
+        x_indices[np.newaxis, :],
+        :
     ]
-    y_mapping = [
-        (y * source_height) // target_height
-        for y in range(target_height)
-    ]
 
-    source.lock()
-    scaled_image.lock()
-
-    try:
-        for y, source_y in enumerate(y_mapping):
-            for x, source_x in enumerate(x_mapping):
-                color = source.get_at((source_x, source_y))
-                scaled_image.set_at((x, y), color)
-    finally:
-        scaled_image.unlock()
-        source.unlock()
+    # Release the buffers and unlock the surfaces
+    del source_pixels, target_pixels
+    del source_buffer, target_buffer
 
     return scaled_image
