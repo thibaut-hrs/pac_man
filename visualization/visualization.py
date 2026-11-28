@@ -7,7 +7,7 @@ from game.pacgums import PacgumManager
 from game.score import ScoreManager
 from game.player import Player
 import pygame
-from visualization.primitives import draw_circle
+from visualization.primitives import scale_image
 
 
 def initialize_entities(
@@ -42,10 +42,10 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
 
     clock = pygame.time.Clock()
     screen = pygame.display.set_mode((layout.screen_width, layout.screen_height))
-    bg_image = pygame.transform.scale(
-                                    design.bg_image,
-                                    (layout.screen_width,
-                                    layout.screen_height)
+    bg_image = scale_image(
+        design.bg_image,
+        layout.screen_width,
+        layout.screen_height
     )
     pygame.display.set_caption("Pac-man")
     running = True

@@ -142,3 +142,41 @@ def draw_circle(
                 surface.set_at((x, y), color)
     finally:
         surface.unlock()
+
+
+def scale_image(
+    source: pygame.Surface,
+    target_width: int,
+    target_height: int,
+) -> pygame.Surface:
+    """Resize an image using the nearest-neighbor interpolation method."""
+    if target_width <= 0 or target_height <= 0:
+        raise ValueError("Target dimensions must be positive")
+
+    source_width, source_height = source.get_size()
+
+    scaled_image = pygame.Surface((target_width, target_height))
+
+    # Precompute the source coordinate corresponding to each destination pixel
+    x_mapping = [
+        (x * source_width) // target_width
+        for x in range(target_width)
+    ]
+    y_mapping = [
+        (y * source_height) // target_height
+        for y in range(target_height)
+    ]
+
+    source.lock()
+    scaled_image.lock()
+
+    try:
+        for y, source_y in enumerate(y_mapping):
+            for x, source_x in enumerate(x_mapping):
+                color = source.get_at((source_x, source_y))
+                scaled_image.set_at((x, y), color)
+    finally:
+        scaled_image.unlock()
+        source.unlock()
+
+    return scaled_image
