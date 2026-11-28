@@ -42,6 +42,11 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
 
     clock = pygame.time.Clock()
     screen = pygame.display.set_mode((layout.screen_width, layout.screen_height))
+    bg_image = pygame.transform.scale(
+                                    design.bg_image,
+                                    (layout.screen_width,
+                                    layout.screen_height)
+    )
     pygame.display.set_caption("Pac-man")
     running = True
     while running:
@@ -86,11 +91,6 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
                         score_manager.collect_ghost()
                     ghost.eaten = True
 
-        bg_image = pygame.transform.scale(
-                                        design.bg_image,
-                                        (layout.screen_width,
-                                        layout.screen_height)
-                                        )
         screen.blit(bg_image, (0, 0))
 
         
