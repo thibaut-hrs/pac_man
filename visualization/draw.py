@@ -5,6 +5,7 @@ from game.player import Player
 import pygame
 import random
 from visualization.primitives import draw_line, draw_circle
+from visualization.bitmap_font import draw_text
 
 
 def draw_maze(
@@ -68,11 +69,15 @@ def draw_maze(
 
 def draw_score(
     screen: pygame.Surface,
-    font: pygame.font.Font,
     score: int,
 ) -> None:
-    text = font.render(f"Score: {score}", True, (255, 255, 255))
-    screen.blit(text, (20, 20))
+    draw_text(
+        screen,
+        f"Score: {score}",
+        20, 20,
+        (255, 255, 255),
+        scale=3
+    )
 
 
 def draw_lives(

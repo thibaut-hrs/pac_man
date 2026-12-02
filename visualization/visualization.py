@@ -9,6 +9,7 @@ from game.player import Player
 import pygame
 import time
 from visualization.primitives import scale_image
+from visualization.bitmap_font import draw_text
 
 
 def initialize_entities(
@@ -124,7 +125,6 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
 
         draw_score(
             screen,
-            design.font,
             score_manager.score,
         )
 

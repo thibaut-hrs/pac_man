@@ -1,3 +1,49 @@
+import pygame
+from visualization.primitives import draw_pixel
+
+
+GLYPH_WIDTH = 5
+GLYPH_HEIGHT = 7
+
+
+def draw_text(
+    surface: pygame.Surface,
+    text: str,
+    x: int,
+    y: int,
+    color: tuple[int, int, int],
+    scale: int = 1,
+    spacing: int = 1,
+) -> None:
+    """Draw a string using the custom bitmap font."""
+
+    if scale <= 0 or spacing < 0:
+        return
+
+    cursor_x = x
+
+    for character in text:
+        glyph = GLYPHS.get(character, GLYPHS["?"])
+        rows = glyph.split("/")
+
+        for row_index, row in enumerate(rows):
+            for column_index, pixel in enumerate(row):
+                if pixel == "1":
+                    pixel_x = cursor_x + column_index * scale
+                    pixel_y = y + row_index * scale
+
+                    for offset_y in range(scale):
+                        for offset_x in range(scale):
+                            draw_pixel(
+                                surface,
+                                pixel_x + offset_x,
+                                pixel_y + offset_y,
+                                color,
+                            )
+
+        cursor_x += (GLYPH_WIDTH + spacing) * scale
+
+
 # Each glyph is a 5x7 bitmap.
 # '1' represents a filled pixel, '0' an empty pixel.
 # Rows are separated by '/'.
