@@ -7,6 +7,7 @@ from game.pacgums import PacgumManager
 from game.score import ScoreManager
 from game.player import Player
 import pygame
+import time
 from visualization.primitives import scale_image
 
 
@@ -40,7 +41,11 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
     
     frightened = False
 
-    clock = pygame.time.Clock()
+    target_fps = 60
+    target_frame_time = 1 / target_fps
+
+    previous_frame_time = time.perf_counter()
+
     screen = pygame.display.set_mode((layout.screen_width, layout.screen_height))
     bg_image = scale_image(
         design.bg_image,
@@ -50,6 +55,10 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
     pygame.display.set_caption("Pac-man")
     running = True
     while running:
+        frame_start = time.perf_counter()
+
+        delta_time = frame_start - previous_frame_time
+        previous_frame_time = frame_start
         mouse_pos = pygame.mouse.get_pos()
 
         for event in pygame.event.get():
@@ -59,7 +68,6 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
 
             player.handle_input(event)
 
-        delta_time = clock.tick(60) / 1000
         player.update(maze, delta_time)
 
         # Check pacgum collection
@@ -72,9 +80,9 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
 
         if collected == "super":
             frightened = True
-            frightened_start = pygame.time.get_ticks()
+            frightened_start = time.perf_counter()
 
-        if frightened and pygame.time.get_ticks() - frightened_start >= 7000:
+        if frightened and time.perf_counter() - frightened_start >= 7.0:
             frightened = False
     
         # Check collision with ghosts/restart game
@@ -140,4 +148,11 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
             print("You lost")
         
         pygame.display.flip()
+
+    elapsed_time = time.perf_counter() - frame_start
+    remaining_time = target_frame_time - elapsed_time
+
+    if remaining_time > 0:
+        time.sleep(remaining_time)
+
     pygame.quit()
