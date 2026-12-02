@@ -13,43 +13,31 @@ def draw_title(screen: pygame.Surface, layout: ScreenLayout, design: Design) -> 
         ),
     )
 
-
 def draw_menu(
     screen: pygame.Surface, layout: ScreenLayout, design: Design, index: int = 1
 ) -> None:
     draw_title(screen, layout, design)
 
-    options = ["Start", "Scores", "Cheat mode", "Instructions"]
-    start_y = layout.screen_height / 2 - 60
-    spacing = 60
+    options = ["start", "score", "cheat", "instructions"]
 
-    selected_text_width = 0
-    selected_y = 0
+    start_y = layout.screen_height / 2 - 120
+    spacing = 120
+
+    button_width = int(layout.screen_width / 5)
+    button_height = int(button_width * (230 / 778))
 
     for i, option in enumerate(options):
         is_selected = i == index
-        color = (255, 255, 0) if is_selected else (255, 255, 255)
 
-        text_surf = design.font_35.render(option, True, color)
-        text_x = layout.screen_width / 2 - text_surf.get_width() / 2
+        state_suffix = "active" if is_selected else "inactive"
+        raw_surf = getattr(design, f"{option}_{state_suffix}")
+
+        surf = pygame.transform.scale(raw_surf, (button_width, button_height))
+
+        text_x = layout.screen_width / 2 - surf.get_width() / 2
         text_y = start_y + (i * spacing)
-
-        screen.blit(text_surf, (text_x, text_y))
-
-        if is_selected:
-            selected_text_width = text_surf.get_width()
-            selected_y = text_y
-
-    pacman_img = pygame.transform.scale(design.mini_pacman_img, (35, 35))
-
-    screen.blit(
-        pacman_img,
-        (
-            layout.screen_width / 2 - (selected_text_width / 2) - 45,
-            selected_y - 5,
-        ),
-    )
-
+        
+        screen.blit(surf, (text_x, text_y))
 
 def draw_scores(
     screen: pygame.Surface,
@@ -59,13 +47,15 @@ def draw_scores(
 ) -> None:
     draw_title(screen, layout, design)
 
-    prompt_text = design.font_35.render("HIGH SCORES", True, (30, 170, 255))
+    title_width = int(layout.screen_width / 5)
+    title_height = int(title_width * (230 / 778))
+    raw_surf = design.score_active
+
+    title_surf = pygame.transform.scale(raw_surf, (title_width, title_height))
     screen.blit(
-        prompt_text,
-        (
-            layout.screen_width / 2 - prompt_text.get_width() / 2,
-            layout.screen_height / 2 - 100,
-        ),
+        title_surf,
+        (layout.screen_width / 2 - title_width / 2,
+        layout.screen_height / 2 - 120)
     )
 
     center_x = layout.screen_width / 2
@@ -74,7 +64,7 @@ def draw_scores(
     col_score_x = center_x + 60
     col_level_x = center_x + 160
 
-    headers_y = layout.screen_height / 2 - 20
+    headers_y = layout.screen_height / 2 + 20
 
     header_color = (200, 200, 200)
 
@@ -117,13 +107,15 @@ def draw_cheat(
 ) -> None:
     draw_title(screen, layout, design)
 
-    prompt_text = design.font_50.render("Cheat Mode", True, (180, 50, 220))
+    title_width = int(layout.screen_width / 5)
+    title_height = int(title_width * (230 / 778))
+    raw_surf = design.cheat_active
+
+    title_surf = pygame.transform.scale(raw_surf, (title_width, title_height))
     screen.blit(
-        prompt_text,
-        (
-            layout.screen_width / 2 - prompt_text.get_width() / 2,
-            layout.screen_height / 2 - 80,
-        ),
+        title_surf,
+        (layout.screen_width / 2 - title_width / 2,
+        layout.screen_height / 2 - 120)
     )
 
     options = [
@@ -141,7 +133,7 @@ def draw_cheat(
         cheat.increased_speed,
     ]
 
-    start_y = layout.screen_height / 2
+    start_y = layout.screen_height / 2 + 30
     spacing = 50
 
     center_x = layout.screen_width / 2
@@ -184,20 +176,22 @@ def draw_instruction(
 ) -> None:
     draw_title(screen, layout, design)
 
-    title_text = design.font_35.render("HOW TO PLAY", True, (255, 255, 0))
+    title_width = int(layout.screen_width / 5)
+    title_height = int(title_width * (230 / 778))
+    raw_surf = design.instructions_active
+
+    title_surf = pygame.transform.scale(raw_surf, (title_width, title_height))
     screen.blit(
-        title_text,
-        (
-            layout.screen_width / 2 - title_text.get_width() / 2,
-            layout.screen_height / 2 - 80,
-        ),
+        title_surf,
+        (layout.screen_width / 2 - title_width / 2,
+        layout.screen_height / 2 - 120)
     )
 
     header_color = (0, 170, 255)
     text_color = (255, 255, 255)
 
     left_margin = layout.screen_width / 2 - layout.screen_width / 6
-    current_y = layout.screen_height / 2 - 20
+    current_y = layout.screen_height / 2
     line_spacing = 30
 
     def draw_section(header: str, lines: list[str]):

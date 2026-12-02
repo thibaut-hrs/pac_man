@@ -30,6 +30,7 @@ class States:
     instruction: str = "instruction"
     game: str = "game"
     lose: str = "lose"
+    pause: str = "pause"
     current_state: str = "menu"
     running: bool = True
 
@@ -100,13 +101,19 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
                     setattr(cheat, attr, not current_val)
             elif states.current_state == states.game:
                 player.handle_input(event)
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_p:
+                    states.current_state = states.pause
+            elif states.current_state == states.pause:
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_p:
+                    states.current_state = states.game
 
         delta_time = clock.tick(60) / 1000
 
         bg_image = pygame.transform.scale(
             design.bg_image, (layout.screen_width, layout.screen_height)
         )
-        screen.blit(bg_image, (0, 0))
+        if states.current_state != states.pause:
+            screen.blit(bg_image, (0, 0))
 
         if states.current_state == states.menu:
             draw_menu(screen, layout, design, index)
@@ -116,6 +123,8 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
             draw_cheat(screen, layout, design, cheat_index, cheat)
         elif states.current_state == states.instruction:
             draw_instruction(screen, layout, design)
+        elif states.current_state == states.pause:
+            pass
         elif states.current_state == states.game:
             player.update(maze, delta_time)
 

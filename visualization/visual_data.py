@@ -6,12 +6,22 @@ class Design:
     def __init__(self) -> None:
         self.font_24 = pygame.font.SysFont("Arial", 24)
         self.font_35 = pygame.font.SysFont("Arial", 35)
+        self.font_45 = pygame.font.SysFont("Arial", 45)
         self.font_50 = pygame.font.SysFont("Arial", 50)
         self.text_color = (255, 255, 255)
 
         self.bg_image = pygame.image.load("assets/background.jpg")
         self.title_img = pygame.image.load("assets/title.png")
         self.mini_pacman_img = pygame.image.load("assets/pacman.png")
+
+        self.start_active = pygame.image.load("assets/start_screen/start_active.png")
+        self.start_inactive = pygame.image.load("assets/start_screen/start_inactive.png")
+        self.score_active = pygame.image.load("assets/start_screen/score_active.png")
+        self.score_inactive = pygame.image.load("assets/start_screen/score_inactive.png")
+        self.cheat_active = pygame.image.load("assets/start_screen/cheat_active.png")
+        self.cheat_inactive = pygame.image.load("assets/start_screen/cheat_inactive.png")
+        self.instructions_active = pygame.image.load("assets/start_screen/instructions_active.png")
+        self.instructions_inactive = pygame.image.load("assets/start_screen/instructions_inactive.png")
 
 class ScreenLayout:
     def __init__(
