@@ -1,9 +1,21 @@
 from utils.check_wall import _has_W_wall, _has_S_wall, _has_N_wall, _has_E_wall
 from game.ghosts import RedGhost, OrangeGhost, PinkGhost, BlueGhost
-from visualization.visual_data import ScreenLayout
+from visualization.visual_data import ScreenLayout, Design
 from game.player import Player
 import pygame
 import random
+
+def draw_title(screen: pygame.Surface, layout: ScreenLayout, design: Design) -> None:
+    title_img = pygame.transform.scale(
+        design.title_img, (int(layout.screen_width / 3), int(layout.screen_height / 6))
+    )
+    screen.blit(
+        title_img,
+        (
+            layout.screen_width / 2 - layout.screen_width / 6,
+            layout.screen_height / 2 - 350,
+        ),
+    )
 
 
 def draw_maze(
@@ -116,4 +128,53 @@ def draw_ghosts(
         player.row if distance > 4 else random.choice((0, layout.row_len)),
         delta_time,
         freeze,
+    )
+
+
+def draw_pause(
+    screen: pygame.Surface,
+    layout: ScreenLayout,
+    design: Design,
+    index: int
+) -> None:
+    draw_title(screen, layout, design)
+
+    box_width = int(layout.screen_width * 0.40)
+    box_height = 220
+    box_x = (layout.screen_width - box_width) // 2
+    box_y = (layout.screen_height - box_height) // 2
+
+    pygame.draw.rect(screen, (15, 15, 35), (box_x, box_y, box_width, box_height), border_radius=12)
+    pygame.draw.rect(screen, (0, 170, 255), (box_x, box_y, box_width, box_height), 3, border_radius=12)
+
+    options = ["Resume the game", "Return to the main menu"]
+    center_x = layout.screen_width / 2
+    
+    col_name_x = center_x - 110  
+
+    start_y = box_y + 65
+    spacing = 60
+
+    selected_y = start_y
+    for i, option in enumerate(options):
+        is_selected = i == index
+
+        color = (0, 170, 255) if is_selected else (255, 255, 255)
+        size = design.font_30 if is_selected else design.font_24
+        name_surf = size.render(option, True, color)
+
+        row_y = start_y + (i * spacing)
+
+        screen.blit(name_surf, (col_name_x, row_y))
+
+        if is_selected:
+            selected_y = row_y
+
+    pacman_img = pygame.transform.scale(design.mini_pacman_img, (24, 24))
+    screen.blit(
+        pacman_img,
+        (
+            col_name_x - 35,
+            selected_y,
+        ),
     )

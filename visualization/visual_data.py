@@ -5,7 +5,7 @@ from dataclasses import dataclass
 class Design:
     def __init__(self) -> None:
         self.font_24 = pygame.font.SysFont("Arial", 24)
-        self.font_35 = pygame.font.SysFont("Arial", 35)
+        self.font_30 = pygame.font.SysFont("Arial", 30)
         self.font_45 = pygame.font.SysFont("Arial", 45)
         self.font_50 = pygame.font.SysFont("Arial", 50)
         self.text_color = (255, 255, 255)

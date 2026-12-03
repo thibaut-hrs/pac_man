@@ -1,17 +1,7 @@
 from visualization.visual_data import ScreenLayout, Design, CheatMode
+from visualization.draw import draw_title
 import pygame
 
-def draw_title(screen: pygame.Surface, layout: ScreenLayout, design: Design) -> None:
-    title_img = pygame.transform.scale(
-        design.title_img, (int(layout.screen_width / 3), int(layout.screen_height / 6))
-    )
-    screen.blit(
-        title_img,
-        (
-            layout.screen_width / 2 - layout.screen_width / 6,
-            layout.screen_height / 2 - 350,
-        ),
-    )
 
 def draw_menu(
     screen: pygame.Surface, layout: ScreenLayout, design: Design, index: int = 1

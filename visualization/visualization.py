@@ -4,6 +4,7 @@ from visualization.draw import (
     draw_score,
     draw_lives,
     draw_ghosts,
+    draw_pause
 )
 from visualization.start_menu import(
     draw_menu,
@@ -52,6 +53,7 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
     scores = get_scores()
     index = 0
     cheat_index = 0
+    pause_index = 0
     cheat_attrs = ["invincibility", "level_skip", "ghost_freeze", "extra_live", "increased_speed"]
     main_screens = ["start", states.score, states.cheat, states.instruction]
 
@@ -106,6 +108,15 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
             elif states.current_state == states.pause:
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_p:
                     states.current_state = states.game
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_UP:
+                    pause_index = (pause_index - 1) % 2
+                elif event.type == pygame.KEYDOWN and event.key == pygame.K_DOWN:
+                    pause_index = (pause_index + 1) % 2
+                elif event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
+                    if pause_index == 0:
+                        states.current_state = states.game
+                    elif pause_index == 1:
+                        states.current_state = states.lose
 
         delta_time = clock.tick(60) / 1000
 
@@ -124,7 +135,7 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
         elif states.current_state == states.instruction:
             draw_instruction(screen, layout, design)
         elif states.current_state == states.pause:
-            pass
+            draw_pause(screen, layout, design, pause_index)
         elif states.current_state == states.game:
             player.update(maze, delta_time)
 
