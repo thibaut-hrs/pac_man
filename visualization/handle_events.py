@@ -1,0 +1,55 @@
+import pygame
+from game.player import Player
+from visualization.visual_data import Images, ScreenLayout, CheatMode, States, Indexes
+from visualization.init import initialize_entities
+
+def handle_menu_events(event: pygame.event.Event, index: int, states: States, cheat: CheatMode, maze: list[list[int]], player_start: tuple[int, int]) -> tuple[object, object]:
+    if event.type == pygame.KEYDOWN:
+        if event.key == pygame.K_UP:
+            index = (index - 1) % 4
+        elif event.key == pygame.K_DOWN:
+            index = (index + 1) % 4
+        elif event.key == pygame.K_RETURN:
+            if index == 0:
+                lives = 6 if cheat.extra_live else 3
+                player, ghosts = initialize_entities(maze, player_start, lives)
+                states.current_state = states.game
+                return index, player, ghosts
+            else:
+                main_screens = ["start", states.score, states.cheat, states.instruction]
+                states.current_state = main_screens[index]
+    return index, None, None
+
+
+def handle_cheat_events(event: pygame.event.Event, cheat_index: int, cheat: CheatMode) -> None:
+    if event.type == pygame.KEYDOWN:
+        if event.key == pygame.K_UP:
+            cheat_index = (cheat_index - 1) % 5
+        elif event.key == pygame.K_DOWN:
+            cheat_index = (cheat_index + 1) % 5
+        elif event.key == pygame.K_RETURN:
+            attr = cheat.cheat_attrs[cheat_index]
+            setattr(cheat, attr, not getattr(cheat, attr))
+    return cheat_index
+
+
+def handle_game_events(event: pygame.event.Event, player: Player, states: States) -> None:
+    player.handle_input(event)
+    if event.type == pygame.KEYDOWN and event.key == pygame.K_p:
+        states.current_state = states.pause
+
+
+def handle_pause_events(event: pygame.event.Event, pause_index: int, states: States) -> None:
+    if event.type == pygame.KEYDOWN:
+        if event.key == pygame.K_p:
+            states.current_state = states.game
+        elif event.key == pygame.K_UP:
+            pause_index = (pause_index - 1) % 2
+        elif event.key == pygame.K_DOWN:
+            pause_index = (pause_index + 1) % 2
+        elif event.key == pygame.K_RETURN:
+            if pause_index == 0:
+                states.current_state = states.game
+            elif pause_index == 1:
+                states.current_state = states.lose
+    return pause_index

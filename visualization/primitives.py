@@ -145,12 +145,83 @@ def draw_circle(
         surface.unlock()
 
 
+# def scale_image(
+#     source: pygame.Surface,
+#     target_width: int,
+#     target_height: int,
+# ) -> pygame.Surface:
+#     """Resize an image using nearest-neighbor interpolation."""
+
+#     if target_width <= 0 or target_height <= 0:
+#         raise ValueError("Target dimensions must be positive")
+
+#     source_width, source_height = source.get_size()
+#     bytes_per_pixel = source.get_bytesize()
+
+#     if bytes_per_pixel not in (3, 4):
+#         raise ValueError("Only 24-bit and 32-bit images are supported")
+
+#     scaled_image = pygame.Surface(
+#         (target_width, target_height),
+#         depth=source.get_bitsize(),
+#         masks=source.get_masks()
+#     )
+
+#     # Create arrays directly from the surfaces' pixel buffers
+#     source_buffer = source.get_buffer()
+#     target_buffer = scaled_image.get_buffer()
+
+#     source_pixels = np.ndarray(
+#         shape=(source_height, source_width, bytes_per_pixel),
+#         dtype=np.uint8,
+#         buffer=source_buffer,
+#         strides=(
+#             source.get_pitch(),
+#             bytes_per_pixel,
+#             1
+#         )
+#     )
+
+#     target_pixels = np.ndarray(
+#         shape=(target_height, target_width, bytes_per_pixel),
+#         dtype=np.uint8,
+#         buffer=target_buffer,
+#         strides=(
+#             scaled_image.get_pitch(),
+#             bytes_per_pixel,
+#             1
+#         )
+#     )
+
+#     # Calculate source coordinates
+#     x_indices = (
+#         np.arange(target_width) * source_width // target_width
+#     )
+
+#     y_indices = (
+#         np.arange(target_height) * source_height // target_height
+#     )
+
+#   # Resize the image using nearest-neighbor interpolation
+#   target_pixels[:] = source_pixels[
+#       y_indices[:, np.newaxis],
+#   x_indices[np.newaxis, :],
+#        :
+#    ]
+    
+
+#     # Release the buffers and unlock the surfaces
+#     del source_pixels, target_pixels
+#     del source_buffer, target_buffer
+
+#     return scaled_image
+
 def scale_image(
     source: pygame.Surface,
     target_width: int,
     target_height: int,
 ) -> pygame.Surface:
-    """Resize an image using nearest-neighbor interpolation."""
+    """Resize an image using nearest-neighbor interpolation and handle transparency."""
 
     if target_width <= 0 or target_height <= 0:
         raise ValueError("Target dimensions must be positive")
@@ -167,7 +238,11 @@ def scale_image(
         masks=source.get_masks()
     )
 
-    # Create arrays directly from the surfaces' pixel buffers
+    # Use a transparent key color (e.g., magenta) to fill the background initially
+    transparent_key = (255, 0, 255)
+    scaled_image.fill(transparent_key)
+    scaled_image.set_colorkey(transparent_key)
+
     source_buffer = source.get_buffer()
     target_buffer = scaled_image.get_buffer()
 
@@ -175,41 +250,37 @@ def scale_image(
         shape=(source_height, source_width, bytes_per_pixel),
         dtype=np.uint8,
         buffer=source_buffer,
-        strides=(
-            source.get_pitch(),
-            bytes_per_pixel,
-            1
-        )
+        strides=(source.get_pitch(), bytes_per_pixel, 1)
     )
 
     target_pixels = np.ndarray(
         shape=(target_height, target_width, bytes_per_pixel),
         dtype=np.uint8,
         buffer=target_buffer,
-        strides=(
-            scaled_image.get_pitch(),
-            bytes_per_pixel,
-            1
-        )
+        strides=(scaled_image.get_pitch(), bytes_per_pixel, 1)
     )
 
-    # Calculate source coordinates
-    x_indices = (
-        np.arange(target_width) * source_width // target_width
-    )
+    x_indices = (np.arange(target_width) * source_width // target_width)
+    y_indices = (np.arange(target_height) * source_height // target_height)
 
-    y_indices = (
-        np.arange(target_height) * source_height // target_height
-    )
-
-    # Resize the image using nearest-neighbor interpolation
-    target_pixels[:] = source_pixels[
+    sampled_pixels = source_pixels[
         y_indices[:, np.newaxis],
         x_indices[np.newaxis, :],
         :
     ]
 
-    # Release the buffers and unlock the surfaces
+    if bytes_per_pixel == 4:
+        # Check alpha channel: copy only pixels where alpha > 0
+        alpha_mask = sampled_pixels[:, :, 3] > 0
+        for c in range(3):  # Copy RGB channels only where visible
+            target_pixels[:, :, c] = np.where(
+                alpha_mask, 
+                sampled_pixels[:, :, c], 
+                target_pixels[:, :, c]
+            )
+    else:
+        target_pixels[:] = sampled_pixels[:, :, :3]
+
     del source_pixels, target_pixels
     del source_buffer, target_buffer
 

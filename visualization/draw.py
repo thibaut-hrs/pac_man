@@ -1,10 +1,10 @@
 from utils.check_wall import _has_W_wall, _has_S_wall, _has_N_wall, _has_E_wall
 from game.ghosts import RedGhost, OrangeGhost, PinkGhost, BlueGhost
-from visualization.visual_data import ScreenLayout
+from visualization.visual_data import ScreenLayout, Images
 from game.player import Player
 import pygame
 import random
-from visualization.primitives import draw_line, draw_circle
+from visualization.primitives import draw_line, draw_circle, scale_image
 from visualization.bitmap_font import draw_text
 
 
@@ -165,3 +165,66 @@ def draw_ghosts(
         delta_time
     )
 
+
+def draw_title(screen: pygame.Surface, layout: ScreenLayout, images: Images) -> None:
+    title_img = scale_image(
+        images.title_img, int(layout.screen_width / 3), int(layout.screen_height / 6)
+    )
+    screen.blit(
+        title_img,
+        (
+            layout.screen_width / 2 - layout.screen_width / 6,
+            layout.screen_height / 2 - 350,
+        ),
+    )
+
+def draw_pause(
+    screen: pygame.Surface,
+    layout: ScreenLayout,
+    images: Images,
+    index: int
+) -> None:
+    draw_title(screen, layout, images)
+
+    box_width = int(layout.screen_width * 0.40)
+    box_height = 220
+    box_x = int((layout.screen_width - box_width) // 2)
+    box_y = int((layout.screen_height - box_height) // 2)
+
+    for y in range(box_y, box_y + box_height):
+        draw_line(screen, box_x, y, box_x + box_width - 1, y, (15, 15, 35), thickness=1)
+
+    draw_line(screen, box_x, box_y, box_x + box_width - 1, box_y, (0, 170, 255), thickness=3)
+    draw_line(screen, box_x, box_y + box_height - 1, box_x + box_width - 1, box_y + box_height - 1, (0, 170, 255), thickness=3)
+    draw_line(screen, box_x, box_y, box_x, box_y + box_height - 1, (0, 170, 255), thickness=3)
+    draw_line(screen, box_x + box_width - 1, box_y, box_x + box_width - 1, box_y + box_height - 1, (0, 170, 255), thickness=3)
+
+    options = ["Resume the game", "Main menu"]
+    center_x = int(layout.screen_width / 2)
+    
+    col_name_x = center_x - 110  
+
+    start_y = box_y + 65
+    spacing = 60
+
+    selected_y = start_y
+    for i, option in enumerate(options):
+        is_selected = i == index
+
+        color = (0, 170, 255) if is_selected else (255, 255, 255)
+        size = 3 if is_selected else 2
+        row_y = start_y + (i * spacing)
+
+        draw_text(screen, option, col_name_x, row_y, color, size)
+
+        if is_selected:
+            selected_y = row_y
+
+    pacman_img = scale_image(images.mini_pacman_img, 24, 24)
+    screen.blit(
+        pacman_img,
+        (
+            col_name_x - 35,
+            selected_y,
+        ),
+    )
