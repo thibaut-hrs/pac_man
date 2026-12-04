@@ -55,6 +55,13 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
     )
     pygame.display.set_caption("Pac-man")
     running = True
+
+    maze_surface = pygame.Surface(
+        (layout.screen_width, layout.screen_height),
+        pygame.SRCALPHA
+    )
+    draw_maze(maze_surface, layout, maze)
+
     while running:
         frame_start = time.perf_counter()
 
@@ -101,13 +108,7 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
                     ghost.eaten = True
 
         screen.blit(bg_image, (0, 0))
-
-        
-        draw_maze(
-            screen,
-            layout,
-            maze
-        )
+        screen.blit(maze_surface, (0, 0))
 
         pacgums.draw(
             screen,
