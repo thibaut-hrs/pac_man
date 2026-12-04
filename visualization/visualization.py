@@ -1,5 +1,8 @@
 from visualization.draw import draw_maze, draw_score, draw_lives, draw_ghosts, draw_pause
-from visualization.start_screens import menu_screen, draw_lose, cheat_screen, instruction_screen, scores_screen
+from visualization.start_screens import (
+    menu_screen, draw_lose, cheat_screen,
+    instruction_screen, scores_screen
+)
 from visualization.visual_data import Images, ScreenLayout, CheatMode, States, Indexes
 from utils.get_player_start import get_player_start
 from get_data.parsing_config import BasicData
@@ -11,7 +14,11 @@ import time
 from visualization.primitives import scale_image
 from visualization.bitmap_font import draw_text
 from visualization.init import initialize_entities
-from visualization.handle_events import handle_cheat_events, handle_game_events, handle_menu_events, handle_pause_events
+from visualization.handle_events import (
+    handle_cheat_events, handle_game_events, handle_menu_events,
+    handle_pause_events
+)
+from visualization.assets import GameAssets
 
 def main_visual(maze: list[list[int]], data: BasicData) -> None:
     pygame.init()
@@ -29,7 +36,6 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
         data.points_per_super_pacgum,
         data.points_per_ghost
     )
-    player, ghosts = initialize_entities(maze, player_start, 3)
     
     frightened = False
 
@@ -39,6 +45,10 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
     previous_frame_time = time.perf_counter()
 
     screen = pygame.display.set_mode((layout.screen_width, layout.screen_height))
+
+    assets = GameAssets()
+
+    player, ghosts = initialize_entities(maze, player_start, 3, assets)
 
     bg_image = scale_image(
         images.bg_image,
@@ -70,7 +80,13 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
                     indexes = Indexes()
                     states.current_state = states.menu
             elif states.current_state == states.menu:
-                indexes.main_index, player, ghosts = handle_menu_events(event, indexes.main_index, states, cheat, maze, player_start)
+                indexes.main_index, player, ghosts = handle_menu_events(
+                    event,
+                    indexes.main_index,
+                    states, cheat, maze,
+                    player_start,
+                    assets
+                )
             elif states.current_state == states.cheat:
                 indexes.cheat_index = handle_cheat_events(event, indexes.cheat_index, cheat)
             elif states.current_state == states.game:
@@ -117,7 +133,7 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
                 if distance_to_ghost < 0.5:
                     if not frightened:
                         player.lives -= 1
-                        player, ghosts = initialize_entities(maze, player_start, player.lives)
+                        player, ghosts = initialize_entities(maze, player_start, player.lives, assets)
                         break
                     else:
                         if not ghost.eaten:

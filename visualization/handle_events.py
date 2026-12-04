@@ -2,8 +2,15 @@ import pygame
 from game.player import Player
 from visualization.visual_data import Images, ScreenLayout, CheatMode, States, Indexes
 from visualization.init import initialize_entities
+from visualization.assets import GameAssets
 
-def handle_menu_events(event: pygame.event.Event, index: int, states: States, cheat: CheatMode, maze: list[list[int]], player_start: tuple[int, int]) -> tuple[object, object]:
+def handle_menu_events(
+        event: pygame.event.Event,
+        index: int, states: States,
+        cheat: CheatMode, maze: list[list[int]],
+        player_start: tuple[int, int],
+        game_assets: GameAssets
+    ) -> tuple[object, object]:
     if event.type == pygame.KEYDOWN:
         if event.key == pygame.K_UP:
             index = (index - 1) % 4
@@ -12,7 +19,12 @@ def handle_menu_events(event: pygame.event.Event, index: int, states: States, ch
         elif event.key == pygame.K_RETURN:
             if index == 0:
                 lives = 6 if cheat.extra_live else 3
-                player, ghosts = initialize_entities(maze, player_start, lives)
+                player, ghosts = initialize_entities(
+                    maze,
+                    player_start,
+                    lives,
+                    game_assets
+                )
                 states.current_state = states.game
                 return index, player, ghosts
             else:
