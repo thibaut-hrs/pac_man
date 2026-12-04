@@ -1,5 +1,6 @@
 import pygame
 from visualization.primitives import draw_circle
+from game.animation import SpriteAnimator
 
 from utils.check_wall import (
     _has_N_wall,
@@ -30,7 +31,25 @@ class Player:
 
         self.lives = lives
 
-        self.assets = assets
+        self.sprites = assets
+
+        self.animator = SpriteAnimator(
+            self.sprites,
+            frame_duration=0.12,
+            animation_type="pingpong"
+        )
+
+        self.animator.update(
+            animation_name=self.facing_direction,
+            moving=False,
+            delta_time=0.0,
+        )
+
+        # Initialize the default animation
+        self.scaled_sprites: dict[
+            tuple[str, int, int],
+            pygame.Surface
+        ] = {}
 
     def get_current_cell(self) -> tuple[int, int]:
         row = int(self.y)
@@ -109,6 +128,7 @@ class Player:
         delta_time: float,
     ) -> None:
         remaining_distance = self.speed * delta_time
+        is_moving = False
 
         while remaining_distance > 0:
             # Try to change direction at the cell center
@@ -135,6 +155,7 @@ class Player:
 
             # Move Pac-Man
             self.move_distance(step)
+            is_moving = True
 
             remaining_distance -= step
 
@@ -148,6 +169,13 @@ class Player:
                     self.col -= 1
                 elif self.direction == "RIGHT":
                     self.col += 1
+
+        # Update Pac-Man animation
+        self.animator.update(
+            animation_name=self.facing_direction,
+            moving=is_moving,
+            delta_time=delta_time,
+        )
 
     def handle_input(
         self,
@@ -209,16 +237,33 @@ class Player:
         offset_x: float,
         offset_y: float,
     ) -> None:
-        """Draw Pac-Man on the screen."""
+        """Draw Pac-Man using the current animation frame."""
+
         center_x = int(offset_x + self.x * cell_size)
         center_y = int(offset_y + self.y * cell_size)
 
-        radius = int(cell_size * 0.35)
+        sprite_size = int(cell_size * 0.9)
 
-        draw_circle(
-            screen,
-            center_x,
-            center_y,
-            radius,
-            self.color
+        frame_index = self.animator.current_frame
+
+        cache_key = (
+            self.facing_direction,
+            frame_index,
+            sprite_size,
         )
+
+        if cache_key not in self.scaled_sprites:
+            sprite = self.animator.get_current_frame()
+
+            self.scaled_sprites[cache_key] = pygame.transform.scale(
+                sprite,
+                (sprite_size, sprite_size),
+            )
+
+        current_sprite = self.scaled_sprites[cache_key]
+
+        sprite_rect = current_sprite.get_rect(
+            center=(center_x, center_y)
+        )
+
+        screen.blit(current_sprite, sprite_rect)
