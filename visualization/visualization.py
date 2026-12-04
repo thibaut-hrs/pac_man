@@ -39,11 +39,19 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
     previous_frame_time = time.perf_counter()
 
     screen = pygame.display.set_mode((layout.screen_width, layout.screen_height))
+
     bg_image = scale_image(
         images.bg_image,
         layout.screen_width,
         layout.screen_height
     )
+
+    maze_surface = pygame.Surface(
+        (layout.screen_width, layout.screen_height),
+        pygame.SRCALPHA
+    )
+    draw_maze(maze_surface, layout, maze)
+
     pygame.display.set_caption("Pac-man")
     while states.running:
         frame_start = time.perf_counter()
@@ -85,6 +93,7 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
         elif states.current_state == states.pause:
             draw_pause(screen, layout, images, indexes.pause_index)
         elif states.current_state == states.game:
+            screen.blit(maze_surface, (0, 0))
             player.update(maze, delta_time)
             # Check pacgum collection
             current_position = player.get_current_cell()
@@ -114,14 +123,6 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
                         if not ghost.eaten:
                             score_manager.collect_ghost()
                         ghost.eaten = True
-    
-    
-            
-            draw_maze(
-                screen,
-                layout,
-                maze
-            )
     
             pacgums.draw(
                 screen,
