@@ -23,7 +23,8 @@ class Ghost(ABC):
         self.color = color
         self.speed = speed
 
-        self.direction = ""
+        self.direction: str | None = None
+        self.facing_direction = "RIGHT"
 
         self.eaten = False
         self.frightened = False
@@ -134,8 +135,10 @@ class Ghost(ABC):
 
         target_x, target_y = self.get_target(target_x, target_y)
 
-        if not self.direction:
+        # Choose an initial direction if necessary
+        if self.direction is None:
             self.direction = self.get_direction(target_x, target_y)
+            self.facing_direction = self.direction
 
         remaining_distance = speed * delta_time
 
@@ -156,7 +159,9 @@ class Ghost(ABC):
                 self.x = float(self.col) + 0.5
                 self.y = float(self.row) + 0.5
 
+                # Choose a new direction at the cell center
                 self.direction = self.get_direction(target_x, target_y)
+                self.facing_direction = self.direction
 
                 distance = self.get_distance_to_next_center()
 
