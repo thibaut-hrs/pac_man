@@ -109,7 +109,29 @@ class Ghost(ABC):
         elif self.direction == "RIGHT":
             self.x += distance
 
-    def update(self, target_x, target_y, delta_time, speed):
+
+    def update(
+        self,
+        target_x: int,
+        target_y: int,
+        delta_time: float,
+    ) -> None:
+        """Update the ghost state and movement."""
+
+        # Determine target and speed depending on ghost state
+        if self.eaten:
+            target_x = self.start_col
+            target_y = self.start_row
+            speed = 6
+
+        elif self.frightened:
+            target_x = random.choice(range(self.map_width))
+            target_y = random.choice(range(self.map_height))
+            speed = 2
+
+        else:
+            speed = self.speed
+
         target_x, target_y = self.get_target(target_x, target_y)
 
         if not self.direction:
@@ -122,13 +144,13 @@ class Ghost(ABC):
             distance = self.get_distance_to_next_center()
 
             if distance <= 0:
-                if self.direction == 'UP':
+                if self.direction == "UP":
                     self.row -= 1
-                elif self.direction == 'DOWN':
+                elif self.direction == "DOWN":
                     self.row += 1
-                elif self.direction == 'RIGHT':
+                elif self.direction == "RIGHT":
                     self.col += 1
-                elif self.direction == 'LEFT':
+                elif self.direction == "LEFT":
                     self.col -= 1
 
                 self.x = float(self.col) + 0.5
@@ -142,35 +164,29 @@ class Ghost(ABC):
             self.move_distance(step)
             remaining_distance -= step
 
+        # Check if the ghost has returned to its starting position
+        if self.eaten:
+            if self.start_col == self.col and self.start_row == self.row:
+                self.eaten = False
+
+
     def draw(
         self,
         screen: pygame.Surface,
         layout: ScreenLayout,
-        target_x: int,
-        target_y: int,
-        delta_time: float
     ) -> None:
+        """Draw the ghost on the screen."""
+
         if self.eaten:
-            self.update(self.start_col, self.start_row, delta_time, 6)
             color = self.color
             radius = int(layout.cell_size * 0.35) - 5
 
-            if self.start_col == self.col and self.start_row == self.row:
-                self.eaten = False
-
-        elif not self.frightened:
-            self.update(target_x, target_y, delta_time, self.speed)
-            color = self.color
+        elif self.frightened:
+            color = (135, 206, 235)
             radius = int(layout.cell_size * 0.35)
 
         else:
-            self.update(
-                random.choice(range(self.map_width)),
-                random.choice(range(self.map_height)),
-                delta_time,
-                2
-            )
-            color = (135, 206, 235)
+            color = self.color
             radius = int(layout.cell_size * 0.35)
 
         center_x = int(layout.offset_x + self.x * layout.cell_size)
