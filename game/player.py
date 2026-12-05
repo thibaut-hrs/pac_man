@@ -1,6 +1,6 @@
 import pygame
-from visualization.primitives import draw_circle
 from game.animation import SpriteAnimator
+from visualization.primitives import scale_image
 
 from utils.check_wall import (
     _has_N_wall,
@@ -255,9 +255,10 @@ class Player:
         if cache_key not in self.scaled_sprites:
             sprite = self.animator.get_current_frame()
 
-            self.scaled_sprites[cache_key] = pygame.transform.scale(
+            self.scaled_sprites[cache_key] = scale_image(
                 sprite,
-                (sprite_size, sprite_size),
+                sprite_size,
+                sprite_size
             )
 
         current_sprite = self.scaled_sprites[cache_key]

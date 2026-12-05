@@ -6,6 +6,7 @@ class GameAssets:
 
     def __init__(self) -> None:
         self.player_sprites = self.load_player_sprites()
+        self.ghost_sprites = self.load_ghost_sprites()
 
     def load_player_sprites(
         self
@@ -35,3 +36,67 @@ class GameAssets:
             player_sprites[direction] = sprites
 
         return player_sprites
+
+
+    def load_ghost_sprites(
+        self,
+    ) -> dict[str, dict[str, list[pygame.Surface]]]:
+
+        ghost_names = [
+            "RedGhost",
+            "BlueGhost",
+            "PinkGhost",
+            "OrangeGhost",
+        ]
+
+        directions = ["UP", "DOWN", "LEFT", "RIGHT"]
+
+        ghost_sprites = {}
+
+        # Load the shared frightened animation once
+        frightened_folder = Path("assets/ghosts/frightened")
+
+        frightened_sprites = []
+
+        for i in range(1, 5):
+            image_path = frightened_folder / f"frightened_{i}.png"
+
+            try:
+                image = pygame.image.load(image_path).convert_alpha()
+                frightened_sprites.append(image)
+
+            except (pygame.error, FileNotFoundError) as e:
+                raise RuntimeError(
+                    f"Unable to load sprite: {image_path}"
+                ) from e
+
+        # Load normal animations for each ghost
+        for ghost_name in ghost_names:
+
+            folder = Path("assets/ghosts") / ghost_name
+            animations = {}
+
+            for direction in directions:
+
+                sprites = []
+
+                for i in range(1, 3):
+                    image_path = folder / f"{direction.lower()}_{i}.png"
+
+                    try:
+                        image = pygame.image.load(image_path).convert_alpha()
+                        sprites.append(image)
+
+                    except (pygame.error, FileNotFoundError) as e:
+                        raise RuntimeError(
+                            f"Unable to load sprite: {image_path}"
+                        ) from e
+
+                animations[direction] = sprites
+
+            # Add the shared frightened animation
+            animations["FRIGHTENED"] = frightened_sprites
+
+            ghost_sprites[ghost_name] = animations
+
+        return ghost_sprites

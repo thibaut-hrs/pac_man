@@ -275,7 +275,7 @@ def scale_image(
         for c in range(3):  # Copy RGB channels only where visible
             target_pixels[:, :, c] = np.where(
                 alpha_mask, 
-                sampled_pixels[:, :, c], 
+                sampled_pixels[:, :, c],
                 target_pixels[:, :, c]
             )
     else:

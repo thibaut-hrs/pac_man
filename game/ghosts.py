@@ -3,10 +3,18 @@ from visualization.visual_data import ScreenLayout
 from collections import deque
 import random
 import pygame
-from visualization.primitives import draw_circle
+from visualization.primitives import draw_circle, scale_image
+from game.animation import SpriteAnimator
 
 class Ghost(ABC):
-    def __init__(self, maze, col, row, color, speed) -> None:
+    def __init__(
+        self, maze,
+        col,
+        row,
+        color,
+        speed,
+        sprites: dict[str, list[pygame.Surface]]
+    ) -> None:
         self.map_width = len(maze[0])
         self.map_height = len(maze)
         self.maze = maze
@@ -28,6 +36,26 @@ class Ghost(ABC):
 
         self.eaten = False
         self.frightened = False
+
+        self.sprites = sprites
+
+        self.animator = SpriteAnimator(
+            self.sprites,
+            frame_duration=0.15,
+            animation_type="simple",
+        )
+
+        # Initialize the default animation
+        self.animator.update(
+            animation_name=self.facing_direction,
+            moving=False,
+            delta_time=0.0,
+        )
+
+        self.scaled_sprites: dict[
+            tuple[str, int, int],
+            pygame.Surface
+        ] = {}
 
     def get_target(self, target_x, target_y) -> tuple[int, int]:
         target_x = max(0, min(target_x, self.map_width - 1))
@@ -119,6 +147,9 @@ class Ghost(ABC):
     ) -> None:
         """Update the ghost state and movement."""
 
+        previous_x = self.x
+        previous_y = self.y
+
         # Determine target and speed depending on ghost state
         if self.eaten:
             target_x = self.start_col
@@ -174,6 +205,24 @@ class Ghost(ABC):
             if self.start_col == self.col and self.start_row == self.row:
                 self.eaten = False
 
+        is_moving = (
+            self.x != previous_x
+            or self.y != previous_y
+        )
+
+        animation_name = self.get_animation_name()
+
+        self.animator.update(
+            animation_name=animation_name,
+            moving=is_moving,
+            delta_time=delta_time,
+        )
+
+    def get_animation_name(self) -> str:
+        if self.frightened:
+            return "FRIGHTENED"
+
+        return self.facing_direction
 
     def draw(
         self,
@@ -182,45 +231,93 @@ class Ghost(ABC):
     ) -> None:
         """Draw the ghost on the screen."""
 
-        if self.eaten:
-            color = self.color
-            radius = int(layout.cell_size * 0.35) - 5
-
-        elif self.frightened:
-            color = (135, 206, 235)
-            radius = int(layout.cell_size * 0.35)
-
-        else:
-            color = self.color
-            radius = int(layout.cell_size * 0.35)
-
         center_x = int(layout.offset_x + self.x * layout.cell_size)
         center_y = int(layout.offset_y + self.y * layout.cell_size)
 
-        draw_circle(
-            screen,
-            center_x,
-            center_y,
-            max(0, radius),
-            color
+        # Keep the circle visual for eaten ghosts
+        if self.eaten:
+            radius = int(layout.cell_size * 0.35) - 5
+
+            draw_circle(
+                screen,
+                center_x,
+                center_y,
+                max(0, radius),
+                self.color,
+            )
+            return
+
+        # Get the current animation frame
+        animation_name = self.animator.current_animation
+        frame_index = self.animator.current_frame
+
+        # Calculate sprite size
+        sprite_size = int(layout.cell_size * 0.9)
+
+        # Use cached scaled sprite if available
+        cache_key = (animation_name, frame_index, sprite_size)
+
+        if cache_key not in self.scaled_sprites:
+            sprite = self.animator.get_current_frame()
+
+            self.scaled_sprites[cache_key] = scale_image(
+                sprite,
+                sprite_size,
+                sprite_size
+            )
+
+        current_sprite = self.scaled_sprites[cache_key]
+
+        sprite_rect = current_sprite.get_rect(
+            center=(center_x, center_y)
         )
+
+        screen.blit(current_sprite, sprite_rect)
 
 
 class RedGhost(Ghost):
-    def __init__(self, maze) -> None:
-        super().__init__(maze, col=len(maze[1]) - 2, row=len(maze) - 1, color=(255, 0, 0), speed = 2.5)
+    def __init__(self, maze, sprites) -> None:
+        super().__init__(
+            maze,
+            col=len(maze[1]) - 2,
+            row=len(maze) - 1,
+            color=(255, 0, 0),
+            speed=2.5,
+            sprites=sprites,
+        )
 
 
 class BlueGhost(Ghost):
-    def __init__(self, maze) -> None:
-        super().__init__(maze, col=1, row=0, color=(0, 0, 255), speed = 3.0)
+    def __init__(self, maze, sprites) -> None:
+        super().__init__(
+            maze,
+            col=1,
+            row=0,
+            color=(0, 0, 255),
+            speed=3.0,
+            sprites=sprites,
+        )
 
 
 class PinkGhost(Ghost):
-    def __init__(self, maze) -> None:
-        super().__init__(maze, col=0, row=len(maze) - 2, color=(255, 192, 203), speed = 2.7)
+    def __init__(self, maze, sprites) -> None:
+        super().__init__(
+            maze,
+            col=0,
+            row=len(maze) - 2,
+            color=(255, 192, 203),
+            speed=2.7,
+            sprites=sprites,
+        )
 
 
 class OrangeGhost(Ghost):
-    def __init__(self, maze) -> None:
-        super().__init__(maze, col=len(maze[0]) - 1, row=1, color=(255, 165, 0), speed = 3.3)
+    def __init__(self, maze, sprites) -> None:
+        super().__init__(
+            maze,
+            col=len(maze[0]) - 1,
+            row=1,
+            color=(255, 165, 0),
+            speed=3.3,
+            sprites=sprites,
+        )
