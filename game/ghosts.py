@@ -36,6 +36,7 @@ class Ghost(ABC):
 
         self.eaten = False
         self.frightened = False
+        self.is_chasing = True
 
         self.sprites = sprites
 
@@ -204,6 +205,8 @@ class Ghost(ABC):
         if self.eaten:
             if self.start_col == self.col and self.start_row == self.row:
                 self.eaten = False
+                self.is_chasing = True
+                self.frightened = False
 
         is_moving = (
             self.x != previous_x

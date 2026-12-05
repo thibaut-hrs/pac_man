@@ -121,6 +121,9 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
     
             if collected == "super":
                 frightened = True
+                for ghost in ghosts:
+                    ghost.frightened = True
+                    ghost.is_chasing = False
                 frightened_start = time.perf_counter()
     
             if frightened and time.perf_counter() - frightened_start >= 7.0:
@@ -131,8 +134,9 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
                 distance_to_ghost = ((ghost.x - player.x) ** 2 + (ghost.y - player.y) ** 2) ** 0.5
         
                 if distance_to_ghost < 0.5:
-                    if not frightened:
+                    if not ghost.frightened and ghost.is_chasing:
                         player.lives -= 1
+                        frightened = False
                         player, ghosts = initialize_entities(maze, player_start, player.lives, assets)
                         break
                     else:
