@@ -1,11 +1,13 @@
-from get_data.level_data import LevelsData
+from pathlib import Path
+from get_data.parsing_levels import parsing_levels
 
-data = LevelsData.model_validate({
-    "levels": [
-        {"number": 1, "size": [25, 25]},
-        {"number": 2, "size": [30, 30], "time_limit": 120}
-    ]
-})
+try:
+    levels = parsing_levels(
+        "levels.json",
+        config_directory=Path("."),
+    )
 
-print(data.levels[0].size)
-print(data.levels[1].time_limit)
+    for level in levels.levels:
+        print(level)
+except Exception as e:
+    print(f"Error: {e}")
