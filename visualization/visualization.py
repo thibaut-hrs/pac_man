@@ -127,19 +127,7 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
             screen.blit(level.maze_surface, (0, 0))
 
             if level.remaining_time <= 0:
-                remaining_lives = player.lives - 1
-
-                if remaining_lives <= 0:
-                    player.lives = 0
-                    states.current_state = states.lose
-                else:
-                    current_level = level_manager.create_level(
-                        level_number=level.level_number,
-                        seed=level.seed,
-                        lives=remaining_lives,
-                    )
-
-                frightened = False
+                states.current_state = states.lose
 
             player.update(maze, delta_time)
 
@@ -179,6 +167,8 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
         
                 if distance_to_ghost < 0.5:
                     if not ghost.frightened and ghost.is_chasing:
+                        if cheat.invincibility:
+                            break
                         player.lives -= 1
                         frightened = False
 
