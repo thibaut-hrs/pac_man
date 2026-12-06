@@ -103,17 +103,27 @@ class LevelManager:
         if not self.has_next_level:
             return None
 
+        # Keep the resources from the previous level
         remaining_lives = self.current_level.player.lives
+        remaining_time = self.current_level.remaining_time
+        current_player_speed = self.current_level.player_speed
+        current_ghost_speed = self.current_level.ghost_speed
+
         self.level_index += 1
 
         level_settings = self.levels[self.level_index]
         seed = random.randint(0, 2**31 - 1)
 
-        return self.create_level(
+        next_level = self.create_level(
             level_settings,
             seed,
             remaining_lives,
-            player_speed=self.current_level.player_speed,
-            ghost_speed=self.current_level.ghost_speed,
-            ghost_speed_increase_ratio=self.data.ghost_speed_increase_ratio,
+            player_speed=current_player_speed,
+            ghost_speed=current_ghost_speed,
+            ghost_speed_increase_ratio=self.data.ghost_speed_increase_ratio
         )
+
+        # Add the remaining time from the previous level
+        next_level.remaining_time += remaining_time
+
+        return next_level

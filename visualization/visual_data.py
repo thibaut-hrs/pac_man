@@ -19,7 +19,7 @@ class Images:
 
 @dataclass
 class ScreenLayout():
-    def __init__(self, maze: list[list[int]], screen_width: int = 2100, screen_height: int = 1500, padding: int = 150) -> None:
+    def __init__(self, maze: list[list[int]], screen_width: int = 2100, screen_height: int = 1350, padding: int = 150) -> None:
             self.screen_width = screen_width
             self.screen_height = screen_height
             self.padding = padding

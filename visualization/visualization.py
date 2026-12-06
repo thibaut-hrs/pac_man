@@ -23,7 +23,7 @@ from game.level_manager import LevelManager
 
 
 SCREEN_WIDTH = 2100
-SCREEN_HEIGHT = 1500
+SCREEN_HEIGHT = 1350
 PADDING = 150
 
 
