@@ -9,6 +9,7 @@ class LevelSettings(BaseModel):
     player_speed: float | None = None
     ghost_speed: float | None = None
     ghost_speed_increase_ratio: float | None = None
+    level_time_ratio: float | None = None
 
     @model_validator(mode="after")
     def validate_settings(self):
@@ -35,6 +36,12 @@ class LevelSettings(BaseModel):
             and self.ghost_speed_increase_ratio < 0
         ):
             raise ValueError("Ghost speed increase ratio cannot be negative")
+
+        if (
+            self.level_time_ratio is not None
+            and self.level_time_ratio <= 0
+        ):
+            raise ValueError("Level time ratio must be positive")
 
         return self
 

@@ -6,14 +6,12 @@
         },
         {
             "number": 2,
-            "size": [14, 14],
-            "time_limit": 120,
+            "size": [8, 14],
             "pacgum_ratio": 0.2
         },
         {
             "number": 3,
-            "size": [30, 30],
-            "time_limit": 300,
+            "size": [18, 18],
             "pacgum_ratio": 0.5
         }
     ]

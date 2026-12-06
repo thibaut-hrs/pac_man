@@ -20,7 +20,7 @@ class BasicData(BaseModel):
     points_per_super_pacgum: int = 50
     points_per_ghost: int = 200
     seed: int = 42
-    level_max_time: int = 90
+    level_time_ratio: float = 1.67
 
     @model_validator(mode='before')
     @classmethod
@@ -41,21 +41,21 @@ class BasicData(BaseModel):
             "points_per_super_pacgum": 50,
             "points_per_ghost": 200,
             "seed": 42,
-            "level_max_time": 90
+            "level_time_ratio": 1.67
         }
 
         positive_int_fields = {
             "lives", "pacgum", "points_per_pacgum", 
             "points_per_super_pacgum", "points_per_ghost", 
-            "seed", "level_max_time"
+            "seed"
         }
 
         positive_float_fields = {
-            "player_speed", "ghost_speed"
+            "player_speed", "ghost_speed", "level_time_ratio"
         }
 
         non_negative_float_fields = {
-            "ghost_speed_increase_ratio"
+            "ghost_speed_increase_ratio",
         }
 
         for field, default_val in defaults.items():

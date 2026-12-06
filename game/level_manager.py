@@ -1,4 +1,5 @@
 import random
+import math
 
 from game.level import Level, LevelText
 from visualization.assets import GameAssets
@@ -77,6 +78,17 @@ class LevelManager:
             else ghost_speed_increase_ratio
         )
 
+        effective_level_time_ratio = (
+            settings.level_time_ratio
+            if settings.level_time_ratio is not None
+            else self.data.level_time_ratio
+        )
+
+        calculated_time_limit = math.ceil(
+            (settings.size[0] * settings.size[1])
+            / (effective_level_time_ratio * math.sqrt(effective_player_speed))
+        )
+
         self.current_level = Level(
             level_number=settings.number,
             size=settings.size,
@@ -89,7 +101,7 @@ class LevelManager:
             time_limit=(
                 settings.time_limit
                 if settings.time_limit is not None
-                else self.data.level_max_time
+                else calculated_time_limit
             ),
             pacgum_ratio=settings.pacgum_ratio,
         )
