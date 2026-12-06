@@ -1,0 +1,2773 @@
+import pygame
+
+
+class SpriteAnimator:
+    """Manage sprite animations for game entities."""
+
+    def __init__(
+        self,
+        animations: dict[str, list[pygame.Surface]],
+        frame_duration: float,
+        animation_type: str = "simple",
+    ) -> None:
+        if not animations or any(not frames for frames in animations.values()):
+            raise ValueError("Animations cannot be empty")
+
+        if frame_duration <= 0:
+            raise ValueError("Frame duration must be positive")
+
+        if animation_type not in ("simple", "pingpong"):
+            raise ValueError(f"Unknown animation type: {animation_type}")
+
+        self.animations = animations
+        self.frame_duration = frame_duration
+        self.animation_type = animation_type
+
+        self.current_animation: str | None = None
+        self.current_frame = 0
+
+        self.frame_order: list[int] = []
+        self.animation_position = 0
+        self.frame_timer = 0.0
+
+    def build_frame_order(self, animation_name: str) -> list[int]:
+        frames_count = len(self.animations[animation_name])
+
+        frame_order = list(range(frames_count))
+
+        if self.animation_type == "pingpong" and frames_count > 2:
+            frame_order.extend(range(frames_count - 2, 0, -1))
+
+        return frame_order
+
+    def reset_animation(self) -> None:
+        self.current_frame = 0
+        self.animation_position = 0
+        self.frame_timer = 0.0
+
+    def update(
+        self,
+        animation_name: str,
+        moving: bool,
+        delta_time: float,
+    ) -> None:
+        if animation_name not in self.animations:
+            raise ValueError(f"Unknown animation: {animation_name}")
+
+        if animation_name != self.current_animation:
+            self.current_animation = animation_name
+            self.frame_order = self.build_frame_order(animation_name)
+            self.reset_animation()
+
+        if not moving:
+            self.reset_animation()
+            return
+
+        self.frame_timer += delta_time
+
+        while self.frame_timer >= self.frame_duration:
+            self.frame_timer -= self.frame_duration
+
+            self.animation_position += 1
+
+            if self.animation_position >= len(self.frame_order):
+                self.animation_position = 0
+
+            self.current_frame = self.frame_order[self.animation_position]
+
+    def get_current_frame(self) -> pygame.Surface:
+        if self.current_animation is None:
+            raise RuntimeError("No animation selected")
+
+        return self.animations[self.current_animation][self.current_frame]
+from abc import ABC, abstractmethod
+from visualization.visual_data import ScreenLayout
+from collections import deque
+import random
+import pygame
+from visualization.primitives import draw_circle, scale_image
+from game.animation import SpriteAnimator
+
+class Ghost(ABC):
+    def __init__(
+        self, maze,
+        col,
+        row,
+        color,
+        speed,
+        sprites: dict[str, list[pygame.Surface]]
+    ) -> None:
+        self.map_width = len(maze[0])
+        self.map_height = len(maze)
+        self.maze = maze
+
+        self.start_col = col
+        self.start_row = row
+
+        self.col = col
+        self.row = row
+
+        self.x = float(self.col) + 0.5
+        self.y = float(self.row) + 0.5
+
+        self.color = color
+        self.speed = speed
+
+        self.direction: str | None = None
+        self.facing_direction = "RIGHT"
+
+        self.eaten = False
+        self.frightened = False
+        self.is_chasing = True
+
+        self.sprites = sprites
+
+        self.animator = SpriteAnimator(
+            self.sprites,
+            frame_duration=0.15,
+            animation_type="simple",
+        )
+
+        # Initialize the default animation
+        self.animator.update(
+            animation_name=self.facing_direction,
+            moving=False,
+            delta_time=0.0,
+        )
+
+        self.scaled_sprites: dict[
+            tuple[str, int, int],
+            pygame.Surface
+        ] = {}
+
+    def get_target(self, target_x, target_y) -> tuple[int, int]:
+        target_x = max(0, min(target_x, self.map_width - 1))
+        target_y = max(0, min(target_y, self.map_height - 1))
+        return (target_x, target_y)
+
+    def get_direction(self, target_x: int, target_y: int) -> str:
+
+        def get_fist_possible(moves, forbidden_dir) -> str:
+            for dx, dy, code, dir in moves:
+                nx, ny = self.col + dx, self.row + dy
+                if (0 <= nx < self.map_width and 0 <= ny < self.map_height
+                        and (self.maze[self.row][self.col] & code) == 0
+                        and forbidden_dir != dir):
+                    return dir
+
+        moves = [(0, -1, 1, 'UP'), (1, 0, 2, 'RIGHT'),
+                 (0, 1, 4, 'DOWN'), (-1, 0, 8, 'LEFT')]
+        opposites = {'UP': 'DOWN', 'DOWN': 'UP', 'LEFT': 'RIGHT', 'RIGHT': 'LEFT'}
+
+        start = (self.col, self.row)
+        goal = (target_x, target_y)
+
+        forbidden_dir = opposites.get(self.direction)
+
+        if start == goal:
+            return get_fist_possible(moves, forbidden_dir)
+
+        prev: dict = {start: None}
+        queue = deque([start])
+        
+        while queue:
+            col, row = queue.popleft()
+            if (col, row) == goal:
+                break
+            for dx, dy, code, dir in moves:
+                nx, ny = col + dx, row + dy
+                if (col, row) == start and dir == forbidden_dir:
+                    continue
+                if (0 <= nx < self.map_width and 0 <= ny < self.map_height
+                        and (self.maze[row][col] & code) == 0
+                        and (nx, ny) not in prev):
+                    prev[(nx, ny)] = ((col, row), dir)
+                    queue.append((nx, ny))
+
+        if goal not in prev:
+            return get_fist_possible(moves, forbidden_dir)
+
+        directions = []
+        cur = goal
+        while prev[cur] is not None:
+            parent, dir = prev[cur]
+            directions.append(dir)
+            cur = parent
+
+        return directions[-1]
+
+    def get_distance_to_next_center(self) -> float:
+        if self.direction == "UP":
+            return self.y - (self.row - 0.5)
+
+        if self.direction == "DOWN":
+            return (self.row + 1.5) - self.y
+
+        if self.direction == "LEFT":
+            return self.x - (self.col - 0.5)
+
+        if self.direction == "RIGHT":
+            return (self.col + 1.5) - self.x
+
+        return 0.0
+
+    def move_distance(self, distance: float) -> None:
+        if self.direction == "UP":
+            self.y -= distance
+        elif self.direction == "DOWN":
+            self.y += distance
+        elif self.direction == "LEFT":
+            self.x -= distance
+        elif self.direction == "RIGHT":
+            self.x += distance
+
+
+    def update(
+        self,
+        target_x: int,
+        target_y: int,
+        delta_time: float,
+    ) -> None:
+        """Update the ghost state and movement."""
+
+        previous_x = self.x
+        previous_y = self.y
+
+        # Determine target and speed depending on ghost state
+        if self.eaten:
+            target_x = self.start_col
+            target_y = self.start_row
+            speed = 6
+
+        elif self.frightened:
+            target_x = random.choice(range(self.map_width))
+            target_y = random.choice(range(self.map_height))
+            speed = 2
+
+        else:
+            speed = self.speed
+
+        target_x, target_y = self.get_target(target_x, target_y)
+
+        # Choose an initial direction if necessary
+        if self.direction is None:
+            self.direction = self.get_direction(target_x, target_y)
+            self.facing_direction = self.direction
+
+        remaining_distance = speed * delta_time
+
+        while remaining_distance > 0:
+
+            distance = self.get_distance_to_next_center()
+
+            if distance <= 0:
+                if self.direction == "UP":
+                    self.row -= 1
+                elif self.direction == "DOWN":
+                    self.row += 1
+                elif self.direction == "RIGHT":
+                    self.col += 1
+                elif self.direction == "LEFT":
+                    self.col -= 1
+
+                self.x = float(self.col) + 0.5
+                self.y = float(self.row) + 0.5
+
+                # Choose a new direction at the cell center
+                self.direction = self.get_direction(target_x, target_y)
+                self.facing_direction = self.direction
+
+                distance = self.get_distance_to_next_center()
+
+            step = min(remaining_distance, distance, 0.5)
+            self.move_distance(step)
+            remaining_distance -= step
+
+        # Check if the ghost has returned to its starting position
+        if self.eaten:
+            if self.start_col == self.col and self.start_row == self.row:
+                self.eaten = False
+                self.is_chasing = True
+                self.frightened = False
+
+        is_moving = (
+            self.x != previous_x
+            or self.y != previous_y
+        )
+
+        animation_name = self.get_animation_name()
+
+        self.animator.update(
+            animation_name=animation_name,
+            moving=is_moving,
+            delta_time=delta_time,
+        )
+
+    def get_animation_name(self) -> str:
+        if self.frightened:
+            return "FRIGHTENED"
+
+        return self.facing_direction
+
+    def draw(
+        self,
+        screen: pygame.Surface,
+        layout: ScreenLayout,
+    ) -> None:
+        """Draw the ghost on the screen."""
+
+        center_x = int(layout.offset_x + self.x * layout.cell_size)
+        center_y = int(layout.offset_y + self.y * layout.cell_size)
+
+        # Keep the circle visual for eaten ghosts
+        if self.eaten:
+            radius = int(layout.cell_size * 0.35) - 5
+
+            draw_circle(
+                screen,
+                center_x,
+                center_y,
+                max(0, radius),
+                self.color,
+            )
+            return
+
+        # Get the current animation frame
+        animation_name = self.animator.current_animation
+        frame_index = self.animator.current_frame
+
+        # Calculate sprite size
+        sprite_size = int(layout.cell_size * 0.9)
+
+        # Use cached scaled sprite if available
+        cache_key = (animation_name, frame_index, sprite_size)
+
+        if cache_key not in self.scaled_sprites:
+            sprite = self.animator.get_current_frame()
+
+            self.scaled_sprites[cache_key] = scale_image(
+                sprite,
+                sprite_size,
+                sprite_size
+            )
+
+        current_sprite = self.scaled_sprites[cache_key]
+
+        sprite_rect = current_sprite.get_rect(
+            center=(center_x, center_y)
+        )
+
+        screen.blit(current_sprite, sprite_rect)
+
+
+class RedGhost(Ghost):
+    def __init__(self, maze, sprites) -> None:
+        super().__init__(
+            maze,
+            col=len(maze[1]) - 2,
+            row=len(maze) - 1,
+            color=(255, 0, 0),
+            speed=2.5,
+            sprites=sprites,
+        )
+
+
+class BlueGhost(Ghost):
+    def __init__(self, maze, sprites) -> None:
+        super().__init__(
+            maze,
+            col=1,
+            row=0,
+            color=(0, 0, 255),
+            speed=3.0,
+            sprites=sprites,
+        )
+
+
+class PinkGhost(Ghost):
+    def __init__(self, maze, sprites) -> None:
+        super().__init__(
+            maze,
+            col=0,
+            row=len(maze) - 2,
+            color=(255, 192, 203),
+            speed=2.7,
+            sprites=sprites,
+        )
+
+
+class OrangeGhost(Ghost):
+    def __init__(self, maze, sprites) -> None:
+        super().__init__(
+            maze,
+            col=len(maze[0]) - 1,
+            row=1,
+            color=(255, 165, 0),
+            speed=3.3,
+            sprites=sprites,
+        )
+import random
+
+from game.level import Level, LevelText
+from visualization.assets import GameAssets
+from get_data.parsing_config import BasicData
+
+
+class LevelManager:
+    """Manage level creation and game progression."""
+
+    def __init__(
+        self,
+        data: BasicData,
+        game_assets: GameAssets,
+        level_settings: dict[int, dict] | None = None,
+    ) -> None:
+
+        self.data = data
+        self.game_assets = game_assets
+
+        self.level_numbers = data.levels
+        self.level_index = 0
+
+        self.current_level: Level | None = None
+
+        # Optional presentation settings for each level
+        self.level_settings = level_settings or {}
+
+    @property
+    def has_next_level(self) -> bool:
+        return self.level_index + 1 < len(self.level_numbers)
+
+    def start(self) -> Level:
+        """Create the first level."""
+
+        if not self.level_numbers:
+            raise ValueError("No levels configured")
+
+        self.level_index = 0
+
+        return self.create_level(
+            self.level_numbers[self.level_index],
+            self.data.seed,
+            self.data.lives,
+        )
+
+    def next_level(self) -> Level | None:
+        """Create the next level, preserving remaining lives."""
+
+        if self.current_level is None:
+            raise RuntimeError("No current level")
+
+        if not self.has_next_level:
+            return None
+
+        remaining_lives = self.current_level.player.lives
+
+        self.level_index += 1
+
+        level_number = self.level_numbers[self.level_index]
+
+        # Generate a new random seed for subsequent levels
+        seed = random.randint(0, 2**31 - 1)
+
+        return self.create_level(
+            level_number,
+            seed,
+            remaining_lives,
+        )
+
+    def create_level(
+        self,
+        level_number: int,
+        seed: int,
+        lives: int,
+    ) -> Level:
+        """Create and store a new level."""
+
+        settings = self.level_settings.get(level_number, {})
+
+        self.current_level = Level(
+            level_number=level_number,
+            size=self.data.level_size,
+            seed=seed,
+            lives=lives,
+            game_assets=self.game_assets,
+            time_limit=self.data.level_max_time,
+            **settings,
+        )
+
+        return self.current_level
+from dataclasses import dataclass
+
+from pathlib import Path
+import pygame
+
+from game.player import Player
+from game.ghosts import RedGhost, BlueGhost, PinkGhost, OrangeGhost
+from game.pacgums import PacgumManager
+
+from get_data.get_maze import init_maze
+from utils.get_player_start import get_player_start
+
+from visualization.visual_data import ScreenLayout
+from visualization.draw import draw_maze
+from visualization.assets import GameAssets
+
+
+@dataclass
+class LevelText:
+    """Define a text element displayed during a level."""
+
+    text: str
+    position: tuple[float, float]
+    color: tuple[int, int, int] = (255, 255, 255)
+    scale: int = 2
+
+
+class Level:
+    """Represent a complete playable level."""
+
+    def __init__(
+        self,
+        level_number: int,
+        size: tuple[int, int],
+        seed: int,
+        lives: int,
+        game_assets: GameAssets,
+        background_path: str | Path = "assets/background.jpg",
+        texts: list[LevelText] | None = None,
+        time_limit: int = 90,
+        pacgum_ratio: float = 0.7,
+    ) -> None:
+
+        # Level information
+        self.level_number = level_number
+        self.width, self.height = size
+        self.seed = seed
+        self.time_limit = time_limit
+        self.remaining_time = float(time_limit)
+
+        # Maze initialization
+        self.maze = init_maze(size, seed)
+        self.layout = ScreenLayout(self.maze)
+
+        # Player initialization
+        self.player_start = get_player_start(self.maze)
+        self.player = Player(
+            self.player_start,
+            lives,
+            game_assets.player_sprites,
+        )
+
+        # Ghost initialization
+        self.ghosts = [
+            RedGhost(
+                self.maze,
+                game_assets.ghost_sprites["RedGhost"]
+            ),
+            BlueGhost(
+                self.maze,
+                game_assets.ghost_sprites["BlueGhost"]
+            ),
+            PinkGhost(
+                self.maze,
+                game_assets.ghost_sprites["PinkGhost"]
+            ),
+            OrangeGhost(
+                self.maze,
+                game_assets.ghost_sprites["OrangeGhost"]
+            ),
+        ]
+
+        # Pacgum initialization
+        self.pacgums = PacgumManager(
+            self.maze,
+            self.player_start,
+            ratio=pacgum_ratio,
+        )
+
+        # Maze rendering
+        self.maze_surface = pygame.Surface(
+            (self.layout.screen_width, self.layout.screen_height),
+            pygame.SRCALPHA,
+        )
+        draw_maze(self.maze_surface, self.layout, self.maze)
+
+        # Level presentation
+        self.background = self.load_background(background_path)
+        self.texts = texts if texts is not None else []
+
+    def load_background(
+        self,
+        path: str | Path,
+    ) -> pygame.Surface:
+        """Load and resize the level background."""
+
+        try:
+            image = pygame.image.load(str(path))
+            return pygame.transform.scale(
+                image,
+                (self.layout.screen_width, self.layout.screen_height),
+            )
+        except (pygame.error, FileNotFoundError) as error:
+            raise RuntimeError(
+                f"Unable to load level background: {path}"
+            ) from error
+import pygame
+import random
+from visualization.primitives import draw_circle
+
+
+class PacgumManager:
+    def __init__(
+        self,
+        maze: list[list[int]],
+        player_start: tuple[int, int],
+        ratio: float = 0.5
+    ) -> None:
+        self.pacgums: set[tuple[int, int]] = set()
+        self.super_pacgums: set[tuple[int, int]] = set()
+        self.ratio = ratio
+        self.generate(maze, player_start)
+
+    def get_corners(
+        self,
+        maze: list[list[int]],
+    ) -> set[tuple[int, int]]:
+        last_row = len(maze) - 1
+        last_col = len(maze[0]) - 1
+
+        return {
+            (0, 0),
+            (0, last_col),
+            (last_row, 0),
+            (last_row, last_col),
+        }
+
+    def generate(
+        self,
+        maze: list[list[int]],
+        player_start: tuple[int, int],
+    ) -> None:
+        corners = self.get_corners(maze)
+
+        self.super_pacgums = corners
+
+        for row in range(len(maze)):
+            for col in range(len(maze[0])):
+                position = (row, col)
+
+                if maze[row][col] == 15:
+                    continue
+
+                if position == player_start:
+                    continue
+
+                if position in corners:
+                    continue
+
+                if random.random() < self.ratio:
+                    self.pacgums.add(position)
+
+    def collect(
+        self,
+        player_position: tuple[int, int],
+    ) -> str | None:
+        if player_position in self.super_pacgums:
+            self.super_pacgums.remove(player_position)
+            return "super"
+
+        if player_position in self.pacgums:
+            self.pacgums.remove(player_position)
+            return "normal"
+
+        return None
+
+    def draw(
+        self,
+        screen: pygame.Surface,
+        cell_size: float,
+        offset_x: float,
+        offset_y: float,
+    ) -> None:
+        """Draw all pacgums on the screen."""
+
+        # Draw normal pacgums
+        for row, col in self.pacgums:
+            center_x = int(offset_x + (col + 0.5) * cell_size)
+            center_y = int(offset_y + (row + 0.5) * cell_size)
+
+            draw_circle(
+                screen,
+                center_x,
+                center_y,
+                max(2, int(cell_size * 0.08)),
+                (255, 255, 255)
+            )
+
+        # Draw super pacgums
+        for row, col in self.super_pacgums:
+            center_x = int(offset_x + (col + 0.5) * cell_size)
+            center_y = int(offset_y + (row + 0.5) * cell_size)
+
+            draw_circle(
+                screen,
+                center_x,
+                center_y,
+                max(4, int(cell_size * 0.20)),
+                (255, 194, 41)
+            )
+import pygame
+from game.animation import SpriteAnimator
+from visualization.primitives import scale_image
+
+from utils.check_wall import (
+    _has_N_wall,
+    _has_E_wall,
+    _has_S_wall,
+    _has_W_wall,
+)
+
+
+class Player:
+    def __init__(
+        self, position: tuple[int, int],
+        lives: int,
+        assets: dict[str, list[pygame.Surface]]
+    ) -> None:
+        self.row, self.col = position
+
+        self.x = float(self.col) + 0.5
+        self.y = float(self.row) + 0.5
+
+        self.color = (255, 255, 0)
+
+        self.speed = 4.0
+
+        self.direction = None
+        self.next_direction = None
+        self.facing_direction = "RIGHT"
+
+        self.lives = lives
+
+        self.sprites = assets
+
+        self.animator = SpriteAnimator(
+            self.sprites,
+            frame_duration=0.12,
+            animation_type="pingpong"
+        )
+
+        self.animator.update(
+            animation_name=self.facing_direction,
+            moving=False,
+            delta_time=0.0,
+        )
+
+        # Initialize the default animation
+        self.scaled_sprites: dict[
+            tuple[str, int, int],
+            pygame.Surface
+        ] = {}
+
+    def get_current_cell(self) -> tuple[int, int]:
+        row = int(self.y)
+        col = int(self.x)
+
+        return row, col
+
+    def get_distance_to_next_center(self) -> float:
+        if self.direction == "UP":
+            return self.y - (self.row - 0.5)
+
+        if self.direction == "DOWN":
+            return (self.row + 1.5) - self.y
+
+        if self.direction == "LEFT":
+            return self.x - (self.col - 0.5)
+
+        if self.direction == "RIGHT":
+            return (self.col + 1.5) - self.x
+
+        return 0.0
+
+    def is_at_cell_center(self) -> bool:
+        target_col = round(self.x - 0.5)
+        target_row = round(self.y - 0.5)
+
+        tolerance = 0.1
+
+        return (
+            abs(self.x - (target_col + 0.5)) <= tolerance
+            and abs(self.y - (target_row + 0.5)) <= tolerance
+        )
+
+    def can_move(
+        self,
+        maze: list[list[int]],
+        row: int,
+        col: int,
+        direction: str,
+    ) -> bool:
+        if not (0 <= row < len(maze)):
+            return False
+
+        if not (0 <= col < len(maze[0])):
+            return False
+
+        cell = maze[row][col]
+
+        if direction == "UP":
+            return not _has_N_wall(cell)
+
+        if direction == "DOWN":
+            return not _has_S_wall(cell)
+
+        if direction == "LEFT":
+            return not _has_W_wall(cell)
+
+        if direction == "RIGHT":
+            return not _has_E_wall(cell)
+
+        return False
+
+    def move_distance(self, distance: float) -> None:
+        if self.direction == "UP":
+            self.y -= distance
+        elif self.direction == "DOWN":
+            self.y += distance
+        elif self.direction == "LEFT":
+            self.x -= distance
+        elif self.direction == "RIGHT":
+            self.x += distance
+
+    def update(
+        self,
+        maze: list[list[int]],
+        delta_time: float,
+    ) -> None:
+        remaining_distance = self.speed * delta_time
+        is_moving = False
+
+        while remaining_distance > 0:
+            # Try to change direction at the cell center
+            self.try_turn(maze)
+
+            # Stop if movement in the current direction is blocked
+            if self.direction is None:
+                break
+
+            if not self.can_move(
+                maze,
+                self.row,
+                self.col,
+                self.direction,
+            ):
+                self.direction = None
+                break
+
+            distance = self.get_distance_to_next_center()
+            if distance <= 0:
+                break
+
+            step = min(remaining_distance, distance)
+
+            # Move Pac-Man
+            self.move_distance(step)
+            is_moving = True
+
+            remaining_distance -= step
+
+            # Update logical position when reaching the next cell center
+            if step >= distance:
+                if self.direction == "UP":
+                    self.row -= 1
+                elif self.direction == "DOWN":
+                    self.row += 1
+                elif self.direction == "LEFT":
+                    self.col -= 1
+                elif self.direction == "RIGHT":
+                    self.col += 1
+
+        # Update Pac-Man animation
+        self.animator.update(
+            animation_name=self.facing_direction,
+            moving=is_moving,
+            delta_time=delta_time,
+        )
+
+    def handle_input(
+        self,
+        event: pygame.event.Event,
+    ) -> None:
+        if event.type != pygame.KEYDOWN:
+            return
+
+        if event.key in (pygame.K_UP, pygame.K_w):
+            self.next_direction = "UP"
+
+        elif event.key in (pygame.K_DOWN, pygame.K_s):
+            self.next_direction = "DOWN"
+
+        elif event.key in (pygame.K_LEFT, pygame.K_a):
+            self.next_direction = "LEFT"
+
+        elif event.key in (pygame.K_RIGHT, pygame.K_d):
+            self.next_direction = "RIGHT"
+
+    def try_turn(self, maze: list[list[int]]) -> bool:
+        if self.next_direction is None:
+            return False
+
+        if not self.is_at_cell_center():
+            return False
+
+        target_col = round(self.x - 0.5)
+        target_row = round(self.y - 0.5)
+
+        can_turn = self.can_move(
+            maze,
+            target_row,
+            target_col,
+            self.next_direction,
+        )
+
+        if not can_turn:
+            return False
+
+        # Synchronize logical and graphical positions
+        self.row = target_row
+        self.col = target_col
+
+        self.x = target_col + 0.5
+        self.y = target_row + 0.5
+
+        self.direction = self.next_direction
+        self.next_direction = None
+
+        self.facing_direction = self.direction
+
+        return True
+
+    def draw(
+        self,
+        screen: pygame.Surface,
+        cell_size: float,
+        offset_x: float,
+        offset_y: float,
+    ) -> None:
+        """Draw Pac-Man using the current animation frame."""
+
+        center_x = int(offset_x + self.x * cell_size)
+        center_y = int(offset_y + self.y * cell_size)
+
+        sprite_size = int(cell_size * 0.9)
+
+        frame_index = self.animator.current_frame
+
+        cache_key = (
+            self.facing_direction,
+            frame_index,
+            sprite_size,
+        )
+
+        if cache_key not in self.scaled_sprites:
+            sprite = self.animator.get_current_frame()
+
+            self.scaled_sprites[cache_key] = scale_image(
+                sprite,
+                sprite_size,
+                sprite_size
+            )
+
+        current_sprite = self.scaled_sprites[cache_key]
+
+        sprite_rect = current_sprite.get_rect(
+            center=(center_x, center_y)
+        )
+
+        screen.blit(current_sprite, sprite_rect)
+
+class ScoreManager:
+    def __init__(
+        self,
+        points_per_pacgum: int = 10,
+        points_per_super_pacgum: int = 50,
+        points_per_ghost: int = 200,
+    ) -> None:
+        self.score = 0
+
+        self.points_per_pacgum = points_per_pacgum
+        self.points_per_super_pacgum = points_per_super_pacgum
+        self.points_per_ghost = points_per_ghost
+
+    def add_points(self, points: int) -> None:
+        self.score += points
+
+    def collect_pacgum(self, pacgum_type: str) -> None:
+        if pacgum_type == "normal":
+            self.add_points(self.points_per_pacgum)
+
+        elif pacgum_type == "super":
+            self.add_points(self.points_per_super_pacgum)
+
+    def collect_ghost(self) -> None:
+        self.add_points(self.points_per_ghost)
+import random
+from mazegenerator import MazeGenerator
+
+
+def init_maze(
+    size: tuple[int, int],
+    seed: int = 0
+) -> list[list[int]]:
+    """Generate a maze using the assigned MazeGenerator package.
+
+    Args:
+        size: Width and height of the maze.
+        seed: Random seed used for maze generation.
+
+    Returns:
+        The generated maze as a matrix of integers.
+    """
+    random_state = random.getstate()
+
+    try:
+        generator = MazeGenerator(
+            size=size,
+            perfect=False,
+            seed=seed
+        )
+        return generator.maze
+
+    finally:
+        random.setstate(random_state)
+from pydantic import BaseModel, model_validator, ValidationError
+from typing import Any
+from pathlib import Path
+import sys
+import json
+
+
+class BasicData(BaseModel):
+	highscore_filename: Path = Path("score.json")
+	levels: list[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+	level_size: tuple[int, int] = (25, 25)
+	lives: int = 3
+	pacgum: int = 42
+	points_per_pacgum: int = 10
+	points_per_super_pacgum: int = 50
+	points_per_ghost: int = 200
+	seed: int = 42
+	level_max_time: int = 90
+
+	@model_validator(mode='before')
+	@classmethod
+	def handle_missing_or_invalid(cls, values: Any) -> Any:
+		if not isinstance(values, dict):
+			return values
+
+
+		defaults = {
+			"highscore_filename": Path("score.json"),
+			"levels": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+			"level_size": [25, 25],
+			"lives": 3,
+			"pacgum": 42,
+			"points_per_pacgum": 10,
+			"points_per_super_pacgum": 50,
+			"points_per_ghost": 200,
+			"seed": 42,
+			"level_max_time": 90
+		}
+
+		positive_int_fields = {
+			"lives", "pacgum", "points_per_pacgum", 
+			"points_per_super_pacgum", "points_per_ghost", 
+			"seed", "level_max_time"
+		}
+
+		for field, default_val in defaults.items():
+			if field not in values:
+				print(f"Warning: Missing field '{field}'. Using default: {default_val}")
+				values[field] = default_val
+			else:
+				val = values[field]
+				if field == "level_size":
+					for nbr in val:
+						if not isinstance(nbr, int) or nbr <= 0:
+							print(f"Warning: Invalid value for '{field}' ({val}). Clamping to default: {default_val}")
+							values[field] = default_val
+				if field in positive_int_fields:
+					if not isinstance(val, int) or val <= 0:
+						print(f"Warning: Invalid value for '{field}' ({val}). Clamping to default: {default_val}")
+						values[field] = default_val
+
+		return values
+
+
+def parsing_config() -> BasicData:
+	if len(sys.argv) != 2:
+		raise ValueError(f"There should be exactly two argument")
+	if not sys.argv[1].endswith(".json"):
+		raise ValueError(f"The argument should be a json file!")
+
+	try:
+		with open(sys.argv[1], "r") as f:
+			lines = f.readlines()
+		clean_lines = [line for line in lines if not line.strip().startswith(("#", "//"))]
+		data = json.loads("".join(clean_lines))
+
+		return BasicData(**data)
+	except ValidationError as e:
+		print(f"Critical Validation Error: {e}")
+		return BasicData()
+
+	except (json.JSONDecodeError, FileNotFoundError) as e:
+		print(f"File Error: {e}")
+		sys.exit(1)import json
+
+
+def get_scores() -> list[tuple[str, int, int]]:
+    data = {}
+    try:
+        with open("data/high_score.json", "r") as f:
+            lines = f.readlines()
+        clean_lines = [
+            line for line in lines if not line.strip().startswith(("#", "//"))
+        ]
+        if clean_lines:
+            data = json.loads("".join(clean_lines))
+    except (json.JSONDecodeError, FileNotFoundError, PermissionError) as e:
+        print(f"File Error: {e}")
+
+    sorted_players = sorted(
+        data.items(), 
+        key=lambda item: item[1][0], 
+        reverse=True
+    )
+
+    formatted_scores = [
+        (name, stats[0], stats[1]) for name, stats in sorted_players
+    ]
+
+    return formatted_scoresdef _has_N_wall(cell: int) -> bool:
+    """Returns True/False whether the cell has a north wall"""
+    return bool(cell & 1)
+
+
+def _has_E_wall(cell: int) -> bool:
+    """Returns True/False whether the cell has a east wall"""
+    return bool(cell & 2)
+
+
+def _has_S_wall(cell: int) -> bool:
+    """Returns True/False whether the cell has a south wall"""
+    return bool(cell & 4)
+
+def _has_W_wall(cell: int) -> bool:
+    """Returns True/False whether the cell has a west wall"""
+    return bool(cell & 8)
+def get_player_start(maze: list[list[int]]) -> tuple[int, int]:
+    center_row = len(maze) // 2
+    if len(maze) % 2 == 0:
+        center_row -= 1
+
+    center_col = len(maze[0]) // 2
+    if len(maze[0]) % 2 == 0:
+        center_col -= 1
+
+    return center_row, center_col
+    
+import pygame
+from pathlib import Path
+
+
+class GameAssets:
+
+    def __init__(self) -> None:
+        self.player_sprites = self.load_player_sprites()
+        self.ghost_sprites = self.load_ghost_sprites()
+
+    def load_player_sprites(
+        self
+    ) -> dict[str, list[pygame.Surface]]:
+
+        directions = ["UP", "DOWN", "LEFT", "RIGHT"]
+
+        player_sprites = {}
+
+        for direction in directions:
+            folder = Path("assets/pacman") / direction.lower()
+
+            sprites = []
+
+            for filename in ["closed.png", "half_open.png", "open.png"]:
+                image_path = folder / filename
+
+                try:
+                    image = pygame.image.load(image_path).convert_alpha()
+                    sprites.append(image)
+
+                except (pygame.error, FileNotFoundError) as e:
+                    raise RuntimeError(
+                        f"Unable to load sprite: {image_path}"
+                    ) from e
+
+            player_sprites[direction] = sprites
+
+        return player_sprites
+
+
+    def load_ghost_sprites(
+        self,
+    ) -> dict[str, dict[str, list[pygame.Surface]]]:
+
+        ghost_names = [
+            "RedGhost",
+            "BlueGhost",
+            "PinkGhost",
+            "OrangeGhost",
+        ]
+
+        directions = ["UP", "DOWN", "LEFT", "RIGHT"]
+
+        ghost_sprites = {}
+
+        # Load the shared frightened animation once
+        frightened_folder = Path("assets/ghosts/frightened")
+
+        frightened_sprites = []
+
+        for i in range(1, 5):
+            image_path = frightened_folder / f"frightened_{i}.png"
+
+            try:
+                image = pygame.image.load(image_path).convert_alpha()
+                frightened_sprites.append(image)
+
+            except (pygame.error, FileNotFoundError) as e:
+                raise RuntimeError(
+                    f"Unable to load sprite: {image_path}"
+                ) from e
+
+        # Load normal animations for each ghost
+        for ghost_name in ghost_names:
+
+            folder = Path("assets/ghosts") / ghost_name
+            animations = {}
+
+            for direction in directions:
+
+                sprites = []
+
+                for i in range(1, 3):
+                    image_path = folder / f"{direction.lower()}_{i}.png"
+
+                    try:
+                        image = pygame.image.load(image_path).convert_alpha()
+                        sprites.append(image)
+
+                    except (pygame.error, FileNotFoundError) as e:
+                        raise RuntimeError(
+                            f"Unable to load sprite: {image_path}"
+                        ) from e
+
+                animations[direction] = sprites
+
+            # Add the shared frightened animation
+            animations["FRIGHTENED"] = frightened_sprites
+
+            ghost_sprites[ghost_name] = animations
+
+        return ghost_sprites
+import pygame
+from visualization.primitives import draw_pixel
+
+
+GLYPH_WIDTH = 5
+GLYPH_HEIGHT = 7
+
+
+def draw_text(
+    surface: pygame.Surface,
+    text: str,
+    x: int,
+    y: int,
+    color: tuple[int, int, int],
+    scale: int = 1,
+    spacing: int = 1,
+) -> None:
+    """Draw a string using the custom bitmap font."""
+
+    if scale <= 0 or spacing < 0:
+        return
+
+    cursor_x = x
+
+    for character in text:
+        glyph = GLYPHS.get(character, GLYPHS["?"])
+        rows = glyph.split("/")
+
+        for row_index, row in enumerate(rows):
+            for column_index, pixel in enumerate(row):
+                if pixel == "1":
+                    pixel_x = cursor_x + column_index * scale
+                    pixel_y = y + row_index * scale
+
+                    for offset_y in range(scale):
+                        for offset_x in range(scale):
+                            draw_pixel(
+                                surface,
+                                pixel_x + offset_x,
+                                pixel_y + offset_y,
+                                color,
+                            )
+
+        cursor_x += (GLYPH_WIDTH + spacing) * scale
+
+
+# Each glyph is a 5x7 bitmap.
+# '1' represents a filled pixel, '0' an empty pixel.
+# Rows are separated by '/'.
+
+GLYPHS = {
+    # Whitespace
+    " ": "00000/00000/00000/00000/00000/00000/00000",
+
+    # Uppercase letters
+    "A": "01110/10001/10001/11111/10001/10001/10001",
+    "B": "11110/10001/10001/11110/10001/10001/11110",
+    "C": "01111/10000/10000/10000/10000/10000/01111",
+    "D": "11110/10001/10001/10001/10001/10001/11110",
+    "E": "11111/10000/10000/11110/10000/10000/11111",
+    "F": "11111/10000/10000/11110/10000/10000/10000",
+    "G": "01111/10000/10000/10111/10001/10001/01111",
+    "H": "10001/10001/10001/11111/10001/10001/10001",
+    "I": "11111/00100/00100/00100/00100/00100/11111",
+    "J": "00111/00010/00010/00010/10010/10010/01100",
+    "K": "10001/10010/10100/11000/10100/10010/10001",
+    "L": "10000/10000/10000/10000/10000/10000/11111",
+    "M": "10001/11011/10101/10101/10001/10001/10001",
+    "N": "10001/11001/10101/10011/10001/10001/10001",
+    "O": "01110/10001/10001/10001/10001/10001/01110",
+    "P": "11110/10001/10001/11110/10000/10000/10000",
+    "Q": "01110/10001/10001/10001/10101/10010/01101",
+    "R": "11110/10001/10001/11110/10100/10010/10001",
+    "S": "01111/10000/10000/01110/00001/00001/11110",
+    "T": "11111/00100/00100/00100/00100/00100/00100",
+    "U": "10001/10001/10001/10001/10001/10001/01110",
+    "V": "10001/10001/10001/10001/10001/01010/00100",
+    "W": "10001/10001/10001/10101/10101/10101/01010",
+    "X": "10001/10001/01010/00100/01010/10001/10001",
+    "Y": "10001/10001/01010/00100/00100/00100/00100",
+    "Z": "11111/00001/00010/00100/01000/10000/11111",
+
+    # Lowercase letters
+    "a": "00000/01110/00001/01111/10001/10011/01101",
+    "b": "10000/10000/10110/11001/10001/10001/11110",
+    "c": "00000/01111/10000/10000/10000/10000/01111",
+    "d": "00001/00001/01101/10011/10001/10001/01111",
+    "e": "00000/01110/10001/11111/10000/10000/01111",
+    "f": "00110/01001/01000/11100/01000/01000/01000",
+    "g": "00000/01111/10001/10001/01111/00001/01110",
+    "h": "10000/10000/10110/11001/10001/10001/10001",
+    "i": "00100/00000/01100/00100/00100/00100/01110",
+    "j": "00010/00000/00110/00010/00010/10010/01100",
+    "k": "10000/10000/10010/10100/11000/10100/10010",
+    "l": "01100/00100/00100/00100/00100/00100/01110",
+    "m": "00000/11010/10101/10101/10101/10101/10101",
+    "n": "00000/10110/11001/10001/10001/10001/10001",
+    "o": "00000/01110/10001/10001/10001/10001/01110",
+    "p": "00000/11110/10001/10001/11110/10000/10000",
+    "q": "00000/01111/10001/10001/01111/00001/00001",
+    "r": "00000/10110/11001/10000/10000/10000/10000",
+    "s": "00000/01111/10000/01110/00001/00001/11110",
+    "t": "01000/01000/11100/01000/01000/01001/00110",
+    "u": "00000/10001/10001/10001/10001/10011/01101",
+    "v": "00000/10001/10001/10001/10001/01010/00100",
+    "w": "00000/10001/10001/10101/10101/10101/01010",
+    "x": "00000/10001/01010/00100/01010/10001/10001",
+    "y": "00000/10001/10001/10001/01111/00001/01110",
+    "z": "00000/11111/00010/00100/01000/10000/11111",
+
+    # Digits
+    "0": "01110/10001/10011/10101/11001/10001/01110",
+    "1": "00100/01100/00100/00100/00100/00100/01110",
+    "2": "01110/10001/00001/00010/00100/01000/11111",
+    "3": "11110/00001/00001/01110/00001/00001/11110",
+    "4": "00010/00110/01010/10010/11111/00010/00010",
+    "5": "11111/10000/10000/11110/00001/00001/11110",
+    "6": "01110/10000/10000/11110/10001/10001/01110",
+    "7": "11111/00001/00010/00100/01000/01000/01000",
+    "8": "01110/10001/10001/01110/10001/10001/01110",
+    "9": "01110/10001/10001/01111/00001/00001/01110",
+
+    # Punctuation
+    "!": "00100/00100/00100/00100/00100/00000/00100",
+    '"': "01010/01010/01010/00000/00000/00000/00000",
+    "#": "01010/11111/01010/01010/11111/01010/00000",
+    "$": "00100/01111/10100/01110/00101/11110/00100",
+    "%": "11001/11010/00100/01000/10110/00110/00000",
+    "&": "01100/10010/10100/01000/10101/10010/01101",
+    "'": "00100/00100/00010/00000/00000/00000/00000",
+    "(": "00010/00100/01000/01000/01000/00100/00010",
+    ")": "01000/00100/00010/00010/00010/00100/01000",
+    "*": "00000/10101/01110/11111/01110/10101/00000",
+    "+": "00000/00100/00100/11111/00100/00100/00000",
+    ",": "00000/00000/00000/00000/00100/00100/01000",
+    "-": "00000/00000/00000/11111/00000/00000/00000",
+    ".": "00000/00000/00000/00000/00000/00100/00100",
+    "/": "00001/00010/00010/00100/01000/01000/10000",
+
+    # Mathematical and common symbols
+    ":": "00000/00100/00100/00000/00100/00100/00000",
+    ";": "00000/00100/00100/00000/00100/00100/01000",
+    "<": "00010/00100/01000/10000/01000/00100/00010",
+    "=": "00000/00000/11111/00000/11111/00000/00000",
+    ">": "01000/00100/00010/00001/00010/00100/01000",
+    "?": "01110/10001/00001/00010/00100/00000/00100",
+    "@": "01110/10001/10111/10101/10111/10000/01110",
+    "[": "01110/01000/01000/01000/01000/01000/01110",
+    "\\": "10000/01000/01000/00100/00010/00010/00001",
+    "]": "01110/00010/00010/00010/00010/00010/01110",
+    "^": "00100/01010/10001/00000/00000/00000/00000",
+    "_": "00000/00000/00000/00000/00000/00000/11111",
+    "`": "01000/00100/00000/00000/00000/00000/00000",
+    "{": "00010/00100/00100/01000/00100/00100/00010",
+    "|": "00100/00100/00100/00100/00100/00100/00100",
+    "}": "01000/00100/00100/00010/00100/00100/01000",
+    "~": "00000/00000/01001/10110/00000/00000/00000",
+}
+from utils.check_wall import _has_W_wall, _has_S_wall, _has_N_wall, _has_E_wall
+from game.ghosts import RedGhost, OrangeGhost, PinkGhost, BlueGhost
+from visualization.visual_data import ScreenLayout, Images
+from game.player import Player
+import pygame
+import random
+from visualization.primitives import draw_line, draw_circle, scale_image
+from visualization.bitmap_font import draw_text
+
+
+def draw_maze(
+    screen: pygame.Surface,
+    layout: ScreenLayout,
+    maze: list[list[int]]
+) -> None:
+    """Draw the maze walls."""
+    l = layout
+
+    for row in range(l.row_len):
+        for col in range(l.col_len):
+            x = l.offset_x + l.cell_size * col
+            y = l.offset_y + l.cell_size * row
+
+            if _has_N_wall(maze[row][col]):
+                draw_line(
+                    screen,
+                    int(x),
+                    int(y),
+                    int(x + l.cell_size),
+                    int(y),
+                    (0, 128, 0),
+                    thickness=layout.line_size
+                )
+
+            if _has_S_wall(maze[row][col]):
+                draw_line(
+                    screen,
+                    int(x),
+                    int(y + l.cell_size),
+                    int(x + l.cell_size),
+                    int(y + l.cell_size),
+                    (0, 128, 0),
+                    thickness=layout.line_size
+                )
+
+            if _has_W_wall(maze[row][col]):
+                draw_line(
+                    screen,
+                    int(x),
+                    int(y),
+                    int(x),
+                    int(y + l.cell_size),
+                    (0, 128, 0),
+                    thickness=layout.line_size
+                )
+
+            if _has_E_wall(maze[row][col]):
+                draw_line(
+                    screen,
+                    int(x + l.cell_size),
+                    int(y),
+                    int(x + l.cell_size),
+                    int(y + l.cell_size),
+                    (0, 128, 0),
+                    thickness=layout.line_size
+                )
+
+
+
+def draw_score(
+    screen: pygame.Surface,
+    score: int,
+) -> None:
+    draw_text(
+        screen,
+        f"Score: {score}",
+        20, 20,
+        (255, 255, 255),
+        scale=3
+    )
+
+
+def draw_lives(
+    screen: pygame.Surface,
+    layout: ScreenLayout,
+    lives: int
+) -> None:
+    """Draw the remaining lives."""
+
+    radius = int(layout.cell_size * 0.35)
+
+    for i in range(lives):
+        x = int(
+            layout.cell_size
+            + i * (radius * 2 + layout.cell_size / 3)
+        )
+        y = int(layout.screen_height - layout.cell_size)
+
+        draw_circle(
+            screen,
+            x,
+            y,
+            radius,
+            (255, 255, 0)
+        )
+
+
+def draw_ghosts(
+    screen: pygame.Surface,
+    ghosts: list[RedGhost, BlueGhost, PinkGhost, OrangeGhost],
+    layout: ScreenLayout,
+    player: Player,
+    delta_time: float,
+    frightened: bool
+) -> None:
+    red_ghost = ghosts[0]
+    blue_ghost = ghosts[1]
+    pink_ghost = ghosts[2]
+    orange_ghost = ghosts[3]
+
+    if red_ghost.frightened != frightened:
+        for ghost in ghosts:
+            ghost.frightened = frightened
+
+    # Red Ghost: targets the player
+    red_ghost.update(
+        player.col,
+        player.row,
+        delta_time
+    )
+
+    # Blue Ghost: targets a position based on Red Ghost
+    blue_ghost.update(
+        player.col + (player.col - red_ghost.col),
+        player.row + (player.row - red_ghost.row),
+        delta_time
+    )
+
+    # Pink Ghost: targets a position ahead of the player
+    dx, dy = 0, 0
+
+    if player.direction == "UP":
+        dy = -4
+    elif player.direction == "DOWN":
+        dy = 4
+    elif player.direction == "LEFT":
+        dx = -4
+    elif player.direction == "RIGHT":
+        dx = 4
+
+    pink_ghost.update(
+        player.col + dx,
+        player.row + dy,
+        delta_time
+    )
+
+    # Orange Ghost: targets the player or a random corner
+    distance = (
+        (orange_ghost.col - player.col) ** 2
+        + (orange_ghost.row - player.row) ** 2
+    ) ** 0.5
+
+    orange_ghost.update(
+        player.col if distance > 4 else random.choice((0, layout.col_len)),
+        player.row if distance > 4 else random.choice((0, layout.row_len)),
+        delta_time
+    )
+
+    # Draw all ghosts after updating their states
+    for ghost in ghosts:
+        ghost.draw(screen, layout)
+
+
+def draw_title(screen: pygame.Surface, layout: ScreenLayout, images: Images) -> None:
+    title_img = scale_image(
+        images.title_img, int(layout.screen_width / 3), int(layout.screen_height / 6)
+    )
+    screen.blit(
+        title_img,
+        (
+            layout.screen_width / 2 - layout.screen_width / 6,
+            layout.screen_height / 2 - 350,
+        ),
+    )
+
+def draw_pause(
+    screen: pygame.Surface,
+    layout: ScreenLayout,
+    images: Images,
+    index: int
+) -> None:
+    draw_title(screen, layout, images)
+
+    box_width = int(layout.screen_width * 0.40)
+    box_height = 220
+    box_x = int((layout.screen_width - box_width) // 2)
+    box_y = int((layout.screen_height - box_height) // 2)
+
+    for y in range(box_y, box_y + box_height):
+        draw_line(screen, box_x, y, box_x + box_width - 1, y, (15, 15, 35), thickness=1)
+
+    draw_line(screen, box_x, box_y, box_x + box_width - 1, box_y, (0, 170, 255), thickness=3)
+    draw_line(screen, box_x, box_y + box_height - 1, box_x + box_width - 1, box_y + box_height - 1, (0, 170, 255), thickness=3)
+    draw_line(screen, box_x, box_y, box_x, box_y + box_height - 1, (0, 170, 255), thickness=3)
+    draw_line(screen, box_x + box_width - 1, box_y, box_x + box_width - 1, box_y + box_height - 1, (0, 170, 255), thickness=3)
+
+    options = ["Resume the game", "Main menu"]
+    center_x = int(layout.screen_width / 2)
+    
+    col_name_x = center_x - 110  
+
+    start_y = box_y + 65
+    spacing = 60
+
+    selected_y = start_y
+    for i, option in enumerate(options):
+        is_selected = i == index
+
+        color = (0, 170, 255) if is_selected else (255, 255, 255)
+        size = 3 if is_selected else 2
+        row_y = start_y + (i * spacing)
+
+        draw_text(screen, option, col_name_x, row_y, color, size)
+
+        if is_selected:
+            selected_y = row_y
+
+    pacman_img = scale_image(images.mini_pacman_img, 24, 24)
+    screen.blit(
+        pacman_img,
+        (
+            col_name_x - 35,
+            selected_y,
+        ),
+    )import pygame
+from game.player import Player
+from visualization.visual_data import Images, ScreenLayout, CheatMode, States, Indexes
+from visualization.init import initialize_entities
+from visualization.assets import GameAssets
+
+def handle_menu_events(
+        event: pygame.event.Event,
+        index: int, states: States,
+    ) -> int:
+    if event.type == pygame.KEYDOWN:
+        if event.key == pygame.K_UP:
+            index = (index - 1) % 4
+        elif event.key == pygame.K_DOWN:
+            index = (index + 1) % 4
+        elif event.key == pygame.K_RETURN:
+            if index == 0:
+                states.current_state = states.game
+                return index
+            else:
+                main_screens = ["start", states.score, states.cheat, states.instruction]
+                states.current_state = main_screens[index]
+    return index
+
+
+def handle_cheat_events(event: pygame.event.Event, cheat_index: int, cheat: CheatMode) -> None:
+    if event.type == pygame.KEYDOWN:
+        if event.key == pygame.K_UP:
+            cheat_index = (cheat_index - 1) % 5
+        elif event.key == pygame.K_DOWN:
+            cheat_index = (cheat_index + 1) % 5
+        elif event.key == pygame.K_RETURN:
+            attr = cheat.cheat_attrs[cheat_index]
+            setattr(cheat, attr, not getattr(cheat, attr))
+    return cheat_index
+
+
+def handle_game_events(event: pygame.event.Event, player: Player, states: States) -> None:
+    player.handle_input(event)
+    if event.type == pygame.KEYDOWN and event.key == pygame.K_p:
+        states.current_state = states.pause
+
+
+def handle_pause_events(event: pygame.event.Event, pause_index: int, states: States) -> None:
+    if event.type == pygame.KEYDOWN:
+        if event.key == pygame.K_p:
+            states.current_state = states.game
+        elif event.key == pygame.K_UP:
+            pause_index = (pause_index - 1) % 2
+        elif event.key == pygame.K_DOWN:
+            pause_index = (pause_index + 1) % 2
+        elif event.key == pygame.K_RETURN:
+            if pause_index == 0:
+                states.current_state = states.game
+            elif pause_index == 1:
+                states.current_state = states.menu
+    return pause_indexfrom game.ghosts import RedGhost, OrangeGhost, PinkGhost, BlueGhost, Ghost
+from game.player import Player
+from visualization.assets import GameAssets
+
+
+def initialize_entities(
+    maze: list[list[int]],
+    player_start: tuple[int, int],
+    lives: int,
+    game_assets: GameAssets
+) -> tuple[Player, list[Ghost]]:
+    player = Player(player_start, lives, game_assets.player_sprites)
+    ghosts = [
+        RedGhost(maze, game_assets.ghost_sprites["RedGhost"]),
+        BlueGhost(maze, game_assets.ghost_sprites["BlueGhost"]),
+        PinkGhost(maze, game_assets.ghost_sprites["PinkGhost"]),
+        OrangeGhost(maze, game_assets.ghost_sprites["OrangeGhost"]),
+    ]
+    return player, ghostsimport pygame
+import math
+import numpy as np
+
+
+def draw_pixel(
+    surface: pygame.Surface,
+    x: int,
+    y: int,
+    color: tuple[int, int, int]
+) -> None:
+    """Draw a pixel at the specified coordinates.
+
+    Args:
+        surface: The Pygame surface on which to draw.
+        x: Horizontal coordinate of the pixel.
+        y: Vertical coordinate of the pixel.
+        color: RGB color of the pixel.
+    """
+    surface.set_at((x, y), color)
+
+
+
+def draw_line(
+    surface: pygame.Surface,
+    x0: int,
+    y0: int,
+    x1: int,
+    y1: int,
+    color: tuple[int, int, int],
+    thickness: int = 1
+) -> None:
+    """Draw a line between two points using Bresenham's algorithm.
+
+    Args:
+        surface: The Pygame surface on which to draw.
+        x0: Starting point X coordinate.
+        y0: Starting point Y coordinate.
+        x1: Ending point X coordinate.
+        y1: Ending point Y coordinate.
+        color: RGB color of the line.
+    """
+
+    if thickness <= 0:
+        return
+
+    width, height = surface.get_size()
+    offset = thickness // 2
+
+    surface.lock()
+    try:
+        # Horizontal line
+        if y0 == y1:
+            start_x = max(0, min(x0, x1))
+            end_x = min(width - 1, max(x0, x1))
+            start_y = max(0, y0 - offset)
+            end_y = min(height - 1, y0 + thickness - offset - 1)
+
+            for y in range(start_y, end_y + 1):
+                for x in range(start_x, end_x + 1):
+                    surface.set_at((x, y), color)
+            return
+
+        # Vertical line
+        if x0 == x1:
+            start_y = max(0, min(y0, y1))
+            end_y = min(height - 1, max(y0, y1))
+            start_x = max(0, x0 - offset)
+            end_x = min(width - 1, x0 + thickness - offset - 1)
+
+            for x in range(start_x, end_x + 1):
+                for y in range(start_y, end_y + 1):
+                    surface.set_at((x, y), color)
+            return
+
+        # General line: Bresenham
+        dx = abs(x1 - x0)
+        dy = -abs(y1 - y0)
+        sx = 1 if x0 < x1 else -1
+        sy = 1 if y0 < y1 else -1
+        error = dx + dy
+
+        while True:
+            for y in range(-offset, thickness - offset):
+                for x in range(-offset, thickness - offset):
+                    px = x0 + x
+                    py = y0 + y
+
+                    if 0 <= px < width and 0 <= py < height:
+                        surface.set_at((px, py), color)
+
+            if x0 == x1 and y0 == y1:
+                break
+
+            e2 = 2 * error
+
+            if e2 >= dy:
+                error += dy
+                x0 += sx
+
+            if e2 <= dx:
+                error += dx
+                y0 += sy
+    finally:
+        surface.unlock()
+
+
+def draw_circle(
+    surface: pygame.Surface,
+    center_x: int,
+    center_y: int,
+    radius: int,
+    color: tuple[int, int, int]
+) -> None:
+    """Draw a filled circle using the circle equation.
+
+    Args:
+        surface: The Pygame surface on which to draw.
+        center_x: Horizontal coordinate of the circle center.
+        center_y: Vertical coordinate of the circle center.
+        radius: Radius of the circle.
+        color: RGB color of the circle.
+    """
+    if radius < 0:
+        return
+
+    width, height = surface.get_size()
+    radius_squared = radius * radius
+
+    surface.lock()
+    try:
+        for dy in range(-radius, radius + 1):
+            dx = math.isqrt(radius_squared - dy * dy)
+
+            y = center_y + dy
+            if not 0 <= y < height:
+                continue
+
+            start_x = max(0, center_x - dx)
+            end_x = min(width - 1, center_x + dx)
+
+            for x in range(start_x, end_x + 1):
+                surface.set_at((x, y), color)
+    finally:
+        surface.unlock()
+
+
+def scale_image(
+    source: pygame.Surface,
+    target_width: int,
+    target_height: int,
+) -> pygame.Surface:
+    """Resize an image using nearest-neighbor interpolation and handle transparency."""
+
+    if target_width <= 0 or target_height <= 0:
+        raise ValueError("Target dimensions must be positive")
+
+    source_width, source_height = source.get_size()
+    bytes_per_pixel = source.get_bytesize()
+
+    if bytes_per_pixel not in (3, 4):
+        raise ValueError("Only 24-bit and 32-bit images are supported")
+
+    has_alpha = bool(source.get_flags() & pygame.SRCALPHA)
+
+    scaled_image = pygame.Surface(
+        (target_width, target_height),
+        flags=pygame.SRCALPHA if has_alpha else 0,
+        depth=source.get_bitsize(),
+        masks=source.get_masks()
+    )
+
+    if not has_alpha:
+        color_key = source.get_colorkey()
+        if color_key is not None:
+            scaled_image.set_colorkey(color_key)
+
+    source_buffer = source.get_buffer()
+    target_buffer = scaled_image.get_buffer()
+
+    source_pixels = np.ndarray(
+        shape=(source_height, source_width, bytes_per_pixel),
+        dtype=np.uint8,
+        buffer=source_buffer,
+        strides=(source.get_pitch(), bytes_per_pixel, 1)
+    )
+
+    target_pixels = np.ndarray(
+        shape=(target_height, target_width, bytes_per_pixel),
+        dtype=np.uint8,
+        buffer=target_buffer,
+        strides=(scaled_image.get_pitch(), bytes_per_pixel, 1)
+    )
+
+    x_indices = (np.arange(target_width) * source_width // target_width)
+    y_indices = (np.arange(target_height) * source_height // target_height)
+
+    sampled_pixels = source_pixels[
+        y_indices[:, np.newaxis],
+        x_indices[np.newaxis, :],
+        :
+    ]
+
+    target_pixels[:] = sampled_pixels
+
+    del source_pixels, target_pixels
+    del source_buffer, target_buffer
+
+    return scaled_image
+# from visualization.visual_data import ScreenLayout, Images, CheatMode
+# import pygame
+# from visualization.primitives import scale_image
+# from visualization.bitmap_font import draw_text
+# from visualization.draw import draw_title
+
+
+# def menu_screen(
+#     screen: pygame.Surface, layout: ScreenLayout, images: Images, index: int = 1
+# ) -> None:
+#     draw_title(screen, layout, images)
+
+#     options = ["Start", "Scores", "Cheat mode", "Instructions"]
+#     start_y = int(layout.screen_height / 2 - 60)
+#     spacing = 60
+
+#     selected_text_width = 0
+#     selected_y = 0
+
+#     for i, option in enumerate(options):
+#         is_selected = i == index
+#         color = (255, 255, 0) if is_selected else (255, 255, 255)
+#         scale = 4 if is_selected else 3
+#         text_width = len(option) * (5 + 1) * 2
+#         text_x = int(layout.screen_width / 2 - text_width / 2)
+#         text_y = int(start_y + (i * spacing))
+
+#         draw_text(screen, option, text_x, text_y, color, scale)
+
+#         if is_selected:
+#             selected_text_width = text_width
+#             selected_y = text_y
+
+#     pacman_img = scale_image(images.mini_pacman_img, 35, 35)
+
+#     screen.blit(
+#         pacman_img,
+#         (
+#             int(layout.screen_width / 2 - (selected_text_width / 2) - 45),
+#             int(selected_y - 5),
+#         ),
+#     )
+
+
+# def scores_screen(
+#     screen: pygame.Surface,
+#     layout: ScreenLayout,
+#     images: Images,
+#     scores: list[tuple[str, int, int]],
+# ) -> None:
+#     draw_title(screen, layout, images)
+
+#     title_text = "HIGH SCORES"
+#     title_width = len(title_text) * (5 + 1) * 2
+#     draw_text(
+#         screen,
+#         title_text,
+#         int(layout.screen_width / 2 - title_width / 2),
+#         int(layout.screen_height / 2 - 100),
+#         (30, 170, 255),
+#         scale=2,
+#     )
+
+#     center_x = layout.screen_width / 2
+#     col_rank_x = int(center_x - 180)
+#     col_name_x = int(center_x - 80)
+#     col_score_x = int(center_x + 60)
+#     col_level_x = int(center_x + 160)
+
+#     headers_y = int(layout.screen_height / 2 - 20)
+#     header_color = (200, 200, 200)
+
+#     draw_text(screen, "Name", col_name_x, headers_y, header_color, scale=2)
+#     draw_text(screen, "Score", col_score_x, headers_y, header_color, scale=2)
+#     draw_text(screen, "Level", col_level_x, headers_y, header_color, scale=2)
+
+#     start_y = headers_y + 40
+#     for i, (player_name, score, level) in enumerate(scores[:10]):
+#         row_y = int(start_y + (i * 40))
+
+#         is_first = i == 0
+#         text_color = (255, 255, 0) if is_first else (255, 255, 255)
+
+#         rank_str = f"#{i + 1}"
+
+#         draw_text(screen, rank_str, col_rank_x, row_y, text_color, scale=2)
+#         draw_text(screen, str(player_name), col_name_x, row_y, text_color, scale=2)
+#         draw_text(screen, str(score), col_score_x, row_y, text_color, scale=2)
+#         draw_text(screen, str(level), col_level_x, row_y, text_color, scale=2)
+
+#     draw_esc(screen, layout, images)
+
+
+# def cheat_screen(
+#     screen: pygame.Surface,
+#     layout: ScreenLayout,
+#     images: Images,
+#     index: int,
+#     cheat: CheatMode,
+# ) -> None:
+#     draw_title(screen, layout, images)
+
+#     title_text = "Cheat Mode"
+#     title_width = len(title_text) * (5 + 1) * 2
+#     draw_text(
+#         screen,
+#         title_text,
+#         int(layout.screen_width / 2 - title_width / 2),
+#         int(layout.screen_height / 2 - 80),
+#         (180, 50, 220),
+#         scale=2,
+#     )
+
+#     options = [
+#         "Invincibility",
+#         "Level skip(s)",
+#         "Ghost freeze",
+#         "Extra lives",
+#         "Increased speed",
+#     ]
+#     values = [
+#         cheat.invincibility,
+#         cheat.level_skip,
+#         cheat.ghost_freeze,
+#         cheat.extra_live,
+#         cheat.increased_speed,
+#     ]
+
+#     start_y = int(layout.screen_height / 2)
+#     spacing = 50
+
+#     center_x = layout.screen_width / 2
+#     col_name_x = int(center_x - 180)
+#     col_val_x = int(center_x + 100)
+
+#     selected_y = 0
+
+#     for i, (option, val) in enumerate(zip(options, values)):
+#         is_selected = i == index
+
+#         color = (0, 170, 255) if is_selected else (255, 255, 255)
+#         val_color = (230, 50, 50) if not val else (50, 230, 50)
+
+#         row_y = int(start_y + (i * spacing))
+
+#         draw_text(screen, option, col_name_x, row_y, color, scale=2)
+#         draw_text(screen, str(val), col_val_x, row_y, val_color, scale=2)
+
+#         if is_selected:
+#             selected_y = row_y
+
+#     pacman_img = scale_image(images.mini_pacman_img, (24, 24))
+#     screen.blit(
+#         pacman_img,
+#         (
+#             int(col_name_x - 35),
+#             int(selected_y),
+#         ),
+#     )
+
+#     draw_esc(screen, layout, images)
+
+
+# def instruction_screen(
+#     screen: pygame.Surface, layout: ScreenLayout, images: Images
+# ) -> None:
+#     draw_title(screen, layout, images)
+
+#     title_text = "HOW TO PLAY"
+#     title_width = len(title_text) * (5 + 1) * 2
+#     draw_text(
+#         screen,
+#         title_text,
+#         int(layout.screen_width / 2 - title_width / 2),
+#         int(layout.screen_height / 2 - 80),
+#         (255, 255, 0),
+#         scale=2,
+#     )
+
+#     header_color = (0, 170, 255)
+#     text_color = (255, 255, 255)
+
+#     left_margin = int(layout.screen_width / 2 - layout.screen_width / 6)
+#     current_y = int(layout.screen_height / 2 - 20)
+#     line_spacing = 30
+
+#     def draw_section(header: str, lines: list[str]):
+#         nonlocal current_y
+
+#         draw_text(screen, header, left_margin, current_y, header_color, scale=2)
+#         current_y += line_spacing
+
+#         for line in lines:
+#             draw_text(screen, line, left_margin, current_y, text_color, scale=2)
+#             current_y += line_spacing
+
+#         current_y += 15
+
+#     draw_section(
+#         "OBJECTIVE:",
+#         ["Eat every pacgum in the maze before time runs out to clear the level."],
+#     )
+
+#     draw_section(
+#         "CONTROLS:",
+#         [
+#             "Arrow Keys (UP, DOWN, LEFT, RIGHT) - Move.",
+#             "P - Pause the game and display the pause menu.",
+#             "Enter/Return - Confirm.",
+#             "Esc - Leave the current menu.",
+#         ],
+#     )
+
+#     draw_section(
+#         "GAME PLAY:",
+#         [
+#             "Clear every pacgum and super pacgum in a level to move on to the next.",
+#             "Super pacgums turn the ghosts frightened - eat them for bonus points!",
+#             "Contact with a ghost that isn't frightened costs a life.",
+#             "Failing to complete a level in the time limit costs a life.",
+#         ],
+#     )
+
+#     draw_esc(screen, layout, images)
+
+
+# def draw_esc(screen: pygame.Surface, layout: ScreenLayout, images: Images) -> None:
+#     text = "Press ESC to return to the menu"
+#     text_width = len(text) * (5 + 1) * 2
+#     draw_text(
+#         screen,
+#         text,
+#         int(layout.screen_width / 2 - text_width / 2),
+#         int(layout.screen_height - 120),
+#         (255, 255, 255),
+#         scale=2,
+#     )
+
+
+# def draw_lose(screen: pygame.Surface, layout: ScreenLayout, images: Images) -> None:
+#     draw_title(screen, layout, images)
+#     text = "YOU LOST"
+#     text_width = len(text) * (5 + 1) * 2
+#     draw_text(
+#         screen,
+#         text,
+#         int(layout.screen_width / 2 - text_width / 2),
+#         int(layout.screen_height / 2 - 40),
+#         (255, 0, 0),
+#         scale=2,
+#     )
+#     draw_esc(screen, layout, images)
+#     # To finish
+
+
+from utils.check_wall import _has_W_wall, _has_S_wall, _has_N_wall, _has_E_wall
+from game.ghosts import RedGhost, OrangeGhost, PinkGhost, BlueGhost
+from visualization.visual_data import ScreenLayout, Images, CheatMode
+from game.player import Player
+import pygame
+from visualization.primitives import draw_line, draw_circle, scale_image
+from visualization.bitmap_font import draw_text
+from visualization.draw import draw_title
+
+
+def menu_screen(
+    screen: pygame.Surface, layout: ScreenLayout, images: Images, index: int = 1
+) -> None:
+    draw_title(screen, layout, images)
+
+    options = ["start", "score", "cheat", "instructions"]
+
+    start_y = layout.screen_height / 2 - 120
+    spacing = 120
+
+    button_width = int(layout.screen_width / 5)
+    button_height = int(button_width * (230 / 778))
+
+    for i, option in enumerate(options):
+        is_selected = i == index
+
+        state_suffix = "active" if is_selected else "inactive"
+        raw_surf = getattr(images, f"{option}_{state_suffix}")
+
+        surf = scale_image(raw_surf, button_width, button_height)
+
+        image_x = layout.screen_width / 2 - surf.get_width() / 2
+        image_y = start_y + (i * spacing)
+
+        screen.blit(surf, (image_x, image_y))
+
+
+def scores_screen(
+    screen: pygame.Surface,
+    layout: ScreenLayout,
+    images: Images,
+    scores: list[tuple[str, int, int]],
+) -> None:
+    draw_title(screen, layout, images)
+
+    title_width = int(layout.screen_width / 5)
+    title_height = int(title_width * (230 / 778))
+    raw_surf = images.score_active
+
+    title_surf = scale_image(raw_surf, title_width, title_height)
+    screen.blit(
+        title_surf,
+        (layout.screen_width / 2 - title_width / 2, layout.screen_height / 2 - 120),
+    )
+
+    center_x = int(layout.screen_width / 2)
+    col_rank_x = center_x - 180
+    col_name_x = center_x - 80
+    col_score_x = center_x + 60
+    col_level_x = center_x + 180
+
+    headers_y = int(layout.screen_height / 2) + 40
+
+    header_color = (200, 200, 200)
+
+    draw_text(screen, "Name", col_name_x, headers_y, header_color, 3)
+    draw_text(screen, "Score", col_score_x, headers_y, header_color, 3)
+    draw_text(screen, "Level", col_level_x, headers_y, header_color, 3)
+
+    start_y = headers_y + 60
+    for i, (player_name, score, level) in enumerate(scores[:10]):
+        row_y = start_y + (i * 50)
+
+        is_first = i == 0
+        text_color = (255, 255, 0) if is_first else (255, 255, 255)
+
+        rank_str = f"#{i + 1}"
+
+        draw_text(screen, rank_str, col_rank_x, row_y, text_color, 3)
+        draw_text(screen, str(player_name), col_name_x, row_y, text_color, 3)
+        draw_text(screen, str(score), col_score_x, row_y, text_color, 3)
+        draw_text(screen, str(level), col_level_x, row_y, text_color, 3)
+
+    draw_esc(screen, layout, images)
+
+
+def cheat_screen(
+    screen: pygame.Surface,
+    layout: ScreenLayout,
+    images: Images,
+    index: int,
+    cheat: CheatMode,
+) -> None:
+    draw_title(screen, layout, images)
+
+    title_width = int(layout.screen_width / 5)
+    title_height = int(title_width * (230 / 778))
+    raw_surf = images.cheat_active
+
+    title_surf = scale_image(raw_surf, title_width, title_height)
+    screen.blit(
+        title_surf,
+        (layout.screen_width / 2 - title_width / 2, layout.screen_height / 2 - 120),
+    )
+
+    options = [
+        "Invincibility",
+        "Level skip(s)",
+        "Ghost freeze",
+        "Extra lives",
+        "Increased speed",
+    ]
+    values = [
+        cheat.invincibility,
+        cheat.level_skip,
+        cheat.ghost_freeze,
+        cheat.extra_live,
+        cheat.increased_speed,
+    ]
+
+    start_y = int(layout.screen_height / 2 + 30)
+    spacing = 70
+
+    center_x = int(layout.screen_width / 2)
+    col_name_x = center_x - 180
+    col_val_x = center_x + 150
+
+    selected_y = 0
+
+    for i, (option, val) in enumerate(zip(options, values)):
+        is_selected = i == index
+
+        color = (0, 170, 255) if is_selected else (255, 255, 255)
+        val_color = (230, 50, 50) if not val else (50, 230, 50)
+
+        row_y = start_y + (i * spacing)
+
+        draw_text(screen, option, col_name_x, row_y, color, 3)
+        draw_text(screen, str(val), col_val_x, row_y, val_color, 3)
+
+        if is_selected:
+            selected_y = row_y
+
+    pacman_img = scale_image(images.mini_pacman_img, 24, 24)
+    screen.blit(
+        pacman_img,
+        (
+            col_name_x - 35,
+            selected_y,
+        ),
+    )
+
+    draw_esc(screen, layout, images)
+
+
+def instruction_screen(
+    screen: pygame.Surface, layout: ScreenLayout, images: Images
+) -> None:
+    draw_title(screen, layout, images)
+
+    title_width = int(layout.screen_width / 5)
+    title_height = int(title_width * (230 / 778))
+    raw_surf = images.instructions_active
+
+    title_surf = scale_image(raw_surf, title_width, title_height)
+    screen.blit(
+        title_surf,
+        (layout.screen_width / 2 - title_width / 2, layout.screen_height / 2 - 120),
+    )
+
+    header_color = (0, 170, 255)
+    text_color = (255, 255, 255)
+
+    left_margin = int(layout.screen_width / 2 - layout.screen_width / 6)
+    current_y = int(layout.screen_height / 2) + 30
+    line_spacing = 30
+
+    def draw_section(header: str, lines: list[str]):
+        nonlocal current_y
+
+        draw_text(screen, header, left_margin, current_y, header_color, 3)
+        current_y += line_spacing
+
+        for line in lines:
+            draw_text(screen, line, left_margin, current_y, text_color, 2)
+            current_y += line_spacing
+
+        current_y += 15
+
+    draw_section(
+        "OBJECTIVE:",
+        ["Eat every pacgum in the maze before time runs out to clear the level."],
+    )
+
+    draw_section(
+        "CONTROLS:",
+        [
+            "Arrow Keys (UP, DOWN, LEFT, RIGHT) - Move.",
+            "P - Pause the game and display the pause menu.",
+            "Enter/Return - Confirm.",
+            "Esc - Leave the current menu.",
+        ],
+    )
+
+    draw_section(
+        "GAME PLAY:",
+        [
+            "Clear every pacgum and super pacgum in a level to move on to the next.",
+            "Super pacgums turn the ghosts frightened - eat them for bonus points!",
+            "Contact with a ghost that isn't frightened costs a life.",
+            "Failing to complete a level in the time limit costs a life.",
+        ],
+    )
+
+    draw_esc(screen, layout, images)
+
+
+def draw_esc(screen: pygame.Surface, layout: ScreenLayout, images: Images) -> None:
+    text = "Press ESC to return to the menu"
+    estimated_width = len(text) * 12
+
+    draw_text(
+        screen,
+        text,
+        int(layout.screen_width / 2 - estimated_width / 2),
+        int(layout.screen_height - 120),
+        (255, 255, 255),
+    )
+
+
+def draw_lose(screen: pygame.Surface, layout: ScreenLayout, images: Images) -> None:
+    draw_title(screen, layout, images)
+from dataclasses import dataclass
+import pygame
+
+@dataclass
+class Images:
+    bg_image = pygame.image.load("assets/background.jpg")
+    title_img = pygame.image.load("assets/title.png")
+    mini_pacman_img = pygame.image.load("assets/pacman.png")
+
+    start_active = pygame.image.load("assets/start_screen/start_active.png")
+    start_inactive = pygame.image.load("assets/start_screen/start_inactive.png")
+    score_active = pygame.image.load("assets/start_screen/score_active.png")
+    score_inactive = pygame.image.load("assets/start_screen/score_inactive.png")
+    cheat_active = pygame.image.load("assets/start_screen/cheat_active.png")
+    cheat_inactive = pygame.image.load("assets/start_screen/cheat_inactive.png")
+    instructions_active = pygame.image.load("assets/start_screen/instructions_active.png")
+    instructions_inactive = pygame.image.load("assets/start_screen/instructions_inactive.png")
+
+
+@dataclass
+class ScreenLayout():
+    def __init__(self, maze: list[list[int]], screen_width: int = 2100, screen_height: int = 1500, padding: int = 150) -> None:
+            self.screen_width = screen_width
+            self.screen_height = screen_height
+            self.padding = padding
+
+            self.row_len = len(maze)
+            self.col_len = len(maze[0])
+
+            available_width = self.screen_width - (self.padding * 2)
+            available_height = self.screen_height - (self.padding * 2)
+
+            self.cell_size = min(available_width / self.col_len, available_height / self.row_len)
+            self.line_size = 4 if self.row_len < 10 else (3 if self.row_len < 20 else 2)
+
+            self.offset_x = (self.screen_width - self.cell_size * self.col_len) / 2
+            self.offset_y = (self.screen_height - self.cell_size * self.row_len) / 2
+
+@dataclass
+class CheatMode:
+    invincibility: bool = False
+    level_skip: bool = False # To do
+    ghost_freeze: bool = False
+    extra_live: bool = False
+    increased_speed: bool = False
+    cheat_attrs = ["invincibility", "level_skip", "ghost_freeze", "extra_live", "increased_speed"]
+
+
+@dataclass
+class States:
+    menu: str = "menu"
+    score: str = "score"
+    cheat: str = "cheat"
+    instruction: str = "instruction"
+    game: str = "game"
+    lose: str = "lose"
+    pause: str = "pause"
+    main_screens = ["start", score, cheat, instruction]
+
+    current_state: str = "menu"
+    running: bool = True
+
+
+
+@dataclass
+class Indexes:
+    main_index = 0
+    cheat_index = 0
+    pause_index = 0
+from visualization.draw import draw_maze, draw_score, draw_lives, draw_ghosts, draw_pause
+from visualization.start_screens import (
+    menu_screen, draw_lose, cheat_screen,
+    instruction_screen, scores_screen
+)
+from visualization.visual_data import Images, ScreenLayout, CheatMode, States, Indexes
+from utils.get_player_start import get_player_start
+from get_data.parsing_config import BasicData
+from get_data.parsing_scores import get_scores
+from game.pacgums import PacgumManager
+from game.score import ScoreManager
+import pygame
+import time
+from visualization.primitives import scale_image
+from visualization.bitmap_font import draw_text
+from visualization.init import initialize_entities
+from visualization.handle_events import (
+    handle_cheat_events, handle_game_events, handle_menu_events,
+    handle_pause_events
+)
+from visualization.assets import GameAssets
+from game.level_manager import LevelManager
+
+
+def main_visual(maze: list[list[int]], data: BasicData) -> None:
+    pygame.init()
+    menu_layout = ScreenLayout(maze)
+    images = Images()
+    states = States()
+    cheat = CheatMode()
+    scores = get_scores()
+    indexes = Indexes()
+
+    score_manager = ScoreManager(
+        data.points_per_pacgum,
+        data.points_per_super_pacgum,
+        data.points_per_ghost
+    )
+    
+    frightened = False
+
+    target_fps = 60
+    target_frame_time = 1 / target_fps
+
+    previous_frame_time = time.perf_counter()
+
+    screen = pygame.display.set_mode((
+        menu_layout.screen_width,
+        menu_layout.screen_height
+    ))
+
+    assets = GameAssets()
+
+    level_manager = LevelManager(
+        data=data,
+        game_assets=assets,
+    )
+    current_level = None
+
+    bg_image = scale_image(
+        images.bg_image,
+        menu_layout.screen_width,
+        menu_layout.screen_height
+    )
+
+    pygame.display.set_caption("Pac-man")
+    while states.running:
+        frame_start = time.perf_counter()
+
+        delta_time = frame_start - previous_frame_time
+        previous_frame_time = frame_start
+        mouse_pos = pygame.mouse.get_pos()
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                states.running = False
+                break
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                    if states.current_state == states.menu:
+                        states.running = False
+                    indexes = Indexes()
+                    states.current_state = states.menu
+            elif states.current_state == states.menu:
+                indexes.main_index = handle_menu_events(
+                    event,
+                    indexes.main_index,
+                    states
+                )
+            elif states.current_state == states.cheat:
+                indexes.cheat_index = handle_cheat_events(event, indexes.cheat_index, cheat)
+            elif states.current_state == states.game:
+                handle_game_events(event, current_level.player, states)
+            elif states.current_state == states.pause:
+                indexes.pause_index = handle_pause_events(event, indexes.pause_index, states)
+
+
+        if states.current_state != states.pause:
+            screen.blit(bg_image, (0, 0))
+
+        if states.current_state == states.menu:
+            menu_screen(screen, menu_layout, images, indexes.main_index)
+            previous_state = states.current_state
+
+            indexes.main_index = handle_menu_events(
+                event,
+                indexes.main_index,
+                states,
+            )
+
+            if (
+                previous_state == states.menu
+                and states.current_state == states.game
+            ):
+                current_level = level_manager.start()
+                score_manager.score = 0
+                frightened = False
+        elif states.current_state == states.score:
+            scores_screen(screen, menu_layout, images, scores)
+        elif states.current_state == states.cheat:
+            cheat_screen(screen, menu_layout, images, indexes.cheat_index, cheat)
+        elif states.current_state == states.instruction:
+            instruction_screen(screen, menu_layout, images)
+        elif states.current_state == states.pause:
+            draw_pause(screen, menu_layout, images, indexes.pause_index)
+        elif states.current_state == states.game:
+            level = current_level
+
+            level.remaining_time -= delta_time
+
+            maze = level.maze
+            layout = level.layout
+            player = level.player
+            ghosts = level.ghosts
+            pacgums = level.pacgums
+
+            screen.blit(level.background, (0, 0))
+            screen.blit(level.maze_surface, (0, 0))
+
+            if level.remaining_time <= 0:
+                remaining_lives = player.lives - 1
+
+                if remaining_lives <= 0:
+                    player.lives = 0
+                    states.current_state = states.lose
+                else:
+                    current_level = level_manager.create_level(
+                        level_number=level.level_number,
+                        seed=level.seed,
+                        lives=remaining_lives,
+                    )
+
+                frightened = False
+
+            player.update(maze, delta_time)
+
+            # Check pacgum collection
+            current_position = player.get_current_cell()
+    
+            collected = pacgums.collect(current_position)
+    
+            if collected is not None:
+                score_manager.collect_pacgum(collected)
+    
+            if collected == "super":
+                frightened = True
+                for ghost in ghosts:
+                    ghost.frightened = True
+                    ghost.is_chasing = False
+                frightened_start = time.perf_counter()
+
+            if not pacgums.pacgums and not pacgums.super_pacgums:
+                if level_manager.has_next_level:
+                    current_level = level_manager.next_level()
+                    frightened = False
+                else:
+                    print("You win!")
+                    current_level = None
+                    states.current_state = states.menu
+    
+            if frightened and time.perf_counter() - frightened_start >= 7.0:
+                frightened = False
+                for ghost in ghosts:
+                    ghost.frightened = False
+                    ghost.is_chasing = True
+        
+            # Check collision with ghosts/restart game
+            for ghost in ghosts:
+                distance_to_ghost = ((ghost.x - player.x) ** 2 + (ghost.y - player.y) ** 2) ** 0.5
+        
+                if distance_to_ghost < 0.5:
+                    if not ghost.frightened and ghost.is_chasing:
+                        player.lives -= 1
+                        frightened = False
+
+                        if player.lives <= 0:
+                            states.current_state = states.lose
+                        else:
+                            level.player, level.ghosts = initialize_entities(
+                                level.maze,
+                                level.player_start,
+                                player.lives,
+                                assets,
+                            )
+
+                        break
+                    else:
+                        if not ghost.eaten:
+                            score_manager.collect_ghost()
+                        ghost.eaten = True
+    
+            pacgums.draw(
+                screen,
+                layout.cell_size,
+                layout.offset_x,
+                layout.offset_y,
+            )
+    
+            player.draw(
+                screen,
+                layout.cell_size,
+                layout.offset_x,
+                layout.offset_y,
+            )
+    
+            draw_score(
+                screen,
+                score_manager.score,
+            )
+    
+            draw_ghosts(
+                screen,
+                ghosts,
+                layout,
+                player,
+                delta_time,
+                frightened
+            )
+    
+            draw_lives(
+                screen,
+                layout,
+                player.lives
+            )
+    
+            if player.lives <= 0:
+                states.current_state = states.lose
+
+        elif states.current_state == states.lose:
+            draw_lose(screen, layout, images)
+            
+        pygame.display.flip()
+
+    elapsed_time = time.perf_counter() - frame_start
+    remaining_time = target_frame_time - elapsed_time
+
+    if remaining_time > 0:
+        time.sleep(remaining_time)
+
+    pygame.quit()

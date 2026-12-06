@@ -1,7 +1,7 @@
 {
 	"highscore_filename": "score.json",
-	"levels": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-	"level_size": [17, 17],
+	"levels": [1, 2],
+	"level_size": [12, 12],
 	"lives": 3,
 	"pacgum": 42,
 	"points_per_pacgum": 10,

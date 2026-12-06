@@ -29,7 +29,7 @@ class Ghost(ABC):
         self.y = float(self.row) + 0.5
 
         self.color = color
-        self.speed = speed
+        self.speed = speed / 4
 
         self.direction: str | None = None
         self.facing_direction = "RIGHT"

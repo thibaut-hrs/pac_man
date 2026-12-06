@@ -19,18 +19,18 @@ from visualization.handle_events import (
     handle_pause_events
 )
 from visualization.assets import GameAssets
+from game.level_manager import LevelManager
+
 
 def main_visual(maze: list[list[int]], data: BasicData) -> None:
     pygame.init()
-    layout = ScreenLayout(maze)
+    menu_layout = ScreenLayout(maze)
     images = Images()
     states = States()
     cheat = CheatMode()
     scores = get_scores()
     indexes = Indexes()
 
-    player_start = get_player_start(maze)
-    pacgums = PacgumManager(maze, player_start, ratio=0.7)
     score_manager = ScoreManager(
         data.points_per_pacgum,
         data.points_per_super_pacgum,
@@ -44,23 +44,24 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
 
     previous_frame_time = time.perf_counter()
 
-    screen = pygame.display.set_mode((layout.screen_width, layout.screen_height))
+    screen = pygame.display.set_mode((
+        menu_layout.screen_width,
+        menu_layout.screen_height
+    ))
 
     assets = GameAssets()
 
-    player, ghosts = initialize_entities(maze, player_start, 3, assets)
+    level_manager = LevelManager(
+        data=data,
+        game_assets=assets,
+    )
+    current_level = None
 
     bg_image = scale_image(
         images.bg_image,
-        layout.screen_width,
-        layout.screen_height
+        menu_layout.screen_width,
+        menu_layout.screen_height
     )
-
-    maze_surface = pygame.Surface(
-        (layout.screen_width, layout.screen_height),
-        pygame.SRCALPHA
-    )
-    draw_maze(maze_surface, layout, maze)
 
     pygame.display.set_caption("Pac-man")
     while states.running:
@@ -80,17 +81,20 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
                     indexes = Indexes()
                     states.current_state = states.menu
             elif states.current_state == states.menu:
-                indexes.main_index, player, ghosts = handle_menu_events(
+                indexes.main_index = handle_menu_events(
                     event,
                     indexes.main_index,
-                    states, cheat, maze,
-                    player_start,
-                    assets
+                    states
                 )
+
+                if states.current_state == states.game:
+                    current_level = level_manager.start()
+                    score_manager.score = 0
+                    frightened = False
             elif states.current_state == states.cheat:
                 indexes.cheat_index = handle_cheat_events(event, indexes.cheat_index, cheat)
             elif states.current_state == states.game:
-                handle_game_events(event, player, states)
+                handle_game_events(event, current_level.player, states)
             elif states.current_state == states.pause:
                 indexes.pause_index = handle_pause_events(event, indexes.pause_index, states)
 
@@ -99,18 +103,46 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
             screen.blit(bg_image, (0, 0))
 
         if states.current_state == states.menu:
-            menu_screen(screen, layout, images, indexes.main_index)
+            menu_screen(screen, menu_layout, images, indexes.main_index)
         elif states.current_state == states.score:
-            scores_screen(screen, layout, images, scores)
+            scores_screen(screen, menu_layout, images, scores)
         elif states.current_state == states.cheat:
-            cheat_screen(screen, layout, images, indexes.cheat_index, cheat)
+            cheat_screen(screen, menu_layout, images, indexes.cheat_index, cheat)
         elif states.current_state == states.instruction:
-            instruction_screen(screen, layout, images)
+            instruction_screen(screen, menu_layout, images)
         elif states.current_state == states.pause:
-            draw_pause(screen, layout, images, indexes.pause_index)
+            draw_pause(screen, menu_layout, images, indexes.pause_index)
         elif states.current_state == states.game:
-            screen.blit(maze_surface, (0, 0))
+            level = current_level
+
+            level.remaining_time -= delta_time
+
+            maze = level.maze
+            layout = level.layout
+            player = level.player
+            ghosts = level.ghosts
+            pacgums = level.pacgums
+
+            screen.blit(level.background, (0, 0))
+            screen.blit(level.maze_surface, (0, 0))
+
+            if level.remaining_time <= 0:
+                remaining_lives = player.lives - 1
+
+                if remaining_lives <= 0:
+                    player.lives = 0
+                    states.current_state = states.lose
+                else:
+                    current_level = level_manager.create_level(
+                        level_number=level.level_number,
+                        seed=level.seed,
+                        lives=remaining_lives,
+                    )
+
+                frightened = False
+
             player.update(maze, delta_time)
+
             # Check pacgum collection
             current_position = player.get_current_cell()
     
@@ -125,9 +157,21 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
                     ghost.frightened = True
                     ghost.is_chasing = False
                 frightened_start = time.perf_counter()
+
+            if not pacgums.pacgums and not pacgums.super_pacgums:
+                if level_manager.has_next_level:
+                    current_level = level_manager.next_level()
+                    frightened = False
+                else:
+                    print("You win!")
+                    current_level = None
+                    states.current_state = states.menu
     
             if frightened and time.perf_counter() - frightened_start >= 7.0:
                 frightened = False
+                for ghost in ghosts:
+                    ghost.frightened = False
+                    ghost.is_chasing = True
         
             # Check collision with ghosts/restart game
             for ghost in ghosts:
@@ -137,7 +181,17 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
                     if not ghost.frightened and ghost.is_chasing:
                         player.lives -= 1
                         frightened = False
-                        player, ghosts = initialize_entities(maze, player_start, player.lives, assets)
+
+                        if player.lives <= 0:
+                            states.current_state = states.lose
+                        else:
+                            level.player, level.ghosts = initialize_entities(
+                                level.maze,
+                                level.player_start,
+                                player.lives,
+                                assets,
+                            )
+
                         break
                     else:
                         if not ghost.eaten:

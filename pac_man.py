@@ -10,7 +10,7 @@ if __name__ == "__main__":
 if __name__ == "__main__":
     try:
         basic_data = parsing_config()
-        maze = init_maze(basic_data.level_size)
+        maze = init_maze(basic_data.level_size, 1)
         main_visual(maze, basic_data)
     except (json.JSONDecodeError, FileNotFoundError,
         ValidationError, TypeError, ValueError, Exception) as e:

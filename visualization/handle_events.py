@@ -7,10 +7,7 @@ from visualization.assets import GameAssets
 def handle_menu_events(
         event: pygame.event.Event,
         index: int, states: States,
-        cheat: CheatMode, maze: list[list[int]],
-        player_start: tuple[int, int],
-        game_assets: GameAssets
-    ) -> tuple[object, object]:
+    ) -> int:
     if event.type == pygame.KEYDOWN:
         if event.key == pygame.K_UP:
             index = (index - 1) % 4
@@ -18,19 +15,12 @@ def handle_menu_events(
             index = (index + 1) % 4
         elif event.key == pygame.K_RETURN:
             if index == 0:
-                lives = 6 if cheat.extra_live else 3
-                player, ghosts = initialize_entities(
-                    maze,
-                    player_start,
-                    lives,
-                    game_assets
-                )
                 states.current_state = states.game
-                return index, player, ghosts
+                return index
             else:
                 main_screens = ["start", states.score, states.cheat, states.instruction]
                 states.current_state = main_screens[index]
-    return index, None, None
+    return index
 
 
 def handle_cheat_events(event: pygame.event.Event, cheat_index: int, cheat: CheatMode) -> None:
@@ -63,5 +53,5 @@ def handle_pause_events(event: pygame.event.Event, pause_index: int, states: Sta
             if pause_index == 0:
                 states.current_state = states.game
             elif pause_index == 1:
-                states.current_state = states.lose
+                states.current_state = states.menu
     return pause_index

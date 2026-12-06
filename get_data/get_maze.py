@@ -1,8 +1,29 @@
+import random
 from mazegenerator import MazeGenerator
 
-def init_maze(size: tuple[int, int]) -> list[list[int]]:
+
+def init_maze(
+    size: tuple[int, int],
+    seed: int = 0
+) -> list[list[int]]:
+    """Generate a maze using the assigned MazeGenerator package.
+
+    Args:
+        size: Width and height of the maze.
+        seed: Random seed used for maze generation.
+
+    Returns:
+        The generated maze as a matrix of integers.
+    """
+    random_state = random.getstate()
+
     try:
-        maze = MazeGenerator(size=size)
-        return maze.maze
-    except Exception:                       # To change here, I have no idea what catch
-        raise Exception("Error to initialize maze")
+        generator = MazeGenerator(
+            size=size,
+            perfect=False,
+            seed=seed
+        )
+        return generator.maze
+
+    finally:
+        random.setstate(random_state)
