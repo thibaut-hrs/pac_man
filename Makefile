@@ -9,7 +9,7 @@ run:
 	$(UV) run python -m $(PROJECT) config.json
 
 test:
-	$(UV) run python -m test_primitives.py
+	$(UV) run python -m test_levels
 
 lint:
 	$(UV) run flake8 --exclude=.venv/ $(F)

@@ -1,0 +1,40 @@
+from pydantic import BaseModel, model_validator
+
+
+class LevelSettings(BaseModel):
+    number: int
+    size: tuple[int, int]
+    time_limit: int | None = None
+    pacgum_ratio: float = 0.7
+
+    @model_validator(mode="after")
+    def validate_settings(self):
+        if self.number <= 0:
+            raise ValueError("Level number must be positive")
+
+        if any(dimension <= 0 for dimension in self.size):
+            raise ValueError("Level dimensions must be positive")
+
+        if self.time_limit is not None and self.time_limit <= 0:
+            raise ValueError("Time limit must be positive")
+
+        if not 0 <= self.pacgum_ratio <= 1:
+            raise ValueError("Pacgum ratio must be between 0 and 1")
+
+        return self
+
+
+class LevelsData(BaseModel):
+    levels: list[LevelSettings]
+
+    @model_validator(mode="after")
+    def validate_levels(self):
+        if not self.levels:
+            raise ValueError("At least one level must be configured")
+
+        numbers = [level.number for level in self.levels]
+
+        if len(numbers) != len(set(numbers)):
+            raise ValueError("Level numbers must be unique")
+
+        return self
