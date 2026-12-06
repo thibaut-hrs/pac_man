@@ -190,6 +190,8 @@ def main_visual(data: BasicData) -> None:
                                 level.maze,
                                 level.player_start,
                                 player.lives,
+                                level_manager.player_speed,
+                                level_manager.ghost_speed,
                                 assets,
                             )
 
@@ -220,7 +222,7 @@ def main_visual(data: BasicData) -> None:
 
             draw_timer(
                 screen,
-                data.level_max_time
+                int(level.remaining_time)
             )
     
             draw_ghosts(

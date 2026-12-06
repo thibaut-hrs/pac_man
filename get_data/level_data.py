@@ -6,6 +6,8 @@ class LevelSettings(BaseModel):
     size: tuple[int, int]
     time_limit: int | None = None
     pacgum_ratio: float = 0.7
+    player_speed: float | None = None
+    ghost_speed: float | None = None
 
     @model_validator(mode="after")
     def validate_settings(self):
@@ -20,6 +22,12 @@ class LevelSettings(BaseModel):
 
         if not 0 <= self.pacgum_ratio <= 1:
             raise ValueError("Pacgum ratio must be between 0 and 1")
+
+        if self.player_speed is not None and self.player_speed <= 0:
+            raise ValueError("Player speed must be more than 0")
+
+        if self.ghost_speed is not None and self.ghost_speed <= 0:
+            raise ValueError("Ghost speed must be more than 0")
 
         return self
 

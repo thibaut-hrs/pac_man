@@ -34,6 +34,8 @@ class Level:
         size: tuple[int, int],
         seed: int,
         lives: int,
+        player_speed: float,
+        ghost_speed: float,
         game_assets: GameAssets,
         background_path: str | Path = "assets/background.jpg",
         texts: list[LevelText] | None = None,
@@ -57,6 +59,7 @@ class Level:
         self.player = Player(
             self.player_start,
             lives,
+            player_speed,
             game_assets.player_sprites,
         )
 
@@ -64,21 +67,28 @@ class Level:
         self.ghosts = [
             RedGhost(
                 self.maze,
-                game_assets.ghost_sprites["RedGhost"]
+                game_assets.ghost_sprites["RedGhost"],
+                ghost_speed
             ),
             BlueGhost(
                 self.maze,
-                game_assets.ghost_sprites["BlueGhost"]
+                game_assets.ghost_sprites["BlueGhost"],
+                ghost_speed
             ),
             PinkGhost(
                 self.maze,
-                game_assets.ghost_sprites["PinkGhost"]
+                game_assets.ghost_sprites["PinkGhost"],
+                ghost_speed
             ),
             OrangeGhost(
                 self.maze,
-                game_assets.ghost_sprites["OrangeGhost"]
+                game_assets.ghost_sprites["OrangeGhost"],
+                ghost_speed
             ),
         ]
+
+        self.player_speed = player_speed
+        self.ghost_speed = ghost_speed
 
         # Pacgum initialization
         self.pacgums = PacgumManager(

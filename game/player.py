@@ -14,6 +14,7 @@ class Player:
     def __init__(
         self, position: tuple[int, int],
         lives: int,
+        speed: float,
         assets: dict[str, list[pygame.Surface]]
     ) -> None:
         self.row, self.col = position
@@ -23,7 +24,7 @@ class Player:
 
         self.color = (255, 255, 0)
 
-        self.speed = 4.0
+        self.speed = speed
 
         self.direction = None
         self.next_direction = None

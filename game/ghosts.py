@@ -160,7 +160,7 @@ class Ghost(ABC):
         elif self.frightened:
             target_x = random.choice(range(self.map_width))
             target_y = random.choice(range(self.map_height))
-            speed = 2
+            speed = self.speed * 0.6
 
         else:
             speed = self.speed
@@ -279,48 +279,48 @@ class Ghost(ABC):
 
 
 class RedGhost(Ghost):
-    def __init__(self, maze, sprites) -> None:
+    def __init__(self, maze, sprites, speed: float) -> None:
         super().__init__(
             maze,
             col=len(maze[1]) - 2,
             row=len(maze) - 1,
             color=(255, 0, 0),
-            speed=2.5,
+            speed=speed * 0.7576,
             sprites=sprites,
         )
 
 
 class BlueGhost(Ghost):
-    def __init__(self, maze, sprites) -> None:
+    def __init__(self, maze, sprites, speed: float) -> None:
         super().__init__(
             maze,
             col=1,
             row=0,
             color=(0, 0, 255),
-            speed=3.0,
+            speed=speed * 0.9091,
             sprites=sprites,
         )
 
 
 class PinkGhost(Ghost):
-    def __init__(self, maze, sprites) -> None:
+    def __init__(self, maze, sprites, speed: float) -> None:
         super().__init__(
             maze,
             col=0,
             row=len(maze) - 2,
             color=(255, 192, 203),
-            speed=2.7,
+            speed=speed * 0.8182,
             sprites=sprites,
         )
 
 
 class OrangeGhost(Ghost):
-    def __init__(self, maze, sprites) -> None:
+    def __init__(self, maze, sprites, speed: float) -> None:
         super().__init__(
             maze,
             col=len(maze[0]) - 1,
             row=1,
             color=(255, 165, 0),
-            speed=3.3,
+            speed=speed * 1.0,
             sprites=sprites,
         )

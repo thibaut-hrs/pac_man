@@ -13,6 +13,8 @@ class BasicData(BaseModel):
     levels: LevelsData | None = None
     lives: int = 3
     pacgum: int = 42
+    player_speed: float = 4.0
+    ghost_speed: float = 3.0
     points_per_pacgum: int = 10
     points_per_super_pacgum: int = 50
     points_per_ghost: int = 200
@@ -31,6 +33,8 @@ class BasicData(BaseModel):
             "levels_filename": Path("levels.json"),
             "lives": 3,
             "pacgum": 42,
+            "player_speed": 4.0,
+            "ghost_speed": 3.0,
             "points_per_pacgum": 10,
             "points_per_super_pacgum": 50,
             "points_per_ghost": 200,
@@ -44,6 +48,10 @@ class BasicData(BaseModel):
             "seed", "level_max_time"
         }
 
+        positive_float_fields = {
+            "player_speed", "ghost_speed"
+        }
+
         for field, default_val in defaults.items():
             if field not in values:
                 print(f"Warning: Missing field '{field}'. Using default: {default_val}")
@@ -51,8 +59,19 @@ class BasicData(BaseModel):
             else:
                 val = values[field]
                 if field in positive_int_fields:
-                    if not isinstance(val, int) or val <= 0:
-                        print(f"Warning: Invalid value for '{field}' ({val}). Clamping to default: {default_val}")
+                    if isinstance(val, bool) or not isinstance(val, int) or val <= 0:
+                        print(
+                            f"Warning: Invalid value for '{field}' ({val}). "
+                            f"Clamping to default: {default_val}"
+                        )
+                        values[field] = default_val
+
+                if field in positive_float_fields:
+                    if isinstance(val, bool) or not isinstance(val, float) or val <= 0:
+                        print(
+                            f"Warning: Invalid value for '{field}' ({val}). "
+                            f"Clamping to default: {default_val}"
+                        )
                         values[field] = default_val
 
         return values
