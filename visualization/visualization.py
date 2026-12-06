@@ -128,6 +128,8 @@ def main_visual(data: BasicData) -> None:
 
             level.remaining_time -= delta_time
 
+            level.update_ghost_speeds(delta_time)
+
             maze = level.maze
             layout = level.layout
             player = level.player
@@ -190,10 +192,11 @@ def main_visual(data: BasicData) -> None:
                                 level.maze,
                                 level.player_start,
                                 player.lives,
-                                level_manager.player_speed,
-                                level_manager.ghost_speed,
+                                level.player_speed,
+                                level.initial_ghost_speed,
                                 assets,
                             )
+                            level.apply_ghost_speeds()
 
                         break
                     else:

@@ -15,6 +15,7 @@ class BasicData(BaseModel):
     pacgum: int = 42
     player_speed: float = 4.0
     ghost_speed: float = 3.0
+    ghost_speed_increase_ratio: float = 0.05
     points_per_pacgum: int = 10
     points_per_super_pacgum: int = 50
     points_per_ghost: int = 200
@@ -35,6 +36,7 @@ class BasicData(BaseModel):
             "pacgum": 42,
             "player_speed": 4.0,
             "ghost_speed": 3.0,
+            "ghost_speed_increase_ratio": 0.05,
             "points_per_pacgum": 10,
             "points_per_super_pacgum": 50,
             "points_per_ghost": 200,
@@ -52,6 +54,10 @@ class BasicData(BaseModel):
             "player_speed", "ghost_speed"
         }
 
+        non_negative_float_fields = {
+            "ghost_speed_increase_ratio"
+        }
+
         for field, default_val in defaults.items():
             if field not in values:
                 print(f"Warning: Missing field '{field}'. Using default: {default_val}")
@@ -67,7 +73,15 @@ class BasicData(BaseModel):
                         values[field] = default_val
 
                 if field in positive_float_fields:
-                    if isinstance(val, bool) or not isinstance(val, float) or val <= 0:
+                    if isinstance(val, bool) or not isinstance(val, (int, float)) or val <= 0:
+                        print(
+                            f"Warning: Invalid value for '{field}' ({val}). "
+                            f"Clamping to default: {default_val}"
+                        )
+                        values[field] = default_val
+
+                if field in non_negative_float_fields:
+                    if isinstance(val, bool) or not isinstance(val, (int, float)) or val < 0:
                         print(
                             f"Warning: Invalid value for '{field}' ({val}). "
                             f"Clamping to default: {default_val}"

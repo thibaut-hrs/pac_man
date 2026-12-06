@@ -29,6 +29,7 @@ class Ghost(ABC):
         self.y = float(self.row) + 0.5
 
         self.color = color
+        self.base_speed = speed
         self.speed = speed
 
         self.direction: str | None = None
@@ -128,6 +129,10 @@ class Ghost(ABC):
             return (self.col + 1.5) - self.x
 
         return 0.0
+
+    def set_speed_multiplier(self, multiplier: float) -> None:
+        """Update the ghost speed according to the current level multiplier."""
+        self.speed = self.base_speed * multiplier
 
     def move_distance(self, distance: float) -> None:
         if self.direction == "UP":

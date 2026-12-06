@@ -8,6 +8,7 @@ class LevelSettings(BaseModel):
     pacgum_ratio: float = 0.7
     player_speed: float | None = None
     ghost_speed: float | None = None
+    ghost_speed_increase_ratio: float | None = None
 
     @model_validator(mode="after")
     def validate_settings(self):
@@ -28,6 +29,12 @@ class LevelSettings(BaseModel):
 
         if self.ghost_speed is not None and self.ghost_speed <= 0:
             raise ValueError("Ghost speed must be more than 0")
+
+        if (
+            self.ghost_speed_increase_ratio is not None
+            and self.ghost_speed_increase_ratio < 0
+        ):
+            raise ValueError("Ghost speed increase ratio cannot be negative")
 
         return self
 

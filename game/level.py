@@ -36,6 +36,7 @@ class Level:
         lives: int,
         player_speed: float,
         ghost_speed: float,
+        ghost_speed_increase_ratio: float,
         game_assets: GameAssets,
         background_path: str | Path = "assets/background.jpg",
         texts: list[LevelText] | None = None,
@@ -49,6 +50,10 @@ class Level:
         self.seed = seed
         self.time_limit = time_limit
         self.remaining_time = float(time_limit)
+        self.elapsed_time = 0.0
+        self.initial_ghost_speed = ghost_speed
+        self.ghost_speed = ghost_speed
+        self.ghost_speed_increase_ratio = ghost_speed_increase_ratio
 
         # Maze initialization
         self.maze = init_maze(size, seed)
@@ -124,3 +129,23 @@ class Level:
             raise RuntimeError(
                 f"Unable to load level background: {path}"
             ) from error
+
+    def apply_ghost_speeds(self) -> None:
+        """Apply the current speed multiplier to every ghost."""
+
+        elapsed_minutes = self.elapsed_time / 60
+
+        multiplier = (
+            1 + self.ghost_speed_increase_ratio * elapsed_minutes
+        )
+
+        self.ghost_speed = self.initial_ghost_speed * multiplier
+
+        for ghost in self.ghosts:
+            ghost.set_speed_multiplier(multiplier)
+
+    def update_ghost_speeds(self, delta_time: float) -> None:
+        """Update elapsed time and apply the new ghost speeds."""
+
+        self.elapsed_time += delta_time
+        self.apply_ghost_speeds()

@@ -46,6 +46,7 @@ class LevelManager:
             self.data.lives,
             self.data.player_speed,
             self.data.ghost_speed,
+            self.data.ghost_speed_increase_ratio,
         )
 
     def create_level(
@@ -54,7 +55,8 @@ class LevelManager:
         seed: int,
         lives: int,
         player_speed: float,
-        ghost_speed: float
+        ghost_speed: float,
+        ghost_speed_increase_ratio: float
     ) -> Level:
         """Create the next level, preserving remaining lives."""
         effective_player_speed = (
@@ -69,6 +71,12 @@ class LevelManager:
             else ghost_speed
         )
 
+        effective_ghost_speed_increase_ratio = (
+            settings.ghost_speed_increase_ratio
+            if settings.ghost_speed_increase_ratio is not None
+            else ghost_speed_increase_ratio
+        )
+
         self.current_level = Level(
             level_number=settings.number,
             size=settings.size,
@@ -76,6 +84,7 @@ class LevelManager:
             lives=lives,
             player_speed=effective_player_speed,
             ghost_speed=effective_ghost_speed,
+            ghost_speed_increase_ratio=effective_ghost_speed_increase_ratio,
             game_assets=self.game_assets,
             time_limit=(
                 settings.time_limit
@@ -105,5 +114,6 @@ class LevelManager:
             seed,
             remaining_lives,
             player_speed=self.current_level.player_speed,
-            ghost_speed=self.current_level.ghost_speed
+            ghost_speed=self.current_level.ghost_speed,
+            ghost_speed_increase_ratio=self.data.ghost_speed_increase_ratio,
         )
