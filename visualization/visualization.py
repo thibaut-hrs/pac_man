@@ -1,9 +1,9 @@
-from visualization.draw import draw_maze, draw_score, draw_lives, draw_ghosts, draw_pause
+from visualization.draw import draw_maze, draw_score, draw_timer, draw_lives, draw_ghosts, draw_pause
 from visualization.start_screens import (
     menu_screen, draw_lose, cheat_screen,
     instruction_screen, scores_screen
 )
-from visualization.visual_data import Images, ScreenLayout, CheatMode, States, Indexes
+from visualization.visual_data import Images, ScreenLayout, MenuLayout, CheatMode, States, Indexes
 from utils.get_player_start import get_player_start
 from get_data.parsing_config import BasicData
 from get_data.parsing_scores import get_scores
@@ -22,9 +22,14 @@ from visualization.assets import GameAssets
 from game.level_manager import LevelManager
 
 
-def main_visual(maze: list[list[int]], data: BasicData) -> None:
+SCREEN_WIDTH = 2100
+SCREEN_HEIGHT = 1500
+PADDING = 150
+
+
+def main_visual(data: BasicData) -> None:
     pygame.init()
-    menu_layout = ScreenLayout(maze)
+    menu_layout = MenuLayout(SCREEN_WIDTH, SCREEN_HEIGHT, PADDING)
     images = Images()
     states = States()
     cheat = CheatMode()
@@ -89,6 +94,12 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
 
                 if states.current_state == states.game:
                     current_level = level_manager.start()
+                    screen_layout = ScreenLayout(
+                        current_level.maze,
+                        SCREEN_WIDTH,
+                        SCREEN_HEIGHT,
+                        PADDING
+                    )
                     score_manager.score = 0
                     frightened = False
             elif states.current_state == states.cheat:
@@ -205,6 +216,11 @@ def main_visual(maze: list[list[int]], data: BasicData) -> None:
             draw_score(
                 screen,
                 score_manager.score,
+            )
+
+            draw_timer(
+                screen,
+                data.level_max_time
             )
     
             draw_ghosts(

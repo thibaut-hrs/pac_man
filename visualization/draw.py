@@ -80,6 +80,19 @@ def draw_score(
     )
 
 
+def draw_timer(
+    screen: pygame.Surface,
+    timer: int,
+) -> None:
+    draw_text(
+        screen,
+        f"Timer: {timer}",
+        20, 50,
+        (255, 255, 255),
+        scale=3
+    )
+
+
 def draw_lives(
     screen: pygame.Surface,
     layout: ScreenLayout,

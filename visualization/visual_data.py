@@ -36,6 +36,21 @@ class ScreenLayout():
             self.offset_x = (self.screen_width - self.cell_size * self.col_len) / 2
             self.offset_y = (self.screen_height - self.cell_size * self.row_len) / 2
 
+
+@dataclass
+class MenuLayout:
+    def __init__(self, screen_width: int = 2100, screen_height: int = 1500, padding: int = 150):
+        self.screen_width = screen_width
+        self.screen_height = screen_height
+        self.padding = padding
+
+        self.center_x = self.screen_width // 2
+        self.center_y = self.screen_height // 2
+
+        self.available_width = self.screen_width - 2 * self.padding
+        self.available_height = self.screen_height - 2 * self.padding
+
+
 @dataclass
 class CheatMode:
     invincibility: bool = False
