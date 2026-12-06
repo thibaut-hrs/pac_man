@@ -1,6 +1,6 @@
 {
 	"highscore_filename": "score.json",
-	"levels_file": "levels.json",
+	"levels_filename": "levels.json",
 	"lives": 3,
 	"pacgum": 42,
 	"points_per_pacgum": 10,

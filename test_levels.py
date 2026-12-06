@@ -1,13 +1,10 @@
 from pathlib import Path
 from get_data.parsing_levels import parsing_levels
+from get_data.parsing_config import parsing_config
 
 try:
-    levels = parsing_levels(
-        "levels.json",
-        config_directory=Path("."),
-    )
+    config = parsing_config()
 
-    for level in levels.levels:
-        print(level)
+    print(config)
 except Exception as e:
     print(f"Error: {e}")
