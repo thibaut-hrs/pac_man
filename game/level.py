@@ -4,7 +4,7 @@ from pathlib import Path
 import pygame
 
 from game.player import Player
-from game.ghosts import RedGhost, BlueGhost, PinkGhost, OrangeGhost
+from game.ghosts import Ghost, RedGhost, BlueGhost, PinkGhost, OrangeGhost
 from game.pacgums import PacgumManager
 
 from get_data.get_maze import init_maze
@@ -69,7 +69,7 @@ class Level:
         )
 
         # Ghost initialization
-        self.ghosts = [
+        self.ghosts: list[Ghost] = [
             RedGhost(
                 self.maze,
                 game_assets.ghost_sprites["RedGhost"],

@@ -37,6 +37,7 @@ def main_visual(data: BasicData) -> None:
         data.points_per_ghost
     )
 
+    FRIGHTEN_DURATION = 7.0
     frightened = False
 
     target_fps = 60
@@ -153,8 +154,7 @@ def main_visual(data: BasicData) -> None:
             if collected == "super":
                 frightened = True
                 for ghost in ghosts:
-                    ghost.frightened = True
-                    ghost.is_chasing = False
+                    ghost.set_frightened(FRIGHTEN_DURATION)
                 frightened_start = time.perf_counter()
 
             if not pacgums.pacgums and not pacgums.super_pacgums:
@@ -166,7 +166,7 @@ def main_visual(data: BasicData) -> None:
                     end_animation = None
                     states.current_state = states.win
     
-            if frightened and time.perf_counter() - frightened_start >= 7.0:
+            if frightened and time.perf_counter() - frightened_start >= FRIGHTEN_DURATION:
                 frightened = False
                 for ghost in ghosts:
                     ghost.frightened = False

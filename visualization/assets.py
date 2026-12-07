@@ -95,7 +95,8 @@ class GameAssets:
                 animations[direction] = sprites
 
             # Add the shared frightened animation
-            animations["FRIGHTENED"] = frightened_sprites
+            animations["FRIGHTENED"] = frightened_sprites[:2]
+            animations["FRIGHTENED_WHITE"] = frightened_sprites[2:]
 
             ghost_sprites[ghost_name] = animations
 

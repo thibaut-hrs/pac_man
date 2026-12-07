@@ -39,6 +39,13 @@ class Ghost(ABC):
         self.frightened = False
         self.is_chasing = True
 
+        self.frightened_timer = 0.0
+        self.frightened_duration = 0.0
+
+        self.blink_timer = 0.0
+        self.blink_interval = 0.5
+        self.blink_white = False
+
         self.sprites = sprites
 
         self.animator = SpriteAnimator(
@@ -144,6 +151,37 @@ class Ghost(ABC):
         elif self.direction == "RIGHT":
             self.x += distance
 
+    def set_frightened(self, duration: float) -> None:
+        self.frightened = True
+        self.is_chasing = False
+        self.frightened_duration = duration
+        self.frightened_timer = duration
+
+        self.blink_timer = 0.0
+        self.blink_white = False
+
+    def update_frightened_blink(self, delta_time: float) -> None:
+        if not self.frightened:
+            self.blink_timer = 0.0
+            self.blink_white = False
+            return
+
+        remaining_ratio = self.frightened_timer / self.frightened_duration
+
+        if remaining_ratio > 0.5:
+            self.blink_interval = 0.5
+        elif remaining_ratio > 0.25:
+            self.blink_interval = 0.3
+        elif remaining_ratio > 0.1:
+            self.blink_interval = 0.15
+        else:
+            self.blink_interval = 0.07
+
+        self.blink_timer += delta_time
+
+        if self.blink_timer >= self.blink_interval:
+            self.blink_timer -= self.blink_interval
+            self.blink_white = not self.blink_white
 
     def update(
         self,
@@ -166,6 +204,13 @@ class Ghost(ABC):
             target_x = random.choice(range(self.map_width))
             target_y = random.choice(range(self.map_height))
             speed = self.speed * 0.6
+
+            self.frightened_timer -= delta_time
+            self.update_frightened_blink(delta_time)
+
+            if self.frightened_timer <= 0:
+                self.frightened = False
+                self.frightened_timer = 0.0
 
         else:
             speed = self.speed
@@ -228,6 +273,8 @@ class Ghost(ABC):
 
     def get_animation_name(self) -> str:
         if self.frightened:
+            if self.blink_white:
+                return "FRIGHTENED_WHITE"
             return "FRIGHTENED"
 
         return self.facing_direction
