@@ -3,6 +3,7 @@ import random
 import pygame
 
 from visualization.primitives import scale_image
+from game.animation import SpriteAnimator
 
 
 class CherryManager:
@@ -12,7 +13,7 @@ class CherryManager:
         player_start: tuple[int, int],
         pacgums: set[tuple[int, int]],
         super_pacgums: set[tuple[int, int]],
-        image: pygame.Surface,
+        assets: list[pygame.Surface],
         ratio: float = 0.1,
         enabled: bool = False,
     ) -> None:
@@ -21,14 +22,27 @@ class CherryManager:
         self.pacgums = pacgums
         self.super_pacgums = super_pacgums
 
-        self.image = image
         self.ratio = ratio
         self.enabled = enabled
 
         self.cherries: set[tuple[int, int]] = set()
-        self.scaled_images: dict[int, pygame.Surface] = {}
+
+        self.scaled_images: dict[tuple[int, int], pygame.Surface] = {}
+
 
         self.spawn_timer = self.get_next_spawn_delay()
+
+        self.animator = SpriteAnimator(
+            animations={"idle": assets},
+            frame_duration=0.5,
+            animation_type="simple",
+        )
+
+        self.animator.update(
+            animation_name="idle",
+            moving=True,
+            delta_time=0.0,
+        )
 
     def get_next_spawn_delay(self) -> float:
         """Return a random delay before the next cherry appears."""
@@ -83,6 +97,12 @@ class CherryManager:
         if not self.enabled:
             return
 
+        self.animator.update(
+            animation_name="idle",
+            moving=True,
+            delta_time=delta_time,
+        )
+
         self.spawn_timer -= delta_time
 
         if self.spawn_timer <= 0:
@@ -107,15 +127,20 @@ class CherryManager:
             return
 
         sprite_size = max(1, int(cell_size * 0.65))
+        frame_index = self.animator.current_frame
 
-        if sprite_size not in self.scaled_images:
-            self.scaled_images[sprite_size] = scale_image(
-                self.image,
+        cache_key = (frame_index, sprite_size)
+
+        if cache_key not in self.scaled_images:
+            current_sprite = self.animator.get_current_frame()
+
+            self.scaled_images[cache_key] = scale_image(
+                current_sprite,
                 sprite_size,
                 sprite_size,
             )
 
-        image = self.scaled_images[sprite_size]
+        image = self.scaled_images[cache_key]
 
         for row, col in self.cherries:
             center_x = int(offset_x + (col + 0.5) * cell_size)

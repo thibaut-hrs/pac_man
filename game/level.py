@@ -112,7 +112,7 @@ class Level:
             player_start=self.player_start,
             pacgums=self.pacgums.pacgums,
             super_pacgums=self.pacgums.super_pacgums,
-            image=game_assets.cherry_image,
+            assets=game_assets.cherry_sprites,
             ratio=cherry_ratio,
             enabled=cherries_enabled,
         )
