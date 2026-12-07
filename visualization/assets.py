@@ -7,6 +7,7 @@ class GameAssets:
     def __init__(self) -> None:
         self.player_sprites = self.load_player_sprites()
         self.ghost_sprites = self.load_ghost_sprites()
+        self.cherry_image = self.load_cherry_image()
 
     def load_player_sprites(
         self
@@ -101,3 +102,14 @@ class GameAssets:
             ghost_sprites[ghost_name] = animations
 
         return ghost_sprites
+
+    def load_cherry_image(self) -> pygame.Surface:
+        image_path = Path("assets/game/cherry/cherry_1.png")
+
+        try:
+            return pygame.image.load(image_path).convert_alpha()
+
+        except (pygame.error, FileNotFoundError) as error:
+            raise RuntimeError(
+                f"Unable to load sprite: {image_path}"
+            ) from error

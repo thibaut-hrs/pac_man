@@ -10,6 +10,9 @@ class LevelSettings(BaseModel):
     ghost_speed: float | None = None
     ghost_speed_increase_ratio: float | None = None
     level_time_ratio: float | None = None
+    cherries_enabled: bool = False
+    cherry_ratio: float = 0.1
+    points_per_cherry: int = 100
 
     @model_validator(mode="after")
     def validate_settings(self):
@@ -42,6 +45,15 @@ class LevelSettings(BaseModel):
             and self.level_time_ratio <= 0
         ):
             raise ValueError("Level time ratio must be positive")
+
+        if not isinstance(self.cherries_enabled, bool):
+            raise ValueError("Cherries enabled must be a boolean")
+
+        if not 0 <= self.cherry_ratio <= 1:
+            raise ValueError("Cherry ratio must be between 0 and 1")
+
+        if self.points_per_cherry <= 0:
+            raise ValueError("Points per cherry must be positive")
 
         return self
 

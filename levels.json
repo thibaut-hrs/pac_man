@@ -2,7 +2,10 @@
     "levels": [
         {
             "number": 1,
-            "size": [11, 11]
+            "size": [11, 11],
+            "cherries_enabled": true,
+            "cherry_ratio": 0.9,
+            "points_per_cherry": 100
         },
         {
             "number": 2,

@@ -104,6 +104,9 @@ class LevelManager:
                 else calculated_time_limit
             ),
             pacgum_ratio=settings.pacgum_ratio,
+            cherries_enabled=settings.cherries_enabled,
+            cherry_ratio=settings.cherry_ratio,
+            points_per_cherry=settings.points_per_cherry,
         )
 
         return self.current_level

@@ -6,6 +6,7 @@ import pygame
 from game.player import Player
 from game.ghosts import Ghost, RedGhost, BlueGhost, PinkGhost, OrangeGhost
 from game.pacgums import PacgumManager
+from game.cherries import CherryManager
 
 from get_data.get_maze import init_maze
 from utils.get_player_start import get_player_start
@@ -42,6 +43,9 @@ class Level:
         texts: list[LevelText] | None = None,
         time_limit: int = 90,
         pacgum_ratio: float = 0.7,
+        cherries_enabled: bool = False,
+        cherry_ratio: float = 0.1,
+        points_per_cherry: int = 100,
     ) -> None:
 
         # Level information
@@ -101,6 +105,18 @@ class Level:
             self.player_start,
             ratio=pacgum_ratio,
         )
+
+        # Cherry initialization
+        self.cherries = CherryManager(
+            maze=self.maze,
+            player_start=self.player_start,
+            pacgums=self.pacgums.pacgums,
+            super_pacgums=self.pacgums.super_pacgums,
+            image=game_assets.cherry_image,
+            ratio=cherry_ratio,
+            enabled=cherries_enabled,
+        )
+        self.points_per_cherry = points_per_cherry
 
         # Maze rendering
         self.maze_surface = pygame.Surface(

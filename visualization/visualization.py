@@ -145,7 +145,10 @@ def main_visual(data: BasicData) -> None:
 
             # Check pacgum collection
             current_position = player.get_current_cell()
-    
+
+            # Update cherry spawning
+            level.cherries.update(delta_time, current_position)
+
             collected = pacgums.collect(current_position)
     
             if collected is not None:
@@ -165,7 +168,12 @@ def main_visual(data: BasicData) -> None:
                     current_level = None
                     end_animation = None
                     states.current_state = states.win
-    
+
+            # Cherry collection
+            if level.cherries.collect(current_position):
+                score_manager.collect_cherry(level.points_per_cherry)
+
+            # Frightened timer
             if frightened and time.perf_counter() - frightened_start >= FRIGHTEN_DURATION:
                 frightened = False
                 for ghost in ghosts:
@@ -208,7 +216,14 @@ def main_visual(data: BasicData) -> None:
                 layout.offset_x,
                 layout.offset_y,
             )
-    
+
+            level.cherries.draw(
+                screen,
+                layout.cell_size,
+                layout.offset_x,
+                layout.offset_y,
+            )
+
             player.draw(
                 screen,
                 layout.cell_size,

@@ -24,3 +24,6 @@ class ScoreManager:
 
     def collect_ghost(self) -> None:
         self.add_points(self.points_per_ghost)
+
+    def collect_cherry(self, points: int) -> None:
+        self.add_points(points)
