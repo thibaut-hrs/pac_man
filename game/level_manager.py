@@ -107,6 +107,9 @@ class LevelManager:
             cherries_enabled=settings.cherries_enabled,
             cherry_ratio=settings.cherry_ratio,
             points_per_cherry=settings.points_per_cherry,
+            apples_enabled=settings.apples_enabled,
+        apple_ratio=settings.apple_ratio,
+        seconds_per_apple=settings.seconds_per_apple,
         )
 
         return self.current_level

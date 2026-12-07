@@ -7,6 +7,7 @@ from game.player import Player
 from game.ghosts import Ghost, RedGhost, BlueGhost, PinkGhost, OrangeGhost
 from game.pacgums import PacgumManager
 from game.cherries import CherryManager
+from game.apples import AppleManager
 
 from get_data.get_maze import init_maze
 from utils.get_player_start import get_player_start
@@ -46,6 +47,9 @@ class Level:
         cherries_enabled: bool = False,
         cherry_ratio: float = 0.1,
         points_per_cherry: int = 100,
+        apples_enabled: bool = False,
+        apple_ratio: float = 0.1,
+        seconds_per_apple: int = 15,
     ) -> None:
 
         # Level information
@@ -117,6 +121,19 @@ class Level:
             enabled=cherries_enabled,
         )
         self.points_per_cherry = points_per_cherry
+
+        # Apple initialization
+        self.apples = AppleManager(
+            maze=self.maze,
+            player_start=self.player_start,
+            pacgums=self.pacgums.pacgums,
+            super_pacgums=self.pacgums.super_pacgums,
+            assets=game_assets.apple_sprites,
+            ratio=apple_ratio,
+            enabled=apples_enabled,
+            other_collectibles=self.cherries.cherries,
+        )
+        self.seconds_per_apple = seconds_per_apple
 
         # Maze rendering
         self.maze_surface = pygame.Surface(

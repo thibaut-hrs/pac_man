@@ -149,6 +149,9 @@ def main_visual(data: BasicData) -> None:
             # Update cherry spawning
             level.cherries.update(delta_time, current_position)
 
+            # Update apple spawning
+            level.apples.update(delta_time, current_position)
+
             collected = pacgums.collect(current_position)
     
             if collected is not None:
@@ -172,6 +175,10 @@ def main_visual(data: BasicData) -> None:
             # Cherry collection
             if level.cherries.collect(current_position):
                 score_manager.collect_cherry(level.points_per_cherry)
+
+            # Apple collection
+            if level.apples.collect(current_position):
+                level.remaining_time += level.seconds_per_apple
 
             # Frightened timer
             if frightened and time.perf_counter() - frightened_start >= FRIGHTEN_DURATION:
@@ -218,6 +225,13 @@ def main_visual(data: BasicData) -> None:
             )
 
             level.cherries.draw(
+                screen,
+                layout.cell_size,
+                layout.offset_x,
+                layout.offset_y,
+            )
+
+            level.apples.draw(
                 screen,
                 layout.cell_size,
                 layout.offset_x,

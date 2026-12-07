@@ -13,6 +13,9 @@ class LevelSettings(BaseModel):
     cherries_enabled: bool = False
     cherry_ratio: float = 0.1
     points_per_cherry: int = 100
+    apples_enabled: bool = False
+    apple_ratio: float = 0.1
+    seconds_per_apple: int = 15
 
     @model_validator(mode="after")
     def validate_settings(self):
@@ -54,6 +57,15 @@ class LevelSettings(BaseModel):
 
         if self.points_per_cherry <= 0:
             raise ValueError("Points per cherry must be positive")
+
+        if not isinstance(self.apples_enabled, bool):
+            raise ValueError("Apples enabled must be a boolean")
+
+        if not 0 <= self.apple_ratio <= 1:
+            raise ValueError("Apple ratio must be between 0 and 1")
+
+        if self.seconds_per_apple <= 0:
+            raise ValueError("Seconds per apple must be positive")
 
         return self
 
