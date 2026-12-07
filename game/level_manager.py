@@ -108,8 +108,11 @@ class LevelManager:
             cherry_ratio=settings.cherry_ratio,
             points_per_cherry=settings.points_per_cherry,
             apples_enabled=settings.apples_enabled,
-        apple_ratio=settings.apple_ratio,
-        seconds_per_apple=settings.seconds_per_apple,
+            apple_ratio=settings.apple_ratio,
+            seconds_per_apple=settings.seconds_per_apple,
+            watermelons_enabled=settings.watermelons_enabled,
+            watermelon_ratio=settings.watermelon_ratio,
+            speed_increase_per_watermelon=settings.speed_increase_per_watermelon,
         )
 
         return self.current_level

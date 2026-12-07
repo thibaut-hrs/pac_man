@@ -8,6 +8,7 @@ from game.ghosts import Ghost, RedGhost, BlueGhost, PinkGhost, OrangeGhost
 from game.pacgums import PacgumManager
 from game.cherries import CherryManager
 from game.apples import AppleManager
+from game.watermelons import WatermelonManager
 
 from get_data.get_maze import init_maze
 from utils.get_player_start import get_player_start
@@ -50,6 +51,9 @@ class Level:
         apples_enabled: bool = False,
         apple_ratio: float = 0.1,
         seconds_per_apple: int = 15,
+        watermelons_enabled: bool = False,
+        watermelon_ratio: float = 0.1,
+        speed_increase_per_watermelon: float = 0.05,
     ) -> None:
 
         # Level information
@@ -134,6 +138,22 @@ class Level:
             other_collectibles=self.cherries.cherries,
         )
         self.seconds_per_apple = seconds_per_apple
+
+        # Watermelon initialization
+        self.watermelons = WatermelonManager(
+            maze=self.maze,
+            player_start=self.player_start,
+            pacgums=self.pacgums.pacgums,
+            super_pacgums=self.pacgums.super_pacgums,
+            assets=game_assets.watermelon_sprites,
+            ratio=watermelon_ratio,
+            enabled=watermelons_enabled,
+            other_collectibles=(
+                self.cherries.cherries,
+                self.apples.apples,
+            ),
+        )
+        self.speed_increase_per_watermelon = speed_increase_per_watermelon
 
         # Maze rendering
         self.maze_surface = pygame.Surface(

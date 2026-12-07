@@ -16,6 +16,9 @@ class LevelSettings(BaseModel):
     apples_enabled: bool = False
     apple_ratio: float = 0.1
     seconds_per_apple: int = 15
+    watermelons_enabled: bool = False
+    watermelon_ratio: float = 0.1
+    speed_increase_per_watermelon: float = 0.05
 
     @model_validator(mode="after")
     def validate_settings(self):
@@ -66,6 +69,15 @@ class LevelSettings(BaseModel):
 
         if self.seconds_per_apple <= 0:
             raise ValueError("Seconds per apple must be positive")
+
+        if not isinstance(self.watermelons_enabled, bool):
+            raise ValueError("Watermelons enabled must be a boolean")
+
+        if not 0 <= self.watermelon_ratio <= 1:
+            raise ValueError("Watermelon ratio must be between 0 and 1")
+
+        if self.speed_increase_per_watermelon <= 0:
+            raise ValueError("Speed increase per watermelon must be positive")
 
         return self
 
