@@ -17,7 +17,6 @@ def handle_menu_events(
         elif event.key == pygame.K_RETURN:
             if index == 0:
                 states.current_state = states.game
-                return index
             else:
                 main_screens = ["start", states.score, states.cheat, states.instruction]
                 states.current_state = main_screens[index]
@@ -33,13 +32,17 @@ def handle_cheat_events(event: pygame.event.Event, cheat_index: int, cheat: Chea
         elif event.key == pygame.K_RETURN:
             attr = cheat.cheat_attrs[cheat_index]
             setattr(cheat, attr, not getattr(cheat, attr))
+        if cheat.ghost_freeze:
+            cheat.invincibility = True
     return cheat_index
 
 
-def handle_game_events(event: pygame.event.Event, player: Player, states: States) -> None:
+def handle_game_events(event: pygame.event.Event, player: Player, states: States, cheat_skip: bool) -> None:
     player.handle_input(event)
     if event.type == pygame.KEYDOWN and event.key == pygame.K_p:
         states.current_state = states.pause
+    if event.type == pygame.KEYDOWN and event.key == pygame.K_n and cheat_skip:
+        states.level_skip = True
 
 
 def handle_pause_events(event: pygame.event.Event, pause_index: int, states: States) -> None:
@@ -58,7 +61,7 @@ def handle_pause_events(event: pygame.event.Event, pause_index: int, states: Sta
     return pause_index
 
 
-def handle_lose_events(
+def handle_end_events(
     event: pygame.event.Event, 
     states: States, 
     score: int, 
@@ -67,7 +70,7 @@ def handle_lose_events(
     if event.type == pygame.KEYDOWN:
         if event.key == pygame.K_RETURN:
             if states.player_name.strip() != "":
-                states.scores.append((states.player_name, score, level_index))
+                states.scores.append((states.player_name, score, level_index + 1))
                 states.scores.sort(key=lambda x: x[1], reverse=True)
                 
                 push_scores(states.scores)

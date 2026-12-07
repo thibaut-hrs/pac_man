@@ -272,7 +272,9 @@ class Ghost(ABC):
         )
 
     def get_animation_name(self) -> str:
-        if self.frightened:
+        if self.eaten:
+            return "DEAD"
+        elif self.frightened:
             if self.blink_white:
                 return "FRIGHTENED_WHITE"
             return "FRIGHTENED"
@@ -290,17 +292,17 @@ class Ghost(ABC):
         center_y = int(layout.offset_y + self.y * layout.cell_size)
 
         # Keep the circle visual for eaten ghosts
-        if self.eaten:
-            radius = int(layout.cell_size * 0.35) - 5
+        # if self.eaten:
+        #     radius = int(layout.cell_size * 0.35) - 5
 
-            draw_circle(
-                screen,
-                center_x,
-                center_y,
-                max(0, radius),
-                self.color,
-            )
-            return
+        #     draw_circle(
+        #         screen,
+        #         center_x,
+        #         center_y,
+        #         max(0, radius),
+        #         self.color,
+        #     )
+        #     return
 
         # Get the current animation frame
         animation_name = self.animator.current_animation

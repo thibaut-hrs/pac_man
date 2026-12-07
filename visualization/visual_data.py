@@ -83,6 +83,7 @@ class States:
 
     scores = get_scores()
     player_name = ""
+    level_skip = False
 
 
 @dataclass

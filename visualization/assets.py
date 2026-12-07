@@ -57,13 +57,17 @@ class GameAssets:
 
         # Load the shared frightened animation once
         frightened_folder = Path("assets/ghosts/frightened")
-
+        dead_folder = Path("assets/ghosts/dead")
         frightened_sprites = []
+        dead_sprites = []
 
         for i in range(1, 5):
             image_path = frightened_folder / f"frightened_{i}.png"
-
+            dead_image_path = dead_folder / f"dead_{i}.png"
             try:
+                if i < 3:
+                    image = pygame.image.load(dead_image_path).convert_alpha()
+                    dead_sprites.append(image)
                 image = pygame.image.load(image_path).convert_alpha()
                 frightened_sprites.append(image)
 
@@ -99,6 +103,7 @@ class GameAssets:
             # Add the shared frightened animation
             animations["FRIGHTENED"] = frightened_sprites[:2]
             animations["FRIGHTENED_WHITE"] = frightened_sprites[2:]
+            animations["DEAD"] = dead_sprites
 
             ghost_sprites[ghost_name] = animations
 

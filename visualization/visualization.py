@@ -14,7 +14,7 @@ from visualization.primitives import scale_image
 from visualization.init import initialize_entities
 from visualization.handle_events import (
     handle_cheat_events, handle_game_events, handle_menu_events,
-    handle_pause_events, handle_lose_events
+    handle_pause_events, handle_end_events
 )
 from visualization.assets import GameAssets
 from game.level_manager import LevelManager
@@ -39,7 +39,7 @@ def main_visual(data: BasicData) -> None:
 
     FRIGHTEN_DURATION = 7.0
     frightened = False
-
+    end_animation = None
     target_fps = 60
     target_frame_time = 1 / target_fps
 
@@ -89,7 +89,9 @@ def main_visual(data: BasicData) -> None:
                 )
 
                 if states.current_state == states.game:
-                    current_level = level_manager.start()
+                    player_speed = data.player_speed + 3 if cheat.increased_speed else data.player_speed
+                    start_lives = data.lives + 3 if cheat.extra_live else data.lives
+                    current_level = level_manager.start(start_lives, player_speed)
                     screen_layout = ScreenLayout(
                         current_level.maze,
                         SCREEN_WIDTH,
@@ -101,11 +103,11 @@ def main_visual(data: BasicData) -> None:
             elif states.current_state == states.cheat:
                 indexes.cheat_index = handle_cheat_events(event, indexes.cheat_index, cheat)
             elif states.current_state == states.game:
-                handle_game_events(event, current_level.player, states)
+                handle_game_events(event, current_level.player, states, cheat.level_skip)
             elif states.current_state == states.pause:
                 indexes.pause_index = handle_pause_events(event, indexes.pause_index, states)
-            elif states.current_state == states.lose:
-                handle_lose_events(event, states, score_manager.score, level_manager.level_index)
+            elif states.current_state == states.lose or states.current_state == states.win:
+                handle_end_events(event, states, score_manager.score, level_manager.level_index)
 
 
 
@@ -163,7 +165,7 @@ def main_visual(data: BasicData) -> None:
                     ghost.set_frightened(FRIGHTEN_DURATION)
                 frightened_start = time.perf_counter()
 
-            if not pacgums.pacgums and not pacgums.super_pacgums:
+            if (not pacgums.pacgums and not pacgums.super_pacgums) or states.level_skip:
                 if level_manager.has_next_level:
                     current_level = level_manager.next_level()
                     frightened = False
@@ -171,6 +173,7 @@ def main_visual(data: BasicData) -> None:
                     current_level = None
                     end_animation = None
                     states.current_state = states.win
+                states.level_skip = False
 
             # Cherry collection
             if level.cherries.collect(current_position):
@@ -191,10 +194,10 @@ def main_visual(data: BasicData) -> None:
             for ghost in ghosts:
                 distance_to_ghost = ((ghost.x - player.x) ** 2 + (ghost.y - player.y) ** 2) ** 0.5
         
+                if cheat.invincibility:
+                    break
                 if distance_to_ghost < 0.5:
                     if not ghost.frightened and ghost.is_chasing:
-                        if cheat.invincibility:
-                            break
                         player.lives -= 1
                         frightened = False
 
@@ -267,7 +270,8 @@ def main_visual(data: BasicData) -> None:
                 layout,
                 player,
                 delta_time,
-                frightened
+                frightened,
+                cheat.ghost_freeze
             )
     
             draw_lives(
@@ -275,7 +279,7 @@ def main_visual(data: BasicData) -> None:
                 layout,
                 images,
                 player.lives,
-                5 if cheat.extra_live else 3
+                start_lives
             )
     
             if player.lives <= 0:

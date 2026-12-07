@@ -33,7 +33,7 @@ class LevelManager:
     def has_next_level(self) -> bool:
         return self.level_index + 1 < len(self.levels)
 
-    def start(self) -> Level:
+    def start(self, lives: int, player_speed: int) -> Level:
         """Create the first level."""
 
         if not self.levels:
@@ -44,8 +44,8 @@ class LevelManager:
         return self.create_level(
             self.levels[self.level_index],
             self.data.seed,
-            self.data.lives,
-            self.data.player_speed,
+            lives,
+            player_speed,
             self.data.ghost_speed,
             self.data.ghost_speed_increase_ratio,
         )
