@@ -3,6 +3,7 @@ from game.player import Player
 from visualization.visual_data import Images, ScreenLayout, CheatMode, States, Indexes
 from visualization.init import initialize_entities
 from visualization.assets import GameAssets
+from get_data.parsing_scores import push_scores
 
 def handle_menu_events(
         event: pygame.event.Event,
@@ -55,3 +56,26 @@ def handle_pause_events(event: pygame.event.Event, pause_index: int, states: Sta
             elif pause_index == 1:
                 states.current_state = states.menu
     return pause_index
+
+
+def handle_lose_events(
+    event: pygame.event.Event, 
+    states: States, 
+    score: int, 
+    level_index: int
+) -> None:
+    if event.type == pygame.KEYDOWN:
+        if event.key == pygame.K_RETURN:
+            if states.player_name.strip() != "":
+                states.scores.append((states.player_name, score, level_index))
+                states.scores.sort(key=lambda x: x[1], reverse=True)
+                
+                push_scores(states.scores)
+
+                states.current_state = states.score
+                states.player_name = ""
+        elif event.key == pygame.K_BACKSPACE:
+            states.player_name = states.player_name[:-1]
+        else:
+            if event.unicode.isprintable() and len(states.player_name) < 15:
+                states.player_name += event.unicode

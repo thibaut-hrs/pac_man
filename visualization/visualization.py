@@ -1,26 +1,23 @@
-from visualization.draw import draw_maze, draw_score, draw_timer, draw_lives, draw_ghosts, draw_pause
+from visualization.draw import draw_score, draw_timer, draw_lives, draw_ghosts, draw_pause, draw_level
 from visualization.start_screens import (
-    menu_screen, draw_lose, cheat_screen,
+    menu_screen, cheat_screen,
     instruction_screen, scores_screen
 )
+from visualization.end_screens import end_screen
 from visualization.visual_data import Images, ScreenLayout, MenuLayout, CheatMode, States, Indexes
-from utils.get_player_start import get_player_start
 from get_data.parsing_config import BasicData
-from get_data.parsing_scores import get_scores
-from game.pacgums import PacgumManager
+from visualization.end_screens import EndAnimation
 from game.score import ScoreManager
 import pygame
 import time
 from visualization.primitives import scale_image
-from visualization.bitmap_font import draw_text
 from visualization.init import initialize_entities
 from visualization.handle_events import (
     handle_cheat_events, handle_game_events, handle_menu_events,
-    handle_pause_events
+    handle_pause_events, handle_lose_events
 )
 from visualization.assets import GameAssets
 from game.level_manager import LevelManager
-
 
 SCREEN_WIDTH = 2100
 SCREEN_HEIGHT = 1350
@@ -33,15 +30,13 @@ def main_visual(data: BasicData) -> None:
     images = Images()
     states = States()
     cheat = CheatMode()
-    scores = get_scores()
     indexes = Indexes()
-
     score_manager = ScoreManager(
         data.points_per_pacgum,
         data.points_per_super_pacgum,
         data.points_per_ghost
     )
-    
+
     frightened = False
 
     target_fps = 60
@@ -108,6 +103,9 @@ def main_visual(data: BasicData) -> None:
                 handle_game_events(event, current_level.player, states)
             elif states.current_state == states.pause:
                 indexes.pause_index = handle_pause_events(event, indexes.pause_index, states)
+            elif states.current_state == states.lose:
+                handle_lose_events(event, states, score_manager.score, level_manager.level_index)
+
 
 
         if states.current_state != states.pause:
@@ -116,7 +114,7 @@ def main_visual(data: BasicData) -> None:
         if states.current_state == states.menu:
             menu_screen(screen, menu_layout, images, indexes.main_index)
         elif states.current_state == states.score:
-            scores_screen(screen, menu_layout, images, scores)
+            scores_screen(screen, menu_layout, images, states.scores)
         elif states.current_state == states.cheat:
             cheat_screen(screen, menu_layout, images, indexes.cheat_index, cheat)
         elif states.current_state == states.instruction:
@@ -164,9 +162,9 @@ def main_visual(data: BasicData) -> None:
                     current_level = level_manager.next_level()
                     frightened = False
                 else:
-                    print("You win!")
                     current_level = None
-                    states.current_state = states.menu
+                    end_animation = None
+                    states.current_state = states.win
     
             if frightened and time.perf_counter() - frightened_start >= 7.0:
                 frightened = False
@@ -227,7 +225,13 @@ def main_visual(data: BasicData) -> None:
                 screen,
                 int(level.remaining_time)
             )
-    
+
+            draw_level(
+                screen,
+                level_manager.level_index,
+                layout,
+            )
+
             draw_ghosts(
                 screen,
                 ghosts,
@@ -240,14 +244,22 @@ def main_visual(data: BasicData) -> None:
             draw_lives(
                 screen,
                 layout,
-                player.lives
+                images,
+                player.lives,
+                5 if cheat.extra_live else 3
             )
     
             if player.lives <= 0:
                 states.current_state = states.lose
+                end_animation = None
 
-        elif states.current_state == states.lose:
-            draw_lose(screen, layout, images)
+        elif states.current_state == states.lose or states.current_state == states.win:
+            if end_animation is None:
+                end_animation = EndAnimation(layout, assets)
+            end_animation.update(delta_time)
+        
+            end_animation.draw(screen)
+            end_screen(screen, menu_layout, images, states.player_name, states.current_state == states.win)
             
         pygame.display.flip()
 

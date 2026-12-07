@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from get_data.parsing_scores import get_scores
 import pygame
 
 @dataclass
@@ -6,6 +7,9 @@ class Images:
     bg_image = pygame.image.load("assets/background.jpg")
     title_img = pygame.image.load("assets/title.png")
     mini_pacman_img = pygame.image.load("assets/pacman.png")
+    
+    empty_heart = pygame.image.load("assets/game/empty_heart.png")
+    heart = pygame.image.load("assets/game/heart.png")
 
     start_active = pygame.image.load("assets/start_screen/start_active.png")
     start_inactive = pygame.image.load("assets/start_screen/start_inactive.png")
@@ -51,6 +55,7 @@ class MenuLayout:
         self.available_height = self.screen_height - 2 * self.padding
 
 
+
 @dataclass
 class CheatMode:
     invincibility: bool = False
@@ -69,12 +74,15 @@ class States:
     instruction: str = "instruction"
     game: str = "game"
     lose: str = "lose"
+    win: str = "win"
     pause: str = "pause"
     main_screens = ["start", score, cheat, instruction]
 
     current_state: str = "menu"
     running: bool = True
 
+    scores = get_scores()
+    player_name = ""
 
 
 @dataclass

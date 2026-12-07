@@ -6,7 +6,8 @@ import pygame
 import random
 from visualization.primitives import draw_line, draw_circle, scale_image
 from visualization.bitmap_font import draw_text
-
+import math
+import time
 
 def draw_maze(
     screen: pygame.Surface,
@@ -93,29 +94,43 @@ def draw_timer(
     )
 
 
+def draw_level(
+    screen: pygame.Surface,
+    level: int,
+    layout: ScreenLayout,
+) -> None:
+    draw_text(
+        screen,
+        f"Level: {level}",
+        layout.screen_width - 200, 20,
+        (255, 255, 255),
+        scale=3
+    )
+
+
 def draw_lives(
     screen: pygame.Surface,
     layout: ScreenLayout,
-    lives: int
+    images: Images,
+    lives: int,
+    start_lives: int
 ) -> None:
     """Draw the remaining lives."""
 
-    radius = int(layout.cell_size * 0.35)
+    size = int(layout.cell_size * 0.85)
 
-    for i in range(lives):
+    for i in range(start_lives):
         x = int(
             layout.cell_size
-            + i * (radius * 2 + layout.cell_size / 3)
+            + i * (size * 0.6 + layout.cell_size / 3)
         )
-        y = int(layout.screen_height - layout.cell_size)
-
-        draw_circle(
-            screen,
-            x,
-            y,
-            radius,
-            (255, 255, 0)
-        )
+        float_offset = math.sin(time.perf_counter() * 7 + i * 2) * 5
+        y = int(layout.screen_height - layout.cell_size + float_offset)
+        if i < lives:
+            heart = scale_image(images.heart, size, size)
+        else:
+            heart = scale_image(images.empty_heart, size, size)
+        screen.blit(heart, (x, y))
 
 
 def draw_ghosts(
