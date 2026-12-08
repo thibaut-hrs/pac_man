@@ -2,6 +2,7 @@ from utils.check_wall import _has_W_wall, _has_S_wall, _has_N_wall, _has_E_wall
 from game.ghosts import RedGhost, OrangeGhost, PinkGhost, BlueGhost
 from visualization.visual_data import ScreenLayout, Images
 from game.player import Player
+from visualization.assets import GameAssets
 import pygame
 import random
 from visualization.primitives import draw_line, draw_circle, scale_image
@@ -294,4 +295,69 @@ def draw_nextlevel_screen(
     small_text_x = int(center_x - len(small_text) * 6)
 
     draw_text(screen, text, text_x, start_y, (0, 170, 255), 3)
-    draw_text(screen, small_text, small_text_x, start_y + spacing, (255, 255, 255), 2)
+
+
+
+def draw_fruit_collection(
+    screen: pygame.Surface,
+    layout: ScreenLayout,
+    fruit_collection: dict[str, int],
+    assets: GameAssets,
+) -> None:
+    """Draw unlocked fruits and their total collection counts above the maze."""
+
+    fruit_sprites = {
+        "cherry": assets.cherry_sprites,
+        "apple": assets.apple_sprites,
+        "watermelon": assets.watermelon_sprites,
+        "blueberry": assets.blueberry_sprites,
+        "grape": assets.grape_sprites,
+    }
+
+    icon_size = max(20, int(layout.cell_size * 0.65))
+    text_scale = 3
+    text_height = 7 * text_scale
+    item_gap = 45
+    icon_text_gap = 8
+
+    # Calculate the total width to center the entire collection.
+    total_width = 0
+
+    for fruit_name in fruit_sprites:
+        if fruit_name not in fruit_collection:
+            continue
+
+        count_text = f":{fruit_collection[fruit_name]}"
+        text_width = len(count_text) * 6 * text_scale
+        total_width += icon_size + icon_text_gap + text_width
+
+    if total_width == 0:
+        return
+
+    unlocked_count = len(fruit_collection)
+    total_width += (unlocked_count - 1) * item_gap
+
+    x = (layout.screen_width - total_width) // 2
+    y = max(10, int(layout.offset_y - icon_size - 50))
+
+    for fruit_name, sprites in fruit_sprites.items():
+        if fruit_name not in fruit_collection:
+            continue
+
+        icon = scale_image(sprites[0], icon_size, icon_size)
+        screen.blit(icon, (x, y))
+
+        x += icon_size + icon_text_gap
+
+        count_text = f":{fruit_collection[fruit_name]}"
+        draw_text(
+            screen,
+            count_text,
+            x,
+            y + (icon_size - text_height) // 2,
+            (255, 255, 255),
+            scale=text_scale,
+        )
+
+        text_width = len(count_text) * 6 * text_scale
+        x += text_width + item_gap

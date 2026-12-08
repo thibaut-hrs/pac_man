@@ -1,4 +1,13 @@
-from visualization.draw import draw_score, draw_timer, draw_lives, draw_ghosts, draw_pause, draw_level, draw_nextlevel_screen
+from visualization.draw import (
+    draw_score,
+    draw_timer,
+    draw_lives,
+    draw_ghosts,
+    draw_pause,
+    draw_level,
+    draw_nextlevel_screen,
+    draw_fruit_collection,
+)
 from visualization.start_screens import (
     menu_screen, cheat_screen,
     instruction_screen, scores_screen
@@ -313,7 +322,14 @@ def main_visual(data: BasicData) -> None:
                 layout.offset_x,
                 layout.offset_y,
             )
-    
+
+            draw_fruit_collection(
+                screen,
+                layout,
+                level_manager.fruit_collection.fruits,
+                assets,
+            )
+
             draw_score(
                 screen,
                 score_manager.score,
