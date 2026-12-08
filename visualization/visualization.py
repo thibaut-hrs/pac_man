@@ -349,7 +349,7 @@ def main_visual(data: BasicData) -> None:
 
             draw_level(
                 screen,
-                level_manager.level_index,
+                level_manager.level_index + 1,
                 layout,
             )
 
