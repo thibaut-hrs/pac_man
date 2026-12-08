@@ -4,7 +4,7 @@ from visualization.visual_data import ScreenLayout, Images
 from game.player import Player
 import pygame
 import random
-from visualization.primitives import draw_line, draw_circle, scale_image
+from visualization.primitives import draw_line, scale_image
 from visualization.bitmap_font import draw_text
 import math
 import time
@@ -101,7 +101,7 @@ def draw_level(
 ) -> None:
     draw_text(
         screen,
-        f"Level: {level}",
+        f"Level: {level + 1}",
         layout.screen_width - 200, 20,
         (255, 255, 255),
         scale=3

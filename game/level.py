@@ -7,11 +7,6 @@ from game.player import Player
 from game.ghosts import Ghost, RedGhost, BlueGhost, PinkGhost, OrangeGhost
 from game.pacgums import PacgumManager
 from game.objects import CherryManager, AppleManager, WatermelonManager, BlueberryManager, GrapeManager, ObjectsManager
-# from game.cherries import CherryManager
-# from game.apples import AppleManager
-# from game.watermelons import WatermelonManager
-# from game.blueberries import BlueberryManager
-# from game.grapes import GrapeManager
 
 from get_data.get_maze import init_maze
 from utils.get_player_start import get_player_start
@@ -138,28 +133,40 @@ class Level:
             game_assets.apple_sprites,
             apple_ratio,
             apples_enabled,
-            self.apples.objects
+            [self.cherries.objects]
         )
         self.watermelons = self.make_object_manager(
             WatermelonManager,
             game_assets.watermelon_sprites,
             watermelon_ratio,
             watermelons_enabled,
-            self.watermelons.objects
+            [
+                self.cherries.objects,
+                self.apples.objects
+            ]
         )
         self.blueberries = self.make_object_manager(
             BlueberryManager,
             game_assets.blueberry_sprites,
             blueberry_ratio,
             blueberries_enabled,
-            self.blueberries.objects
+            [
+                self.cherries.objects,
+                self.apples.objects,
+                self.watermelons.objects
+            ]
         )
         self.grapes = self.make_object_manager(
             GrapeManager,
             game_assets.grape_sprites,
             grape_ratio,
             grapes_enabled,
-            self.grapes.objects
+            [
+                self.cherries.objects,
+                self.apples.objects,
+                self.watermelons.objects,
+                self.blueberries.objects
+            ],
         )
 
 
