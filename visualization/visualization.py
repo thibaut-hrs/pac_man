@@ -213,12 +213,17 @@ def main_visual(data: BasicData) -> None:
                 grapes_time = None
 
 
-            # Frightened timer
+            # Check end of frightened timer
             if frightened and time.perf_counter() - frightened_start >= FRIGHTEN_DURATION:
                 frightened = False
+
                 for ghost in ghosts:
-                    ghost.frightened = False
-                    ghost.is_chasing = True
+                    if not ghost.eaten:
+                        ghost.frightened = False
+                        ghost.is_chasing = True
+                        ghost.frightened_timer = 0.0
+                        ghost.blink_timer = 0.0
+                        ghost.blink_white = False
         
             # Check collision with ghosts/restart game
             for ghost in ghosts:
@@ -226,8 +231,20 @@ def main_visual(data: BasicData) -> None:
         
                 if cheat.invincibility:
                     break
+
                 if distance_to_ghost < 0.5:
-                    if not ghost.frightened and ghost.is_chasing:
+
+                    # Ignore ghosts returning to their corner
+                    if ghost.eaten:
+                        continue
+
+                    # Eat frightened ghosts
+                    if ghost.frightened:
+                        score_manager.collect_ghost()
+                        ghost.set_eaten()
+
+                    # Normal ghosts hurt the player
+                    elif ghost.is_chasing:
                         player.lives -= 1
                         frightened = False
 
@@ -245,10 +262,6 @@ def main_visual(data: BasicData) -> None:
                             level.apply_ghost_speeds()
 
                         break
-                    else:
-                        if not ghost.eaten:
-                            score_manager.collect_ghost()
-                        ghost.eaten = True
     
             pacgums.draw(
                 screen,

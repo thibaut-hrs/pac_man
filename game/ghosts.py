@@ -152,6 +152,9 @@ class Ghost(ABC):
             self.x += distance
 
     def set_frightened(self, duration: float) -> None:
+        if self.eaten:
+            return
+
         self.frightened = True
         self.is_chasing = False
         self.frightened_duration = duration
@@ -183,6 +186,16 @@ class Ghost(ABC):
             self.blink_timer -= self.blink_interval
             self.blink_white = not self.blink_white
 
+    def set_eaten(self) -> None:
+        """Set the ghost state after being eaten."""
+        self.eaten = True
+        self.frightened = False
+        self.is_chasing = False
+
+        self.frightened_timer = 0.0
+        self.blink_timer = 0.0
+        self.blink_white = False
+
     def update(
         self,
         target_x: int,
@@ -210,6 +223,7 @@ class Ghost(ABC):
 
             if self.frightened_timer <= 0:
                 self.frightened = False
+                self.is_chasing = True
                 self.frightened_timer = 0.0
 
         else:

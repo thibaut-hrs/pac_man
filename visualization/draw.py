@@ -155,10 +155,6 @@ def draw_ghosts(
     pink_ghost = ghosts[2]
     orange_ghost = ghosts[3]
 
-    if not frightened:
-        for ghost in ghosts:
-            ghost.frightened = frightened
-
     if not freeze:
         # Red Ghost: targets the player
         red_ghost.update(
