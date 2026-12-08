@@ -155,7 +155,7 @@ def draw_ghosts(
     pink_ghost = ghosts[2]
     orange_ghost = ghosts[3]
 
-    if red_ghost.frightened != frightened:
+    if not frightened:
         for ghost in ghosts:
             ghost.frightened = frightened
 
@@ -221,14 +221,7 @@ def draw_title(screen: pygame.Surface, layout: ScreenLayout, images: Images) -> 
         ),
     )
 
-def draw_pause(
-    screen: pygame.Surface,
-    layout: ScreenLayout,
-    images: Images,
-    index: int
-) -> None:
-    draw_title(screen, layout, images)
-
+def draw_rectangle(screen: pygame.Surface, layout: ScreenLayout) -> int:
     box_width = int(layout.screen_width * 0.40)
     box_height = 220
     box_x = int((layout.screen_width - box_width) // 2)
@@ -241,6 +234,17 @@ def draw_pause(
     draw_line(screen, box_x, box_y + box_height - 1, box_x + box_width - 1, box_y + box_height - 1, (0, 170, 255), thickness=3)
     draw_line(screen, box_x, box_y, box_x, box_y + box_height - 1, (0, 170, 255), thickness=3)
     draw_line(screen, box_x + box_width - 1, box_y, box_x + box_width - 1, box_y + box_height - 1, (0, 170, 255), thickness=3)
+    return box_y
+
+def draw_pause(
+    screen: pygame.Surface,
+    layout: ScreenLayout,
+    images: Images,
+    index: int
+) -> None:
+    draw_title(screen, layout, images)
+
+    box_y = draw_rectangle(screen, layout)
 
     options = ["Resume the game", "Main menu"]
     center_x = int(layout.screen_width / 2)
@@ -271,3 +275,27 @@ def draw_pause(
             selected_y,
         ),
     )
+
+
+def draw_nextlevel_screen(
+    screen: pygame.Surface,
+    layout: ScreenLayout,
+    images: Images
+) -> None:
+    draw_title(screen, layout, images)
+
+    box_y = draw_rectangle(screen, layout)
+
+    center_x = int(layout.screen_width / 2)
+
+    start_y = box_y + 65
+    spacing = 60
+
+    text = "CONGRATULATIONS, YOU PASSED THIS LEVEL!"
+    small_text = "Press ENTER to continue"
+
+    text_x = int(center_x - len(text) * 9)
+    small_text_x = int(center_x - len(small_text) * 6)
+
+    draw_text(screen, text, text_x, start_y, (0, 170, 255), 3)
+    draw_text(screen, small_text, small_text_x, start_y + spacing, (255, 255, 255), 2)

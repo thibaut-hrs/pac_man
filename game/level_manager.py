@@ -115,6 +115,8 @@ class LevelManager:
             speed_increase_per_watermelon=settings.speed_increase_per_watermelon,
             blueberries_enabled=settings.blueberries_enabled,
             blueberry_ratio=settings.blueberry_ratio,
+            grapes_enabled=settings.grapes_enabled,
+            grape_ratio=settings.grape_ratio,
         )
 
         return self.current_level

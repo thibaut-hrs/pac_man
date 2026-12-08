@@ -13,7 +13,9 @@
             "watermelon_ratio": 0.9,
             "speed_increase_per_watermelon": 0.05,
             "blueberries_enabled": true,
-            "blueberry_ratio": 0.9
+            "blueberry_ratio": 0.9,
+            "grapes_enabled": true,
+            "grape_ratio": 1
         },
         {
             "number": 2,

@@ -1,4 +1,4 @@
-from visualization.draw import draw_score, draw_timer, draw_lives, draw_ghosts, draw_pause, draw_level
+from visualization.draw import draw_score, draw_timer, draw_lives, draw_ghosts, draw_pause, draw_level, draw_nextlevel_screen
 from visualization.start_screens import (
     menu_screen, cheat_screen,
     instruction_screen, scores_screen
@@ -14,7 +14,7 @@ from visualization.primitives import scale_image
 from visualization.init import initialize_entities
 from visualization.handle_events import (
     handle_cheat_events, handle_game_events, handle_menu_events,
-    handle_pause_events, handle_end_events
+    handle_pause_events, handle_end_events, handle_nextlevel_events
 )
 from visualization.assets import GameAssets
 from game.level_manager import LevelManager
@@ -40,6 +40,7 @@ def main_visual(data: BasicData) -> None:
     FRIGHTEN_DURATION = 7.0
     frightened = False
     end_animation = None
+    grapes_time = None
     target_fps = 60
     target_frame_time = 1 / target_fps
 
@@ -106,12 +107,14 @@ def main_visual(data: BasicData) -> None:
                 handle_game_events(event, current_level.player, states, cheat.level_skip)
             elif states.current_state == states.pause:
                 indexes.pause_index = handle_pause_events(event, indexes.pause_index, states)
+            elif states.current_state == states.next_level:
+                handle_nextlevel_events(event, states)
             elif states.current_state == states.lose or states.current_state == states.win:
                 handle_end_events(event, states, score_manager.score, level_manager.level_index)
 
 
 
-        if states.current_state != states.pause:
+        if states.current_state != states.pause and states.current_state != states.next_level:
             screen.blit(bg_image, (0, 0))
 
         if states.current_state == states.menu:
@@ -124,6 +127,8 @@ def main_visual(data: BasicData) -> None:
             instruction_screen(screen, menu_layout, images)
         elif states.current_state == states.pause:
             draw_pause(screen, menu_layout, images, indexes.pause_index)
+        elif states.current_state == states.next_level:
+            draw_nextlevel_screen(screen, menu_layout, images)
         elif states.current_state == states.game:
             level = current_level
 
@@ -153,6 +158,7 @@ def main_visual(data: BasicData) -> None:
             level.apples.update(delta_time, current_position)
             level.watermelons.update(delta_time, current_position)
             level.blueberries.update(delta_time, current_position)
+            level.grapes.update(delta_time, current_position)
 
             collected = pacgums.collect(current_position)
     
@@ -163,10 +169,12 @@ def main_visual(data: BasicData) -> None:
                 frightened = True
                 for ghost in ghosts:
                     ghost.set_frightened(FRIGHTEN_DURATION)
+                    ghost.frightened = True
                 frightened_start = time.perf_counter()
 
             if (not pacgums.pacgums and not pacgums.super_pacgums) or states.level_skip:
                 if level_manager.has_next_level:
+                    states.current_state = states.next_level
                     current_level = level_manager.next_level()
                     frightened = False
                 else:
@@ -194,6 +202,16 @@ def main_visual(data: BasicData) -> None:
             # Blueberry collection
             if level.blueberries.collect(current_position):
                 player.lives += 0.5
+            
+            # Grape collection
+            if level.grapes.collect(current_position):
+                if not cheat.ghost_freeze:
+                    cheat.ghost_freeze = True
+                    grapes_time = time.perf_counter()
+            if grapes_time is not None and time.perf_counter() - grapes_time >= 3.0:
+                cheat.ghost_freeze = False
+                grapes_time = None
+
 
             # Frightened timer
             if frightened and time.perf_counter() - frightened_start >= FRIGHTEN_DURATION:
@@ -261,6 +279,13 @@ def main_visual(data: BasicData) -> None:
             )
 
             level.blueberries.draw(
+                screen,
+                layout.cell_size,
+                layout.offset_x,
+                layout.offset_y,
+            )
+            
+            level.grapes.draw(
                 screen,
                 layout.cell_size,
                 layout.offset_x,

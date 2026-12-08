@@ -10,6 +10,7 @@ from game.cherries import CherryManager
 from game.apples import AppleManager
 from game.watermelons import WatermelonManager
 from game.blueberries import BlueberryManager
+from game.grapes import GrapeManager
 
 from get_data.get_maze import init_maze
 from utils.get_player_start import get_player_start
@@ -57,6 +58,8 @@ class Level:
         speed_increase_per_watermelon: float = 0.05,
         blueberries_enabled: bool = False,
         blueberry_ratio: float = 0.1,
+        grapes_enabled: bool = False,
+        grape_ratio: float = 0.1
     ) -> None:
 
         # Level information
@@ -171,6 +174,23 @@ class Level:
                 self.cherries.cherries,
                 self.apples.apples,
                 self.watermelons.watermelons,
+            ),
+        )
+        
+        # Grape initialization
+        self.grapes = GrapeManager(
+            maze=self.maze,
+            player_start=self.player_start,
+            pacgums=self.pacgums.pacgums,
+            super_pacgums=self.pacgums.super_pacgums,
+            assets=game_assets.grape_sprites,
+            ratio=grape_ratio,
+            enabled=grapes_enabled,
+            other_collectibles=(
+                self.cherries.cherries,
+                self.apples.apples,
+                self.watermelons.watermelons,
+                self.blueberries.blueberries
             ),
         )
 

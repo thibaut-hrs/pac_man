@@ -77,6 +77,7 @@ class States:
     lose: str = "lose"
     win: str = "win"
     pause: str = "pause"
+    next_level: str = "next_level"
     main_screens = ["start", score, cheat, instruction]
 
     current_state: str = "menu"

@@ -11,6 +11,7 @@ class GameAssets:
         self.apple_sprites = self.load_apple_sprites()
         self.watermelon_sprites = self.load_watermelon_sprites()
         self.blueberry_sprites = self.load_blueberry_sprites()
+        self.grape_sprites = self.load_grape_sprites()
 
     def load_player_sprites(
         self
@@ -182,3 +183,22 @@ class GameAssets:
                 ) from e
 
         return sprites
+
+    def load_grape_sprites(self) -> list[pygame.Surface]:
+        sprites: list[pygame.Surface] = []
+        folder = Path("assets/game/grape")
+
+        for filename in ["grape_1.png", "grape_2.png"]:
+            image_path = folder / filename
+
+            try:
+                image = pygame.image.load(image_path).convert_alpha()
+                sprites.append(image)
+
+            except (pygame.error, FileNotFoundError) as e:
+                raise RuntimeError(
+                    f"Unable to load sprite: {image_path}"
+                ) from e
+
+        return sprites
+

@@ -82,3 +82,9 @@ def handle_end_events(
         else:
             if event.unicode.isprintable() and len(states.player_name) < 15:
                 states.player_name += event.unicode
+
+
+def handle_nextlevel_events(event: pygame.event.Event, states: States) -> None:
+    if event.type == pygame.KEYDOWN:
+        if event.key == pygame.K_RETURN:
+            states.current_state = states.game
