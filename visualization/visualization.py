@@ -177,6 +177,7 @@ def main_visual(data: BasicData) -> None:
                     states.current_state = states.next_level
                     current_level = level_manager.next_level()
                     frightened = False
+
                 else:
                     current_level = None
                     end_animation = None
@@ -185,14 +186,17 @@ def main_visual(data: BasicData) -> None:
 
             # Cherry collection
             if level.cherries.collect(current_position):
+                level_manager.fruit_collection.collect("cherry")
                 score_manager.collect_cherry(level.points_per_cherry)
 
             # Apple collection
             if level.apples.collect(current_position):
+                level_manager.fruit_collection.collect("apple")
                 level.remaining_time += level.seconds_per_apple
 
             # Watermelon collection
             if level.watermelons.collect(current_position):
+                level_manager.fruit_collection.collect("watermelon")
                 player.speed *= (
                     1 + level.speed_increase_per_watermelon
                 )
@@ -201,17 +205,15 @@ def main_visual(data: BasicData) -> None:
 
             # Blueberry collection
             if level.blueberries.collect(current_position):
+                level_manager.fruit_collection.collect("blueberry")
                 player.lives += 0.5
-            
+
             # Grape collection
             if level.grapes.collect(current_position):
+                level_manager.fruit_collection.collect("grape")
                 if not cheat.ghost_freeze:
                     cheat.ghost_freeze = True
                     grapes_time = time.perf_counter()
-            if grapes_time is not None and time.perf_counter() - grapes_time >= 3.0:
-                cheat.ghost_freeze = False
-                grapes_time = None
-
 
             # Check end of frightened timer
             if frightened and time.perf_counter() - frightened_start >= FRIGHTEN_DURATION:
@@ -224,7 +226,7 @@ def main_visual(data: BasicData) -> None:
                         ghost.frightened_timer = 0.0
                         ghost.blink_timer = 0.0
                         ghost.blink_white = False
-        
+
             # Check collision with ghosts/restart game
             for ghost in ghosts:
                 distance_to_ghost = ((ghost.x - player.x) ** 2 + (ghost.y - player.y) ** 2) ** 0.5

@@ -5,6 +5,7 @@ from game.level import Level, LevelText
 from visualization.assets import GameAssets
 from get_data.parsing_config import BasicData
 from get_data.level_data import LevelSettings
+from game.fruit_collection import FruitCollection
 
 
 class LevelManager:
@@ -29,6 +30,8 @@ class LevelManager:
         self.player_speed: float = data.player_speed
         self.ghost_speed: float = data.ghost_speed
 
+        self.fruit_collection = FruitCollection()
+
     @property
     def has_next_level(self) -> bool:
         return self.level_index + 1 < len(self.levels)
@@ -40,6 +43,7 @@ class LevelManager:
             raise ValueError("No levels configured")
 
         self.level_index = 0
+        self.fruit_collection = FruitCollection()
 
         return self.create_level(
             self.levels[self.level_index],
@@ -118,6 +122,22 @@ class LevelManager:
             grapes_enabled=settings.grapes_enabled,
             grape_ratio=settings.grape_ratio,
         )
+
+        # Unlock fruits available in this level
+        if settings.cherries_enabled:
+            self.fruit_collection.unlock("cherry")
+
+        if settings.apples_enabled:
+            self.fruit_collection.unlock("apple")
+
+        if settings.watermelons_enabled:
+            self.fruit_collection.unlock("watermelon")
+
+        if settings.blueberries_enabled:
+            self.fruit_collection.unlock("blueberry")
+
+        if settings.grapes_enabled:
+            self.fruit_collection.unlock("grape")
 
         return self.current_level
 
