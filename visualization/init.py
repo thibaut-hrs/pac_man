@@ -6,7 +6,7 @@ from visualization.assets import GameAssets
 def initialize_entities(
     maze: list[list[int]],
     player_start: tuple[int, int],
-    lives: int,
+    lives: float,
     player_speed: float,
     ghost_speed: float,
     game_assets: GameAssets

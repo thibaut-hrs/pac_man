@@ -33,7 +33,7 @@ class LevelManager:
     def has_next_level(self) -> bool:
         return self.level_index + 1 < len(self.levels)
 
-    def start(self, lives: int, player_speed: int) -> Level:
+    def start(self, lives: float, player_speed: int) -> Level:
         """Create the first level."""
 
         if not self.levels:
@@ -54,7 +54,7 @@ class LevelManager:
         self,
         settings: LevelSettings,
         seed: int,
-        lives: int,
+        lives: float,
         player_speed: float,
         ghost_speed: float,
         ghost_speed_increase_ratio: float
@@ -113,6 +113,8 @@ class LevelManager:
             watermelons_enabled=settings.watermelons_enabled,
             watermelon_ratio=settings.watermelon_ratio,
             speed_increase_per_watermelon=settings.speed_increase_per_watermelon,
+            blueberries_enabled=settings.blueberries_enabled,
+            blueberry_ratio=settings.blueberry_ratio,
         )
 
         return self.current_level

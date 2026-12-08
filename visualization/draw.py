@@ -112,24 +112,32 @@ def draw_lives(
     screen: pygame.Surface,
     layout: ScreenLayout,
     images: Images,
-    lives: int,
-    start_lives: int
+    lives: float,
+    start_lives: float,
 ) -> None:
-    """Draw the remaining lives."""
+    """Draw the remaining lives, including half hearts."""
 
     size = int(layout.cell_size * 0.85)
 
-    for i in range(max(start_lives, lives)):
+    max_hearts = math.ceil(max(start_lives, lives))
+
+    for i in range(max_hearts):
         x = int(
             layout.cell_size
             + i * (size * 0.6 + layout.cell_size / 3)
         )
+
         float_offset = math.sin(time.perf_counter() * 7 + i * 2) * 5
         y = int(layout.screen_height - layout.cell_size + float_offset)
-        if i < lives:
-            heart = scale_image(images.heart, size, size)
+
+        if lives >= i + 1:
+            heart_image = images.heart
+        elif lives >= i + 0.5:
+            heart_image = images.half_heart
         else:
-            heart = scale_image(images.empty_heart, size, size)
+            heart_image = images.empty_heart
+
+        heart = scale_image(heart_image, size, size)
         screen.blit(heart, (x, y))
 
 

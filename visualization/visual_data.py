@@ -8,8 +8,9 @@ class Images:
     title_img = pygame.image.load("assets/title.png")
     mini_pacman_img = pygame.image.load("assets/pacman.png")
     
-    empty_heart = pygame.image.load("assets/game/empty_heart.png")
-    heart = pygame.image.load("assets/game/heart.png")
+    empty_heart = pygame.image.load("assets/game/heart/empty_heart.png")
+    heart = pygame.image.load("assets/game/heart/heart.png")
+    half_heart = pygame.image.load("assets/game/heart/half_heart.png")
 
     start_active = pygame.image.load("assets/start_screen/start_active.png")
     start_inactive = pygame.image.load("assets/start_screen/start_inactive.png")

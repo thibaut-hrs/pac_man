@@ -148,10 +148,11 @@ def main_visual(data: BasicData) -> None:
             # Check pacgum collection
             current_position = player.get_current_cell()
 
-            # Update cherry, apple and watermelon spawning
+            # Update bonus fruits spawning
             level.cherries.update(delta_time, current_position)
             level.apples.update(delta_time, current_position)
             level.watermelons.update(delta_time, current_position)
+            level.blueberries.update(delta_time, current_position)
 
             collected = pacgums.collect(current_position)
     
@@ -189,6 +190,10 @@ def main_visual(data: BasicData) -> None:
                 )
                 # Keep the new speed for the next level and after losing a life
                 level.player_speed = player.speed
+
+            # Blueberry collection
+            if level.blueberries.collect(current_position):
+                player.lives += 0.5
 
             # Frightened timer
             if frightened and time.perf_counter() - frightened_start >= FRIGHTEN_DURATION:
@@ -249,6 +254,13 @@ def main_visual(data: BasicData) -> None:
             )
 
             level.watermelons.draw(
+                screen,
+                layout.cell_size,
+                layout.offset_x,
+                layout.offset_y,
+            )
+
+            level.blueberries.draw(
                 screen,
                 layout.cell_size,
                 layout.offset_x,

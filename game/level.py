@@ -9,6 +9,7 @@ from game.pacgums import PacgumManager
 from game.cherries import CherryManager
 from game.apples import AppleManager
 from game.watermelons import WatermelonManager
+from game.blueberries import BlueberryManager
 
 from get_data.get_maze import init_maze
 from utils.get_player_start import get_player_start
@@ -36,7 +37,7 @@ class Level:
         level_number: int,
         size: tuple[int, int],
         seed: int,
-        lives: int,
+        lives: float,
         player_speed: float,
         ghost_speed: float,
         ghost_speed_increase_ratio: float,
@@ -54,6 +55,8 @@ class Level:
         watermelons_enabled: bool = False,
         watermelon_ratio: float = 0.1,
         speed_increase_per_watermelon: float = 0.05,
+        blueberries_enabled: bool = False,
+        blueberry_ratio: float = 0.1,
     ) -> None:
 
         # Level information
@@ -154,6 +157,22 @@ class Level:
             ),
         )
         self.speed_increase_per_watermelon = speed_increase_per_watermelon
+
+        # Blueberry initialization
+        self.blueberries = BlueberryManager(
+            maze=self.maze,
+            player_start=self.player_start,
+            pacgums=self.pacgums.pacgums,
+            super_pacgums=self.pacgums.super_pacgums,
+            assets=game_assets.blueberry_sprites,
+            ratio=blueberry_ratio,
+            enabled=blueberries_enabled,
+            other_collectibles=(
+                self.cherries.cherries,
+                self.apples.apples,
+                self.watermelons.watermelons,
+            ),
+        )
 
         # Maze rendering
         self.maze_surface = pygame.Surface(

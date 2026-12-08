@@ -13,7 +13,7 @@ from utils.check_wall import (
 class Player:
     def __init__(
         self, position: tuple[int, int],
-        lives: int,
+        lives: float,
         speed: float,
         assets: dict[str, list[pygame.Surface]]
     ) -> None:
