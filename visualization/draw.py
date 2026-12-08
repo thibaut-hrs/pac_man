@@ -86,11 +86,28 @@ def draw_timer(
     screen: pygame.Surface,
     timer: int,
 ) -> None:
+    """Draw the timer with a blinking warning when time is running out."""
+
+    color = (255, 255, 255)
+
+    if timer <= 30:
+        # Blink every 500 ms, every 200 ms below 20 seconds, or 100 ms below 10 seconds.
+        blink_interval = 200 if timer < 20 else 500
+        if timer < 10:
+            blink_interval = 100
+
+        blink_phase = (
+            pygame.time.get_ticks() // blink_interval
+        ) % 2
+
+        if blink_phase == 0:
+            color = (255, 0, 0)
+
     draw_text(
         screen,
         f"Timer: {timer}",
         20, 80,
-        (255, 255, 255),
+        color,
         scale=4
     )
 
@@ -104,7 +121,7 @@ def draw_level(
         screen,
         f"Level: {level}",
         layout.screen_width - 200, 20,
-        (255, 255, 255),
+        (23, 95, 255),
         scale=4
     )
 

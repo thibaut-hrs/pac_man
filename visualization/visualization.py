@@ -224,6 +224,10 @@ def main_visual(data: BasicData) -> None:
                 if not cheat.ghost_freeze:
                     cheat.ghost_freeze = True
                     grapes_time = time.perf_counter()
+            if grapes_time is not None and time.perf_counter() - grapes_time >= 3.0:
+                cheat.ghost_freeze = False
+                grapes_time = None
+
 
             # Check end of frightened timer
             if frightened and time.perf_counter() - frightened_start >= FRIGHTEN_DURATION:

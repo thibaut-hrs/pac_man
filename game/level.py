@@ -56,7 +56,7 @@ class Level:
         seconds_per_apple: int = 15,
         watermelons_enabled: bool = False,
         watermelon_ratio: float = 0.1,
-        speed_increase_per_watermelon: float = 0.05,
+        speed_increase_per_watermelon: float = 0.04,
         blueberries_enabled: bool = False,
         blueberry_ratio: float = 0.1,
         grapes_enabled: bool = False,
