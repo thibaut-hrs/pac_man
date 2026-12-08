@@ -119,6 +119,9 @@ def main_visual(data: BasicData) -> None:
                 indexes.pause_index = handle_pause_events(event, indexes.pause_index, states)
             elif states.current_state == states.next_level:
                 handle_nextlevel_events(event, states)
+                if states.current_state == states.game:
+                    current_level = level_manager.next_level()
+                    frightened = False
             elif states.current_state == states.lose or states.current_state == states.win:
                 handle_end_events(event, states, score_manager.score, level_manager.level_index)
 
@@ -185,7 +188,6 @@ def main_visual(data: BasicData) -> None:
             if (not pacgums.pacgums and not pacgums.super_pacgums) or states.level_skip:
                 if level_manager.has_next_level:
                     states.current_state = states.next_level
-                    current_level = level_manager.next_level()
                     frightened = False
 
                 else:
