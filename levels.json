@@ -3,35 +3,35 @@
         {
             "number": 1,
             "size": [11, 11],
-            "level_time_ratio": 0.90
+            "level_time_ratio": 0.85
         },
         {
             "number": 2,
             "size": [14, 12],
             "cherries_enabled": true,
-            "cherry_ratio": 0.5,
+            "cherry_ratio": 0.9,
             "points_per_cherry": 100,
-            "level_time_ratio": 0.99
+            "level_time_ratio": 0.95
         },
         {
             "number": 3,
             "size": [11, 16],
             "cherries_enabled": true,
-            "cherry_ratio": 0.5,
+            "cherry_ratio": 0.7,
             "points_per_cherry": 100,
             "blueberries_enabled": true,
             "blueberry_ratio": 0.2,
-            "level_time_ratio": 0.80
+            "level_time_ratio": 0.70
         },
         {
             "number": 4,
             "size": [15, 15],
             "cherries_enabled": true,
-            "cherry_ratio": 0.5,
+            "cherry_ratio": 0.7,
             "points_per_cherry": 100,
             "blueberries_enabled": true,
             "blueberry_ratio": 0.3,
-            "level_time_ratio": 0.75,
+            "level_time_ratio": 0.67,
             "watermelons_enabled": true,
             "watermelon_ratio": 0.7,
             "speed_increase_per_watermelon": 0.05
@@ -41,11 +41,11 @@
             "size": [19, 19],
             "pacgum_ratio": 0.4,
             "cherries_enabled": true,
-            "cherry_ratio": 0.2,
+            "cherry_ratio": 0.6,
             "points_per_cherry": 100,
             "blueberries_enabled": true,
             "blueberry_ratio": 0.3,
-            "level_time_ratio": 0.75,
+            "level_time_ratio": 0.67,
             "watermelons_enabled": true,
             "watermelon_ratio": 0.4,
             "speed_increase_per_watermelon": 0.05
@@ -55,11 +55,11 @@
             "size": [15, 15],
             "pacgum_ratio": 0.65,
             "cherries_enabled": true,
-            "cherry_ratio": 0.2,
+            "cherry_ratio": 0.6,
             "points_per_cherry": 100,
             "blueberries_enabled": true,
             "blueberry_ratio": 0.3,
-            "level_time_ratio": 0.72,
+            "level_time_ratio": 0.65,
             "watermelons_enabled": true,
             "watermelon_ratio": 0.5,
             "speed_increase_per_watermelon": 0.05,
