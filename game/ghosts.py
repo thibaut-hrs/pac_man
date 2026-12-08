@@ -42,6 +42,8 @@ class Ghost(ABC):
         self.frightened_timer = 0.0
         self.frightened_duration = 0.0
 
+        self.collision_grace_timer = 0.0
+
         self.blink_timer = 0.0
         self.blink_interval = 0.5
         self.blink_white = False
@@ -207,6 +209,9 @@ class Ghost(ABC):
         previous_x = self.x
         previous_y = self.y
 
+        if self.collision_grace_timer > 0:
+            self.collision_grace_timer -= delta_time
+
         # Determine target and speed depending on ghost state
         if self.eaten:
             target_x = self.start_col
@@ -271,6 +276,7 @@ class Ghost(ABC):
                 self.eaten = False
                 self.is_chasing = True
                 self.frightened = False
+                self.collision_grace_timer = 1.0
 
         is_moving = (
             self.x != previous_x

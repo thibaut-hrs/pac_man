@@ -235,7 +235,7 @@ def main_visual(data: BasicData) -> None:
                 if distance_to_ghost < 0.5:
 
                     # Ignore ghosts returning to their corner
-                    if ghost.eaten:
+                    if ghost.eaten or ghost.collision_grace_timer > 0:
                         continue
 
                     # Eat frightened ghosts
