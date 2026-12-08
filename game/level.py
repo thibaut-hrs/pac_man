@@ -43,7 +43,8 @@ class Level:
         ghost_speed: float,
         ghost_speed_increase_ratio: float,
         game_assets: GameAssets,
-        background_path: str | Path = "assets/background.jpg",
+        background_path: str | Path | None = None,
+        background_color: tuple[int, int, int] = (8, 8, 16),
         texts: list[LevelText] | None = None,
         time_limit: int = 90,
         pacgum_ratio: float = 0.7,
@@ -202,25 +203,37 @@ class Level:
         draw_maze(self.maze_surface, self.layout, self.maze)
 
         # Level presentation
-        self.background = self.load_background(background_path)
+        self.background = self.create_background(
+            background_path,
+            background_color,
+        )
         self.texts = texts if texts is not None else []
 
-    def load_background(
+    def create_background(
         self,
-        path: str | Path,
+        path: str | Path | None,
+        color: tuple[int, int, int],
     ) -> pygame.Surface:
-        """Load and resize the level background."""
+        """Create the level background from an image or a solid color."""
 
-        try:
-            image = pygame.image.load(str(path))
-            return pygame.transform.scale(
-                image,
-                (self.layout.screen_width, self.layout.screen_height),
-            )
-        except (pygame.error, FileNotFoundError) as error:
-            raise RuntimeError(
-                f"Unable to load level background: {path}"
-            ) from error
+        if path is not None:
+            try:
+                image = pygame.image.load(str(path))
+                return pygame.transform.scale(
+                    image,
+                    (self.layout.screen_width, self.layout.screen_height),
+                )
+            except (pygame.error, FileNotFoundError) as error:
+                raise RuntimeError(
+                    f"Unable to load level background: {path}"
+                ) from error
+
+        background = pygame.Surface(
+            (self.layout.screen_width, self.layout.screen_height)
+        )
+        background.fill(color)
+
+        return background
 
     def apply_ghost_speeds(self) -> None:
         """Apply the current speed multiplier to every ghost."""
