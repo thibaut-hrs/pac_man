@@ -78,7 +78,7 @@ def draw_score(
         f"Score: {score}",
         20, 20,
         (255, 255, 255),
-        scale=3
+        scale=4
     )
 
 
@@ -89,9 +89,9 @@ def draw_timer(
     draw_text(
         screen,
         f"Timer: {timer}",
-        20, 50,
+        20, 80,
         (255, 255, 255),
-        scale=3
+        scale=4
     )
 
 
@@ -105,7 +105,7 @@ def draw_level(
         f"Level: {level}",
         layout.screen_width - 200, 20,
         (255, 255, 255),
-        scale=3
+        scale=4
     )
 
 
@@ -361,3 +361,61 @@ def draw_fruit_collection(
 
         text_width = len(count_text) * 6 * text_scale
         x += text_width + item_gap
+
+
+def draw_speeds(
+    screen: pygame.Surface,
+    layout: ScreenLayout,
+    player_speed: float,
+    base_player_speed: float,
+    ghost_speed: float,
+    base_ghost_speed: float,
+) -> None:
+    """Draw player and ghost speed percentages below the maze."""
+
+    player_percentage = round(
+        player_speed / base_player_speed * 100
+    )
+    ghost_percentage = round(
+        ghost_speed / base_ghost_speed * 100
+    )
+
+    player_text = f"Player speed: {player_percentage}%"
+    ghost_text = f"Ghosts speed: {ghost_percentage}%"
+
+    scale = 3
+    text_height = 7 * scale
+
+    maze_width = layout.col_len * layout.cell_size
+    maze_bottom = layout.offset_y + layout.row_len * layout.cell_size
+
+    # Position each label in one half of the maze.
+    player_width = len(player_text) * 6 * scale
+    ghost_width = len(ghost_text) * 6 * scale
+
+    player_x = int(
+        layout.offset_x + maze_width / 4 - player_width / 2
+    )
+    ghost_x = int(
+        layout.offset_x + 3 * maze_width / 4 - ghost_width / 2
+    )
+
+    y = int(maze_bottom + 30)
+
+    draw_text(
+        screen,
+        player_text,
+        player_x,
+        y,
+        (255, 255, 0),
+        scale=scale,
+    )
+
+    draw_text(
+        screen,
+        ghost_text,
+        ghost_x,
+        y,
+        (255, 255, 0),
+        scale=scale,
+    )

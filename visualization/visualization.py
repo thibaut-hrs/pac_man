@@ -2,6 +2,7 @@ from visualization.draw import (
     draw_score,
     draw_timer,
     draw_lives,
+    draw_speeds,
     draw_ghosts,
     draw_pause,
     draw_level,
@@ -362,6 +363,15 @@ def main_visual(data: BasicData) -> None:
                 images,
                 player.lives,
                 start_lives
+            )
+
+            draw_speeds(
+                screen,
+                layout,
+                player.speed,
+                level_manager.base_player_speed,
+                level.ghost_speed,
+                level_manager.base_ghost_speed,
             )
     
             if player.lives <= 0:

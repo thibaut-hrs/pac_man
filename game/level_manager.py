@@ -27,6 +27,8 @@ class LevelManager:
         self.level_index = 0
         self.current_level: Level | None = None
 
+        self.base_player_speed: float = data.player_speed
+        self.base_ghost_speed: float = data.ghost_speed
         self.player_speed: float = data.player_speed
         self.ghost_speed: float = data.ghost_speed
 
@@ -43,6 +45,8 @@ class LevelManager:
             raise ValueError("No levels configured")
 
         self.level_index = 0
+        self.base_player_speed = player_speed
+        self.base_ghost_speed = self.data.ghost_speed
         self.fruit_collection = FruitCollection()
 
         return self.create_level(

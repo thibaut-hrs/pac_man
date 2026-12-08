@@ -9,6 +9,6 @@
 	"seed": 42,
 	"player_speed": 2.5,
     "ghost_speed": 1.25,
-	"ghost_speed_increase_ratio": 0.07,
+	"ghost_speed_increase_ratio": 0.06,
 	"level_time_ratio": 0.70
 }
