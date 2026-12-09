@@ -91,8 +91,13 @@ def main_visual(data: BasicData) -> None:
                 states.running = False
                 break
             if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-                    if states.current_state == states.menu:
-                        states.running = False
+                if states.current_state == states.menu:
+                    states.running = False
+
+                elif states.current_state == states.pause_cheat:
+                    states.current_state = states.pause
+
+                else:
                     indexes = Indexes()
                     states.current_state = states.menu
             elif states.current_state == states.menu:
@@ -114,6 +119,7 @@ def main_visual(data: BasicData) -> None:
                     )
                     score_manager.score = 0
                     frightened = False
+
             elif states.current_state == states.cheat:
                 indexes.cheat_index = handle_cheat_events(event, indexes.cheat_index, cheat)
 
@@ -122,6 +128,13 @@ def main_visual(data: BasicData) -> None:
 
             elif states.current_state == states.pause:
                 indexes.pause_index = handle_pause_events(event, indexes.pause_index, states)
+
+            elif states.current_state == states.pause_cheat:
+                indexes.cheat_index = handle_cheat_events(
+                    event,
+                    indexes.cheat_index,
+                    cheat
+                )
 
             elif states.current_state == states.next_level:
                 handle_nextlevel_events(event, states)
@@ -160,7 +173,11 @@ def main_visual(data: BasicData) -> None:
 
 
 
-        if states.current_state != states.pause and states.current_state != states.next_level:
+        if states.current_state not in (
+            states.pause,
+            states.pause_cheat,
+            states.next_level,
+        ):
             screen.blit(bg_image, (0, 0))
 
         if states.current_state == states.menu:
@@ -173,6 +190,15 @@ def main_visual(data: BasicData) -> None:
             instruction_screen(screen, menu_layout, images)
         elif states.current_state == states.pause:
             draw_pause(screen, menu_layout, images, indexes.pause_index)
+        elif states.current_state == states.pause_cheat:
+            cheat_screen(
+                screen,
+                menu_layout,
+                images,
+                indexes.cheat_index,
+                cheat,
+                pause_style=True,
+            )
         elif states.current_state == states.next_level:
             draw_nextlevel_screen(screen, menu_layout, images)
         elif states.current_state == states.new_collectible:

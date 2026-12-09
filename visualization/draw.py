@@ -251,9 +251,9 @@ def draw_pause(
 ) -> None:
     draw_title(screen, layout, images)
 
-    box_y = draw_rectangle(screen, layout)
+    box_y = draw_rectangle(screen, layout, box_height=350, y_decentering=-40)
 
-    options = ["Resume the game", "Main menu"]
+    options = ["Resume the game", "Cheats", "Main menu"]
     center_x = int(layout.screen_width / 2)
     
     col_name_x = center_x - 110  

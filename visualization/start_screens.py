@@ -258,7 +258,7 @@ from game.ghosts import RedGhost, OrangeGhost, PinkGhost, BlueGhost
 from visualization.visual_data import ScreenLayout, Images, CheatMode
 from game.player import Player
 import pygame
-from visualization.primitives import draw_line, draw_circle, scale_image
+from visualization.primitives import draw_rectangle, scale_image
 from visualization.bitmap_font import draw_text
 from visualization.draw import draw_title
 
@@ -345,18 +345,31 @@ def cheat_screen(
     images: Images,
     index: int,
     cheat: CheatMode,
+    pause_style: bool = False,
 ) -> None:
-    draw_title(screen, layout, images)
+    if pause_style:
+        draw_title(screen, layout, images)
+        box_y = draw_rectangle(
+            screen,
+            layout,
+            box_height=350,
+            y_decentering=-40,
+        )
+    else:
+        draw_title(screen, layout, images)
 
-    title_width = int(layout.screen_width / 5)
-    title_height = int(title_width * (230 / 778))
-    raw_surf = images.cheat_active
+        title_width = int(layout.screen_width / 5)
+        title_height = int(title_width * (230 / 778))
+        raw_surf = images.cheat_active
 
-    title_surf = scale_image(raw_surf, title_width, title_height)
-    screen.blit(
-        title_surf,
-        (layout.screen_width / 2 - title_width / 2, layout.screen_height / 2 - 120),
-    )
+        title_surf = scale_image(raw_surf, title_width, title_height)
+        screen.blit(
+            title_surf,
+            (
+                layout.screen_width / 2 - title_width / 2,
+                layout.screen_height / 2 - 120,
+            ),
+        )
 
     options = [
         "Invincibility",
@@ -373,8 +386,12 @@ def cheat_screen(
         cheat.increased_speed,
     ]
 
-    start_y = int(layout.screen_height / 2 + 30)
-    spacing = 70
+    if pause_style:
+        start_y = box_y + 45
+        spacing = 60
+    else:
+        start_y = int(layout.screen_height / 2 + 30)
+        spacing = 70
 
     center_x = int(layout.screen_width / 2)
     col_name_x = center_x - 180
@@ -405,7 +422,8 @@ def cheat_screen(
         ),
     )
 
-    draw_esc(screen, layout, images)
+    if not pause_style:
+        draw_esc(screen, layout, images)
 
 
 def instruction_screen(
