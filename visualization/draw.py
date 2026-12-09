@@ -133,6 +133,37 @@ def draw_level(
     )
 
 
+def draw_key_info(
+    screen: pygame.Surface,
+    layout: ScreenLayout,
+    skip_cheat: bool = False,
+    color: tuple[int, int, int] = (0, 130, 210)
+) -> None:
+    draw_text(
+        screen,
+        "p: pause menu",
+        layout.screen_width - 200, 90,
+        color,
+        scale=2
+    )
+    draw_text(
+        screen,
+        "esc: main menu",
+        layout.screen_width - 200, 120,
+        color,
+        scale=2
+    )
+
+    if skip_cheat:
+        draw_text(
+            screen,
+            "n: skip level",
+            layout.screen_width - 200, 150,
+            color,
+            scale=2
+        )  
+
+
 def draw_lives(
     screen: pygame.Surface,
     layout: ScreenLayout,

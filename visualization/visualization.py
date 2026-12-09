@@ -6,6 +6,7 @@ from visualization.draw import (
     draw_ghosts,
     draw_pause,
     draw_level,
+    draw_key_info,
     draw_nextlevel_screen,
     draw_fruit_collection,
     draw_new_collectible_screen
@@ -464,6 +465,12 @@ def main_visual(data: BasicData) -> None:
                 screen,
                 level_manager.level_index + 1,
                 layout,
+            )
+
+            draw_key_info(
+                screen,
+                layout,
+                skip_cheat=cheat.level_skip
             )
 
             draw_ghosts(
