@@ -209,6 +209,18 @@ class Level:
             maze_color,
         )
 
+        # End of game white maze (for blinking)
+        self.maze_flash_surface = pygame.Surface(
+            (self.layout.screen_width, self.layout.screen_height),
+            pygame.SRCALPHA,
+        )
+        draw_maze(
+            self.maze_flash_surface,
+            self.layout,
+            self.maze,
+            (255, 255, 255),
+        )
+
         # Level presentation
         self.background = self.create_background(
             background_path,

@@ -56,6 +56,8 @@ def main_visual(data: BasicData) -> None:
     FRIGHTEN_DURATION = 7.0
     frightened = False
     end_animation = None
+    level_end_timer: None | float = None
+    level_end_destination = None
     grapes_time = None
     target_fps = 60
     target_frame_time = 1 / target_fps
@@ -117,6 +119,8 @@ def main_visual(data: BasicData) -> None:
 
                     start_lives = data.lives
                     current_level = level_manager.start(data.lives, data.player_speed)
+                    level_end_timer = None
+                    level_end_destination = None
 
                     if cheat.extra_live:
                         current_level.player.lives += CHEAT_EXTRA_LIVES
@@ -138,7 +142,7 @@ def main_visual(data: BasicData) -> None:
             elif states.current_state == states.cheat:
                 indexes.cheat_index = handle_cheat_events(event, indexes.cheat_index, cheat)
 
-            elif states.current_state == states.game:
+            elif states.current_state == states.game and level_end_timer is None:
                 handle_game_events(event, current_level.player, states, cheat.level_skip)
 
             elif states.current_state == states.pause:
@@ -260,15 +264,36 @@ def main_visual(data: BasicData) -> None:
         elif states.current_state == states.game:
             level = current_level
 
+            # Start the transition when level is cleared
+            transition_active = level_end_timer is not None
+            if transition_active and level_end_timer is not None:
+                level_end_timer += delta_time
+                if level_end_timer >= 2.0:
+                    states.current_state = level_end_destination
+                    level_end_timer = None
+                    level_end_destination = None
+
             maze = level.maze
             layout = level.layout
             player = level.player
             ghosts = level.ghosts
             pacgums = level.pacgums
 
+            # Drawing Maze and Background
             screen.blit(level.background, (0, 0))
-            screen.blit(level.maze_surface, (0, 0))
 
+            if transition_active and level_end_timer is not None:
+                flash = int(level_end_timer / 0.2) % 2 == 0
+                maze_surface = (
+                    level.maze_flash_surface if flash
+                    else level.maze_surface
+                )
+            else:
+                maze_surface = level.maze_surface
+
+            screen.blit(maze_surface, (0, 0))
+
+            # State set to lose if the timer is at 0
             if level.remaining_time <= 0:
                 states.current_state = states.lose
 
@@ -282,44 +307,43 @@ def main_visual(data: BasicData) -> None:
                     level.level_started = True
 
             # Start the level timer
-            if level.level_started:
+            if level.level_started and not transition_active:
                 level.remaining_time -= delta_time
                 level.update_ghost_speeds(delta_time)
 
-            # Check pacgum collection
-            current_position = player.get_current_cell()
+                # Check pacgum collection
+                current_position = player.get_current_cell()
 
-            # Update bonus fruits spawning
-            level.cherries.update(delta_time, current_position)
-            level.apples.update(delta_time, current_position)
-            level.watermelons.update(delta_time, current_position)
-            level.blueberries.update(delta_time, current_position)
-            level.grapes.update(delta_time, current_position)
+                # Update bonus fruits spawning
+                level.cherries.update(delta_time, current_position)
+                level.apples.update(delta_time, current_position)
+                level.watermelons.update(delta_time, current_position)
+                level.blueberries.update(delta_time, current_position)
+                level.grapes.update(delta_time, current_position)
 
-            collected = pacgums.collect(current_position)
-    
-            if collected is not None:
-                score_manager.collect_pacgum(collected)
-    
-            if collected == "super":
-                frightened = True
-                for ghost in ghosts:
-                    ghost.set_frightened(FRIGHTEN_DURATION)
-                    ghost.frightened = True
-                frightened_start = time.perf_counter()
+                collected = pacgums.collect(current_position)
+        
+                if collected is not None:
+                    score_manager.collect_pacgum(collected)
+        
+                if collected == "super":
+                    frightened = True
+                    for ghost in ghosts:
+                        ghost.set_frightened(FRIGHTEN_DURATION)
+                        ghost.frightened = True
+                    frightened_start = time.perf_counter()
 
-            if (not pacgums.pacgums and not pacgums.super_pacgums) or states.level_skip:
-                if level_manager.has_next_level:
-                    states.current_state = states.next_level
+                if (not pacgums.pacgums and not pacgums.super_pacgums) or states.level_skip:
+                    level_end_timer = 0.0
+
+                    if level_manager.has_next_level:
+                        level_end_destination = states.next_level
+                    else:
+                        level_end_destination = states.win
+
                     frightened = False
+                    states.level_skip = False
 
-                else:
-                    current_level = None
-                    end_animation = None
-                    states.current_state = states.win
-                states.level_skip = False
-
-            if level.level_started:
                 # Cherry collection
                 if level.cherries.collect(current_position):
                     level_manager.fruit_collection.collect("cherry")
@@ -355,55 +379,55 @@ def main_visual(data: BasicData) -> None:
                     grapes_time = None
 
 
-            # Check end of frightened timer
-            if frightened and time.perf_counter() - frightened_start >= FRIGHTEN_DURATION:
-                frightened = False
+                # Check end of frightened timer
+                if frightened and time.perf_counter() - frightened_start >= FRIGHTEN_DURATION:
+                    frightened = False
 
+                    for ghost in ghosts:
+                        if not ghost.eaten:
+                            ghost.frightened = False
+                            ghost.is_chasing = True
+                            ghost.frightened_timer = 0.0
+                            ghost.blink_timer = 0.0
+                            ghost.blink_white = False
+
+                # Check collision with ghosts/restart game
                 for ghost in ghosts:
-                    if not ghost.eaten:
-                        ghost.frightened = False
-                        ghost.is_chasing = True
-                        ghost.frightened_timer = 0.0
-                        ghost.blink_timer = 0.0
-                        ghost.blink_white = False
-
-            # Check collision with ghosts/restart game
-            for ghost in ghosts:
-                distance_to_ghost = ((ghost.x - player.x) ** 2 + (ghost.y - player.y) ** 2) ** 0.5
-        
-                if cheat.invincibility:
-                    break
-
-                if distance_to_ghost < 0.5:
-
-                    # Ignore ghosts returning to their corner
-                    if ghost.eaten or ghost.collision_grace_timer > 0:
-                        continue
-
-                    # Eat frightened ghosts
-                    if ghost.frightened:
-                        score_manager.collect_ghost()
-                        ghost.set_eaten()
-
-                    # Normal ghosts hurt the player
-                    elif ghost.is_chasing:
-                        player.lives -= 1
-                        frightened = False
-
-                        if player.lives <= 0:
-                            states.current_state = states.lose
-                        else:
-                            level.player, level.ghosts = initialize_entities(
-                                level.maze,
-                                level.player_start,
-                                player.lives,
-                                level.player_speed,
-                                level.initial_ghost_speed,
-                                assets,
-                            )
-                            level.apply_ghost_speeds()
-
+                    distance_to_ghost = ((ghost.x - player.x) ** 2 + (ghost.y - player.y) ** 2) ** 0.5
+            
+                    if cheat.invincibility:
                         break
+
+                    if distance_to_ghost < 0.5:
+
+                        # Ignore ghosts returning to their corner
+                        if ghost.eaten or ghost.collision_grace_timer > 0:
+                            continue
+
+                        # Eat frightened ghosts
+                        if ghost.frightened:
+                            score_manager.collect_ghost()
+                            ghost.set_eaten()
+
+                        # Normal ghosts hurt the player
+                        elif ghost.is_chasing:
+                            player.lives -= 1
+                            frightened = False
+
+                            if player.lives <= 0:
+                                states.current_state = states.lose
+                            else:
+                                level.player, level.ghosts = initialize_entities(
+                                    level.maze,
+                                    level.player_start,
+                                    player.lives,
+                                    level.player_speed,
+                                    level.initial_ghost_speed,
+                                    assets,
+                                )
+                                level.apply_ghost_speeds()
+
+                            break
     
             pacgums.draw(
                 screen,
@@ -490,7 +514,7 @@ def main_visual(data: BasicData) -> None:
                 player,
                 delta_time,
                 frightened,
-                cheat.ghost_freeze or not level.level_started
+                cheat.ghost_freeze or not level.level_started or transition_active
             )
 
             if not level.level_started:

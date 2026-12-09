@@ -150,7 +150,7 @@ def draw_start_message(
         message,
         x,
         y,
-        (255, 255, 255),
+        (255, 255, 0),
         scale=scale,
     )
 
