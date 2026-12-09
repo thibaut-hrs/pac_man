@@ -66,6 +66,7 @@ class Level:
 
         # Level information
         self.level_number = level_number
+        self.level_started = False
         self.width, self.height = size
         self.seed = seed
         self.time_limit = time_limit

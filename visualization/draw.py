@@ -133,6 +133,28 @@ def draw_level(
     )
 
 
+def draw_start_message(
+    screen: pygame.Surface,
+    layout: ScreenLayout,
+) -> None:
+    """Display a message while waiting for the first player movement."""
+    message = "Move to start the level"
+    scale = 3
+
+    text_width = len(message) * 6 * scale - scale
+    x = int((layout.screen_width - text_width) / 2)
+    y = max(10, int(layout.offset_y - 35))
+
+    draw_text(
+        screen,
+        message,
+        x,
+        y,
+        (255, 255, 255),
+        scale=scale,
+    )
+
+
 def draw_key_info(
     screen: pygame.Surface,
     layout: ScreenLayout,

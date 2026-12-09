@@ -7,6 +7,7 @@ from visualization.draw import (
     draw_pause,
     draw_level,
     draw_key_info,
+    draw_start_message,
     draw_nextlevel_screen,
     draw_fruit_collection,
     draw_new_collectible_screen
@@ -259,10 +260,6 @@ def main_visual(data: BasicData) -> None:
         elif states.current_state == states.game:
             level = current_level
 
-            level.remaining_time -= delta_time
-
-            level.update_ghost_speeds(delta_time)
-
             maze = level.maze
             layout = level.layout
             player = level.player
@@ -275,7 +272,19 @@ def main_visual(data: BasicData) -> None:
             if level.remaining_time <= 0:
                 states.current_state = states.lose
 
+            # Updating player position
+            previous_position = (player.x, player.y)
             player.update(maze, delta_time)
+
+            if not level.level_started:
+                current_position = (player.x, player.y)
+                if current_position != previous_position:
+                    level.level_started = True
+
+            # Start the level timer
+            if level.level_started:
+                level.remaining_time -= delta_time
+                level.update_ghost_speeds(delta_time)
 
             # Check pacgum collection
             current_position = player.get_current_cell()
@@ -310,39 +319,40 @@ def main_visual(data: BasicData) -> None:
                     states.current_state = states.win
                 states.level_skip = False
 
-            # Cherry collection
-            if level.cherries.collect(current_position):
-                level_manager.fruit_collection.collect("cherry")
-                score_manager.collect_cherry(level.points_per_cherry)
+            if level.level_started:
+                # Cherry collection
+                if level.cherries.collect(current_position):
+                    level_manager.fruit_collection.collect("cherry")
+                    score_manager.collect_cherry(level.points_per_cherry)
 
-            # Apple collection
-            if level.apples.collect(current_position):
-                level_manager.fruit_collection.collect("apple")
-                level.remaining_time += level.seconds_per_apple
+                # Apple collection
+                if level.apples.collect(current_position):
+                    level_manager.fruit_collection.collect("apple")
+                    level.remaining_time += level.seconds_per_apple
 
-            # Watermelon collection
-            if level.watermelons.collect(current_position):
-                level_manager.fruit_collection.collect("watermelon")
-                player.speed *= (
-                    1 + level.speed_increase_per_watermelon
-                )
-                # Keep the new speed for the next level and after losing a life
-                level.player_speed = player.speed
+                # Watermelon collection
+                if level.watermelons.collect(current_position):
+                    level_manager.fruit_collection.collect("watermelon")
+                    player.speed *= (
+                        1 + level.speed_increase_per_watermelon
+                    )
+                    # Keep the new speed for the next level and after losing a life
+                    level.player_speed = player.speed
 
-            # Blueberry collection
-            if level.blueberries.collect(current_position):
-                level_manager.fruit_collection.collect("blueberry")
-                player.lives += 0.5
+                # Blueberry collection
+                if level.blueberries.collect(current_position):
+                    level_manager.fruit_collection.collect("blueberry")
+                    player.lives += 0.5
 
-            # Grape collection
-            if level.grapes.collect(current_position):
-                level_manager.fruit_collection.collect("grape")
-                if not cheat.ghost_freeze:
-                    cheat.ghost_freeze = True
-                    grapes_time = time.perf_counter()
-            if grapes_time is not None and time.perf_counter() - grapes_time >= 3.0:
-                cheat.ghost_freeze = False
-                grapes_time = None
+                # Grape collection
+                if level.grapes.collect(current_position):
+                    level_manager.fruit_collection.collect("grape")
+                    if not cheat.ghost_freeze:
+                        cheat.ghost_freeze = True
+                        grapes_time = time.perf_counter()
+                if grapes_time is not None and time.perf_counter() - grapes_time >= 3.0:
+                    cheat.ghost_freeze = False
+                    grapes_time = None
 
 
             # Check end of frightened timer
@@ -480,9 +490,12 @@ def main_visual(data: BasicData) -> None:
                 player,
                 delta_time,
                 frightened,
-                cheat.ghost_freeze
+                cheat.ghost_freeze or not level.level_started
             )
-    
+
+            if not level.level_started:
+                draw_start_message(screen, layout)
+
             draw_lives(
                 screen,
                 layout,
