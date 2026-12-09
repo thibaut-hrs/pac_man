@@ -1,5 +1,5 @@
 from visualization.visual_data import (
-    ScreenLayout, BaseLayout, Images, CheatMode
+    BaseLayout, Images, CheatMode
 )
 from visualization.primitives import draw_rectangle, scale_image
 from visualization.bitmap_font import draw_text
@@ -14,6 +14,14 @@ def menu_screen(
     images: Images,
     index: int = 1
 ) -> None:
+    """Draw the main menu and highlight the currently selected option.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        layout: Layout information used to position the menu.
+        images: Collection of graphical assets used by the menu.
+        index: Index of the currently selected menu option.
+    """
     draw_title(screen, layout, images)
 
     options = ["start", "score", "cheat", "instructions"]
@@ -44,6 +52,16 @@ def scores_screen(
     images: Images,
     scores: list[tuple[str, int, int]],
 ) -> None:
+    """Display the highscore table with the best ten player results.
+
+    The first-ranked entry is highlighted to distinguish the leading score.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        layout: Layout information used to position the table.
+        images: Collection of graphical assets used by the screen.
+        scores: List of player names, scores, and achieved levels.
+    """
     draw_title(screen, layout, images)
 
     title_width = int(layout.screen_width / 5)
@@ -87,7 +105,7 @@ def scores_screen(
         draw_text(screen, str(score), col_score_x, row_y, text_color, 3)
         draw_text(screen, str(level), col_level_x, row_y, text_color, 3)
 
-    draw_esc(screen, layout, images)
+    draw_esc(screen, layout)
 
 
 def cheat_screen(
@@ -98,6 +116,19 @@ def cheat_screen(
     cheat: CheatMode,
     pause_style: bool = False,
 ) -> None:
+    """Display the available cheats and their activation states.
+
+    The selected option is highlighted. The screen can also be displayed
+    as an overlay inside the pause menu.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        layout: Layout information used to position the screen.
+        images: Collection of graphical assets used by the screen.
+        index: Index of the currently selected cheat option.
+        cheat: Object containing the cheat mode settings.
+        pause_style: Whether to use the compact pause-menu presentation.
+    """
     if pause_style:
         draw_title(screen, layout, images)
         box_y = draw_rectangle(
@@ -174,12 +205,19 @@ def cheat_screen(
     )
 
     if not pause_style:
-        draw_esc(screen, layout, images)
+        draw_esc(screen, layout)
 
 
 def instruction_screen(
     screen: pygame.Surface, layout: BaseLayout, images: Images
 ) -> None:
+    """Display the game objective, controls, and gameplay instructions.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        layout: Layout information used to position the instructions.
+        images: Collection of graphical assets used by the screen.
+    """
     draw_title(screen, layout, images)
 
     title_width = int(layout.screen_width / 5)
@@ -202,7 +240,13 @@ def instruction_screen(
     current_y = int(layout.screen_height / 2) + 30
     line_spacing = 30
 
-    def draw_section(header: str, lines: list[str]):
+    def draw_section(header: str, lines: list[str]) -> None:
+        """Draw a section header followed by its explanatory text lines.
+
+        Args:
+            header: Text displayed as the section heading.
+            lines: List of explanatory lines displayed below the heading.
+        """
         nonlocal current_y
 
         draw_text(screen, header, left_margin, current_y, header_color, 3)
@@ -244,13 +288,19 @@ def instruction_screen(
         ],
     )
 
-    draw_esc(screen, layout, images)
+    draw_esc(screen, layout)
 
 
 def draw_esc(
     screen: pygame.Surface,
-    layout: ScreenLayout
+    layout: BaseLayout
 ) -> None:
+    """Display a reminder explaining how to return to the main menu.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        layout: Layout information used to position the reminder.
+    """
     text = "Press ESC to return to the menu"
     scale = 2
     estimated_width = len(text) * 7 * scale

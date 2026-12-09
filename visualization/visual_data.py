@@ -6,6 +6,11 @@ from typing import Protocol
 
 @dataclass
 class Images:
+    """Store the graphical images used by menus and game interfaces.
+
+    The images are loaded from the assets directory when the class
+    is defined and are accessible through class attributes.
+    """
     bg_image = pygame.image.load("assets/background.jpg")
     title_img = pygame.image.load("assets/title.png")
     mini_pacman_img = pygame.image.load("assets/pacman.png")
@@ -34,12 +39,29 @@ class Images:
 
 
 class BaseLayout(Protocol):
+    """Define the common interface for screen layouts."""
     screen_width: int
     screen_height: int
 
 
 @dataclass
 class ScreenLayout():
+    """Calculate the dimensions and positioning of the game maze.
+
+    Determines the size of each maze cell, the wall thickness,
+    and the offsets required to center the maze on the screen.
+
+    Attributes:
+        screen_width: Width of the game window.
+        screen_height: Height of the game window.
+        padding: Minimum spacing reserved around the maze.
+        row_len: Number of rows in the maze.
+        col_len: Number of columns in the maze.
+        cell_size: Size of a single maze cell in pixels.
+        line_size: Thickness of the maze walls.
+        offset_x: Horizontal offset used to center the maze.
+        offset_y: Vertical offset used to center the maze.
+    """
     def __init__(
         self,
         maze: list[list[int]],
@@ -47,6 +69,14 @@ class ScreenLayout():
         screen_height: int = 1350,
         padding: int = 150
     ) -> None:
+        """Initialize the maze layout and calculate its display dimensions.
+
+        Args:
+            maze: Two-dimensional maze representation.
+            screen_width: Width of the game window in pixels.
+            screen_height: Height of the game window in pixels.
+            padding: Minimum margin reserved around the maze.
+        """
         self.screen_width = screen_width
         self.screen_height = screen_height
         self.padding = padding
@@ -75,12 +105,33 @@ class ScreenLayout():
 
 @dataclass
 class MenuLayout:
+    """Calculate the dimensions and reference coordinates of menu screens.
+
+    Provides screen center coordinates and the available display area
+    after applying the configured padding.
+
+    Attributes:
+        screen_width: Width of the game window.
+        screen_height: Height of the game window.
+        padding: Margin reserved around menu content.
+        center_x: Horizontal center of the screen.
+        center_y: Vertical center of the screen.
+        available_width: Width available for menu content.
+        available_height: Height available for menu content.
+    """
     def __init__(
         self,
         screen_width: int = 2100,
         screen_height: int = 1500,
         padding: int = 150
     ):
+        """Initialize the menu layout and calculate its reference dimensions.
+
+        Args:
+            screen_width: Width of the game window in pixels.
+            screen_height: Height of the game window in pixels.
+            padding: Margin reserved around menu content.
+        """
         self.screen_width = screen_width
         self.screen_height = screen_height
         self.padding = padding
@@ -94,6 +145,17 @@ class MenuLayout:
 
 @dataclass
 class CheatMode:
+    """Store the activation states of the available gameplay cheats.
+
+    Attributes:
+        invincibility: Whether the player is protected from ghost collisions.
+        level_skip: Whether the player can skip the current level.
+        ghost_freeze: Whether ghost movement is disabled.
+        extra_live: Whether the extra-lives cheat is enabled.
+        extra_lives_applied: Whether the extra lives have already been granted.
+        increased_speed: Whether the player speed bonus is enabled.
+        cheat_attrs: Names of the cheat attributes that can be toggled.
+    """
     invincibility: bool = False
     level_skip: bool = False
     ghost_freeze: bool = False
@@ -108,6 +170,30 @@ class CheatMode:
 
 @dataclass
 class States:
+    """Store the available game states and the current application state.
+
+    Also maintains the player's name, the highscore table,
+    and the application running flag.
+
+    Attributes:
+        menu: Main menu state identifier.
+        score: Highscore screen state identifier.
+        cheat: Cheat menu state identifier.
+        instruction: Instructions screen state identifier.
+        game: Gameplay state identifier.
+        lose: Game-over state identifier.
+        win: Victory state identifier.
+        pause: Pause menu state identifier.
+        pause_cheat: Cheat menu opened from the pause screen.
+        next_level: Level transition state identifier.
+        new_collectible: Newly unlocked collectible introduction state.
+        main_screens: List of main menu screen identifiers.
+        current_state: Identifier of the currently active game state.
+        running: Whether the main application loop should continue.
+        scores: Stored highscore entries.
+        player_name: Name currently entered by the player.
+        level_skip: Whether a level skip has been requested.
+    """
     menu: str = "menu"
     score: str = "score"
     cheat: str = "cheat"
@@ -131,6 +217,13 @@ class States:
 
 @dataclass
 class Indexes:
+    """Store the selected option indexes for the different menus.
+
+    Attributes:
+        main_index: Currently selected main menu option.
+        cheat_index: Currently selected cheat option.
+        pause_index: Currently selected pause menu option.
+    """
     main_index = 0
     cheat_index = 0
     pause_index = 0

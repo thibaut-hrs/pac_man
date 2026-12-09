@@ -1,8 +1,10 @@
 import pygame
 import math
 import numpy as np
+from typing import cast
+from typing_extensions import Buffer
 
-from visualization.visual_data import ScreenLayout
+from visualization.visual_data import BaseLayout
 
 
 def draw_pixel(
@@ -148,12 +150,29 @@ def draw_circle(
 
 def draw_rectangle(
     screen: pygame.Surface,
-    layout: ScreenLayout,
+    layout: BaseLayout,
     box_height: int = 220,
     box_width: int = 0,
     x_decentering: int = 0,
     y_decentering: int = 0
 ) -> int:
+    """Draw a centered rectangular box with a filled background and border.
+
+    The box dimensions and position can be adjusted using the optional
+    width and decentering parameters.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        layout: Layout information used to calculate the box position.
+        box_height: Height of the rectangle in pixels.
+        box_width: Width of the rectangle in pixels. If non-positive,
+            a default width based on the screen width is used.
+        x_decentering: Horizontal offset applied to the box position.
+        y_decentering: Vertical offset applied to the box position.
+
+    Returns:
+        The vertical coordinate of the top edge of the rectangle.
+    """
     if box_width <= 0:
         box_width = int(layout.screen_width * 0.40)
     box_x = int((layout.screen_width - box_width) // 2) - x_decentering
@@ -243,8 +262,8 @@ def scale_image(
         if color_key is not None:
             scaled_image.set_colorkey(color_key)
 
-    source_buffer = source.get_buffer()
-    target_buffer = scaled_image.get_buffer()
+    source_buffer = cast(Buffer, source.get_buffer())
+    target_buffer = cast(Buffer, scaled_image.get_buffer())
 
     source_pixels = np.ndarray(
         shape=(source_height, source_width, bytes_per_pixel),

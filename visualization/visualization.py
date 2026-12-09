@@ -582,7 +582,6 @@ def main_visual(data: BasicData) -> None:
                 layout,
                 player,
                 delta_time,
-                frightened,
                 (
                     cheat.ghost_freeze
                     or not level.level_started

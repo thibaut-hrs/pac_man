@@ -9,6 +9,19 @@ def handle_menu_events(
     event: pygame.event.Event,
     index: int, states: States,
 ) -> int:
+    """Handle keyboard input in the main menu.
+
+    Updates the selected menu option or changes the current game state
+    when the player confirms a selection.
+
+    Args:
+        event: Pygame event to process.
+        index: Index of the currently selected menu option.
+        states: Object containing the current game state.
+
+    Returns:
+        Updated index of the selected menu option.
+    """
     if event.type == pygame.KEYDOWN:
         if event.key == pygame.K_UP:
             index = (index - 1) % 4
@@ -33,6 +46,20 @@ def handle_cheat_events(
     cheat_index: int,
     cheat: CheatMode
 ) -> int:
+    """Handle keyboard input in the cheat menu.
+
+    Allows the player to navigate between cheat options and toggle
+    their activation states. Enabling ghost freeze also enables
+    invincibility.
+
+    Args:
+        event: Pygame event to process.
+        cheat_index: Index of the currently selected cheat option.
+        cheat: Object containing the cheat mode settings.
+
+    Returns:
+        Updated index of the selected cheat option.
+    """
     if event.type == pygame.KEYDOWN:
         if event.key == pygame.K_UP:
             cheat_index = (cheat_index - 1) % 5
@@ -52,6 +79,17 @@ def handle_game_events(
     states: States,
     cheat_skip: bool
 ) -> None:
+    """Handle keyboard input during gameplay.
+
+    Forwards movement events to the player and handles pause and
+    level-skip commands.
+
+    Args:
+        event: Pygame event to process.
+        player: Player receiving the movement input.
+        states: Object containing the current game state.
+        cheat_skip: Whether the level-skip cheat is enabled.
+    """
     player.handle_input(event)
     if event.type == pygame.KEYDOWN and event.key == pygame.K_p:
         states.current_state = states.pause
@@ -64,6 +102,19 @@ def handle_pause_events(
     pause_index: int,
     states: States
 ) -> int:
+    """Handle keyboard input in the pause menu.
+
+    Allows the player to resume the game, open the cheat menu,
+    or return to the main menu.
+
+    Args:
+        event: Pygame event to process.
+        pause_index: Index of the currently selected pause menu option.
+        states: Object containing the current game state.
+
+    Returns:
+        Updated index of the selected pause menu option.
+    """
     if event.type == pygame.KEYDOWN:
         if event.key == pygame.K_p:
             states.current_state = states.game
@@ -88,6 +139,19 @@ def handle_end_events(
     score: int,
     level_index: int
 ) -> None:
+    """Handle keyboard input on the game-over and victory screens.
+
+    Allows the player to enter their name, remove characters,
+    and submit their score to the persistent highscore system.
+
+    The score is submitted only when the entered name is not empty.
+
+    Args:
+        event: Pygame event to process.
+        states: Object containing the player name and game state.
+        score: Final score achieved by the player.
+        level_index: Zero-based index of the last completed level.
+    """
     if event.type == pygame.KEYDOWN:
         if event.key == pygame.K_RETURN:
             if states.player_name.strip() != "":
@@ -108,6 +172,14 @@ def handle_end_events(
 
 
 def handle_nextlevel_events(event: pygame.event.Event, states: States) -> None:
+    """Handle keyboard input on the level transition screen.
+
+    Starts the next level when the player presses Enter.
+
+    Args:
+        event: Pygame event to process.
+        states: Object containing the current game state.
+    """
     if event.type == pygame.KEYDOWN:
         if event.key == pygame.K_RETURN:
             states.current_state = states.game

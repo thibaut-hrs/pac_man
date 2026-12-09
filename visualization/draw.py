@@ -1,5 +1,5 @@
 from utils.check_wall import _has_W_wall, _has_S_wall, _has_N_wall, _has_E_wall
-from game.ghosts import RedGhost, OrangeGhost, PinkGhost, BlueGhost
+from game.ghosts import Ghost
 from visualization.visual_data import ScreenLayout, BaseLayout, Images
 from game.player import Player
 from visualization.assets import GameAssets
@@ -79,6 +79,12 @@ def draw_score(
     screen: pygame.Surface,
     score: int,
 ) -> None:
+    """Draw the current score in the upper-left corner of the screen.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        score: The current player score.
+    """
     draw_text(
         screen,
         f"Score: {score}",
@@ -124,6 +130,13 @@ def draw_level(
     level: int,
     layout: ScreenLayout,
 ) -> None:
+    """Display the current level number in the upper-right corner.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        level: The current level number.
+        layout: Layout information used to position the text.
+    """
     draw_text(
         screen,
         f"Level: {level}",
@@ -161,6 +174,16 @@ def draw_key_info(
     skip_cheat: bool = False,
     color: tuple[int, int, int] = (0, 130, 210)
 ) -> None:
+    """Display the keyboard shortcuts available during gameplay.
+
+    Optionally displays the level-skip shortcut when cheat mode allows it.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        layout: Layout information used to position the text.
+        skip_cheat: Whether to display the level-skip shortcut.
+        color: RGB color used for the shortcut text.
+    """
     draw_text(
         screen,
         "p: pause menu",
@@ -221,13 +244,26 @@ def draw_lives(
 
 def draw_ghosts(
     screen: pygame.Surface,
-    ghosts: list[RedGhost, BlueGhost, PinkGhost, OrangeGhost],
+    ghosts: list[Ghost],
     layout: ScreenLayout,
     player: Player,
     delta_time: float,
-    frightened: bool,
     freeze: bool
 ) -> None:
+    """Update and draw all ghosts according to their individual behaviors.
+
+    Each ghost receives a target position based on its AI behavior.
+    When movement is frozen, their positions are preserved but they
+    are still drawn.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        ghosts: The four ghosts participating in the current level.
+        layout: Maze layout used to position the ghosts.
+        player: Player whose position and direction influence ghost AI.
+        delta_time: Time elapsed since the previous frame, in seconds.
+        freeze: Whether ghost movement and state updates are paused.
+    """
     red_ghost = ghosts[0]
     blue_ghost = ghosts[1]
     pink_ghost = ghosts[2]
@@ -285,9 +321,16 @@ def draw_ghosts(
 
 def draw_title(
     screen: pygame.Surface,
-    layout: ScreenLayout,
+    layout: BaseLayout,
     images: Images
 ) -> None:
+    """Draw the game title at the top of the screen.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        layout: Layout information used to position the title.
+        images: Collection of graphical assets containing the title image.
+    """
     title_img = scale_image(
         images.title_img,
         int(layout.screen_width / 3),
@@ -308,6 +351,17 @@ def draw_pause(
     images: Images,
     index: int
 ) -> None:
+    """Draw the pause menu and highlight the currently selected option.
+
+    The menu provides options to resume the game, access cheats,
+    or return to the main menu.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        layout: Layout information used to position the menu.
+        images: Collection of graphical assets used by the menu.
+        index: Index of the currently selected menu option.
+    """
     draw_title(screen, layout, images)
 
     box_y = draw_rectangle(screen, layout, box_height=350, y_decentering=-40)
@@ -348,6 +402,13 @@ def draw_nextlevel_screen(
     layout: BaseLayout,
     images: Images
 ) -> None:
+    """Display the transition screen after completing a level.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        layout: Layout information used to position the screen elements.
+        images: Collection of graphical assets used by the screen.
+    """
     draw_title(screen, layout, images)
 
     box_y = draw_rectangle(screen, layout)
@@ -372,6 +433,20 @@ def draw_new_collectible_screen(
     collectible_index: int,
     total_collectibles: int,
 ) -> None:
+    """Display an introduction screen for a newly unlocked collectible.
+
+    Shows the collectible sprite, its description, and progression
+    information when multiple collectibles are unlocked simultaneously.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        layout: Layout information used to position the screen elements.
+        images: Collection of graphical assets used by the screen.
+        assets: Game assets containing the collectible sprites.
+        collectible_name: Name identifying the newly unlocked collectible.
+        collectible_index: Zero-based index of the current collectible.
+        total_collectibles: Total number of newly unlocked collectibles.
+    """
     draw_title(screen, layout, images)
 
     box_width = int(layout.screen_width * 0.40)

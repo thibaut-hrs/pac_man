@@ -3,8 +3,14 @@ from pathlib import Path
 
 
 class GameAssets:
+    """Load and store the graphical assets used throughout the game.
+
+    All sprites are loaded during initialization and exposed through
+    attributes organized by entity and animation type.
+    """
 
     def __init__(self) -> None:
+        """Initialize the game assets by loading all required sprites."""
         self.player_sprites = self.load_player_sprites()
         self.ghost_sprites = self.load_ghost_sprites()
         self.cherry_sprites = self.load_cherry_sprites()
@@ -16,6 +22,15 @@ class GameAssets:
     def load_player_sprites(
         self
     ) -> dict[str, list[pygame.Surface]]:
+        """Load the animation sprites for the player in each direction.
+
+        Returns:
+            A dictionary mapping each movement direction to its list of
+            animation frames.
+
+        Raises:
+            RuntimeError: If a required sprite cannot be loaded.
+        """
 
         directions = ["UP", "DOWN", "LEFT", "RIGHT"]
 
@@ -45,6 +60,17 @@ class GameAssets:
     def load_ghost_sprites(
         self,
     ) -> dict[str, dict[str, list[pygame.Surface]]]:
+        """Load normal, frightened, and dead animations for every ghost.
+
+        Normal directional animations are loaded separately for each ghost.
+        Frightened and dead animations are shared between all ghosts.
+
+        Returns:
+            A dictionary mapping each ghost name to its available animations.
+
+        Raises:
+            RuntimeError: If a required sprite cannot be loaded.
+        """
 
         ghost_names = [
             "RedGhost",
@@ -112,6 +138,14 @@ class GameAssets:
         return ghost_sprites
 
     def load_cherry_sprites(self) -> list[pygame.Surface]:
+        """Load the animation sprites for the cherry collectible.
+
+        Returns:
+            A list containing the loaded animation frames.
+
+        Raises:
+            RuntimeError: If a required sprite cannot be loaded.
+        """
         sprites: list[pygame.Surface] = []
         folder = Path("assets/game/cherry")
 
@@ -130,6 +164,14 @@ class GameAssets:
         return sprites
 
     def load_apple_sprites(self) -> list[pygame.Surface]:
+        """Load the animation sprites for the apple collectible.
+
+        Returns:
+            A list containing the loaded animation frames.
+
+        Raises:
+            RuntimeError: If a required sprite cannot be loaded.
+        """
         sprites: list[pygame.Surface] = []
         folder = Path("assets/game/apple")
 
@@ -148,6 +190,14 @@ class GameAssets:
         return sprites
 
     def load_watermelon_sprites(self) -> list[pygame.Surface]:
+        """Load the animation sprites for the watermelon collectible.
+
+        Returns:
+            A list containing the loaded animation frames.
+
+        Raises:
+            RuntimeError: If a required sprite cannot be loaded.
+        """
         sprites: list[pygame.Surface] = []
         folder = Path("assets/game/watermelon")
 
@@ -166,6 +216,14 @@ class GameAssets:
         return sprites
 
     def load_blueberry_sprites(self) -> list[pygame.Surface]:
+        """Load the animation sprites for the blueberry collectible.
+
+        Returns:
+            A list containing the loaded animation frames.
+
+        Raises:
+            RuntimeError: If a required sprite cannot be loaded.
+        """
         sprites: list[pygame.Surface] = []
         folder = Path("assets/game/blueberry")
 
@@ -184,6 +242,14 @@ class GameAssets:
         return sprites
 
     def load_grape_sprites(self) -> list[pygame.Surface]:
+        """Load the animation sprites for the grape collectible.
+
+        Returns:
+            A list containing the loaded animation frames.
+
+        Raises:
+            RuntimeError: If a required sprite cannot be loaded.
+        """
         sprites: list[pygame.Surface] = []
         folder = Path("assets/game/grape")
 
