@@ -1,10 +1,11 @@
-from abc import ABC, abstractmethod
+from abc import ABC
 from visualization.visual_data import ScreenLayout
 from collections import deque
 import random
 import pygame
-from visualization.primitives import draw_circle, scale_image
+from visualization.primitives import scale_image
 from game.animation import SpriteAnimator
+
 
 class Ghost(ABC):
     def __init__(
@@ -85,7 +86,12 @@ class Ghost(ABC):
 
         moves = [(0, -1, 1, 'UP'), (1, 0, 2, 'RIGHT'),
                  (0, 1, 4, 'DOWN'), (-1, 0, 8, 'LEFT')]
-        opposites = {'UP': 'DOWN', 'DOWN': 'UP', 'LEFT': 'RIGHT', 'RIGHT': 'LEFT'}
+        opposites = {
+            'UP': 'DOWN',
+            'DOWN': 'UP',
+            'LEFT': 'RIGHT',
+            'RIGHT': 'LEFT'
+        }
 
         start = (self.col, self.row)
         goal = (target_x, target_y)
@@ -97,7 +103,7 @@ class Ghost(ABC):
 
         prev: dict = {start: None}
         queue = deque([start])
-        
+
         while queue:
             col, row = queue.popleft()
             if (col, row) == goal:

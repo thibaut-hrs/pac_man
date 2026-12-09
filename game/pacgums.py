@@ -1,5 +1,6 @@
 import pygame
 import random
+
 from visualization.primitives import draw_circle
 
 

@@ -11,11 +11,34 @@ def initialize_entities(
     ghost_speed: float,
     game_assets: GameAssets
 ) -> tuple[Player, list[Ghost]]:
-    player = Player(player_start, lives, player_speed, game_assets.player_sprites)
+
+    player = Player(
+        player_start,
+        lives,
+        player_speed,
+        game_assets.player_sprites
+    )
+
     ghosts = [
-        RedGhost(maze, game_assets.ghost_sprites["RedGhost"], ghost_speed),
-        BlueGhost(maze, game_assets.ghost_sprites["BlueGhost"], ghost_speed),
-        PinkGhost(maze, game_assets.ghost_sprites["PinkGhost"], ghost_speed),
-        OrangeGhost(maze, game_assets.ghost_sprites["OrangeGhost"], ghost_speed),
+        RedGhost(
+            maze,
+            game_assets.ghost_sprites["RedGhost"],
+            ghost_speed
+        ),
+        BlueGhost(
+            maze,
+            game_assets.ghost_sprites["BlueGhost"],
+            ghost_speed
+        ),
+        PinkGhost(
+            maze,
+            game_assets.ghost_sprites["PinkGhost"],
+            ghost_speed
+        ),
+        OrangeGhost(
+            maze,
+            game_assets.ghost_sprites["OrangeGhost"],
+            ghost_speed
+        ),
     ]
     return player, ghosts

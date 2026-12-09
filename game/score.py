@@ -1,4 +1,3 @@
-
 class ScoreManager:
     def __init__(
         self,

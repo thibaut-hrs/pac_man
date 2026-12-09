@@ -23,19 +23,19 @@ def draw_maze(
     color: tuple[int, int, int] = (0, 128, 0),
 ) -> None:
     """Draw the maze walls."""
-    l = layout
+    lay = layout
 
-    for row in range(l.row_len):
-        for col in range(l.col_len):
-            x = l.offset_x + l.cell_size * col
-            y = l.offset_y + l.cell_size * row
+    for row in range(lay.row_len):
+        for col in range(lay.col_len):
+            x = lay.offset_x + lay.cell_size * col
+            y = lay.offset_y + lay.cell_size * row
 
             if _has_N_wall(maze[row][col]):
                 draw_line(
                     screen,
                     int(x),
                     int(y),
-                    int(x + l.cell_size),
+                    int(x + lay.cell_size),
                     int(y),
                     color,
                     thickness=layout.line_size
@@ -45,9 +45,9 @@ def draw_maze(
                 draw_line(
                     screen,
                     int(x),
-                    int(y + l.cell_size),
-                    int(x + l.cell_size),
-                    int(y + l.cell_size),
+                    int(y + lay.cell_size),
+                    int(x + lay.cell_size),
+                    int(y + lay.cell_size),
                     color,
                     thickness=layout.line_size
                 )
@@ -58,7 +58,7 @@ def draw_maze(
                     int(x),
                     int(y),
                     int(x),
-                    int(y + l.cell_size),
+                    int(y + lay.cell_size),
                     color,
                     thickness=layout.line_size
                 )
@@ -66,14 +66,13 @@ def draw_maze(
             if _has_E_wall(maze[row][col]):
                 draw_line(
                     screen,
-                    int(x + l.cell_size),
+                    int(x + lay.cell_size),
                     int(y),
-                    int(x + l.cell_size),
-                    int(y + l.cell_size),
+                    int(x + lay.cell_size),
+                    int(y + lay.cell_size),
                     color,
                     thickness=layout.line_size
                 )
-
 
 
 def draw_score(
@@ -98,7 +97,8 @@ def draw_timer(
     color = (255, 255, 255)
 
     if timer <= 30:
-        # Blink every 500 ms, every 200 ms below 20 seconds, or 100 ms below 10 seconds.
+        # Blink every 500 ms, every 200 ms below 20 seconds,
+        # or 100 ms below 10 seconds.
         blink_interval = 200 if timer < 20 else 500
         if timer < 10:
             blink_interval = 100
@@ -183,7 +183,7 @@ def draw_key_info(
             layout.screen_width - 200, 150,
             color,
             scale=2
-        )  
+        )
 
 
 def draw_lives(
@@ -240,17 +240,17 @@ def draw_ghosts(
             player.row,
             delta_time
         )
-    
+
         # Blue Ghost: targets a position based on Red Ghost
         blue_ghost.update(
             player.col + (player.col - red_ghost.col),
             player.row + (player.row - red_ghost.row),
             delta_time
         )
-    
+
         # Pink Ghost: targets a position ahead of the player
         dx, dy = 0, 0
-    
+
         if player.direction == "UP":
             dy = -4
         elif player.direction == "DOWN":
@@ -259,19 +259,19 @@ def draw_ghosts(
             dx = -4
         elif player.direction == "RIGHT":
             dx = 4
-    
+
         pink_ghost.update(
             player.col + dx,
             player.row + dy,
             delta_time
         )
-    
+
         # Orange Ghost: targets the player or a random corner
         distance = (
             (orange_ghost.col - player.col) ** 2
             + (orange_ghost.row - player.row) ** 2
         ) ** 0.5
-    
+
         orange_ghost.update(
             player.col if distance > 4 else random.choice((0, layout.col_len)),
             player.row if distance > 4 else random.choice((0, layout.row_len)),
@@ -283,9 +283,15 @@ def draw_ghosts(
         ghost.draw(screen, layout)
 
 
-def draw_title(screen: pygame.Surface, layout: ScreenLayout, images: Images) -> None:
+def draw_title(
+    screen: pygame.Surface,
+    layout: ScreenLayout,
+    images: Images
+) -> None:
     title_img = scale_image(
-        images.title_img, int(layout.screen_width / 3), int(layout.screen_height / 6)
+        images.title_img,
+        int(layout.screen_width / 3),
+        int(layout.screen_height / 6)
     )
     screen.blit(
         title_img,
@@ -308,8 +314,8 @@ def draw_pause(
 
     options = ["Resume the game", "Cheats", "Main menu"]
     center_x = int(layout.screen_width / 2)
-    
-    col_name_x = center_x - 110  
+
+    col_name_x = center_x - 110
 
     start_y = box_y + 65
     spacing = 60
@@ -349,13 +355,10 @@ def draw_nextlevel_screen(
     center_x = int(layout.screen_width / 2)
 
     start_y = box_y + 65
-    spacing = 60
 
     text = "CONGRATULATIONS, YOU PASSED THIS LEVEL!"
-    small_text = "Press ENTER to continue"
 
     text_x = int(center_x - len(text) * 9)
-    small_text_x = int(center_x - len(small_text) * 6)
 
     draw_text(screen, text, text_x, start_y, (0, 170, 255), 3)
 
@@ -418,41 +421,43 @@ def draw_new_collectible_screen(
 
     # Block 3: Description
     descriptions = {
-    "cherry": textwrap.dedent("""
-        Pacgums and ghosts are no longer the only way to earn points!
+        "cherry": textwrap.dedent("""
+            Pacgums and ghosts are no longer the only way to earn points!
 
-        This collectible may randomly appear at any time during the game.
+            This collectible may randomly appear at any time during the game.
 
-        Make sure to pick it up to earn bonus points!
-    """).strip(),
+            Make sure to pick it up to earn bonus points!
+        """).strip(),
         "apple": textwrap.dedent("""
-        Not bothered about the time limit yet?
+            Not bothered about the time limit yet?
 
-        Well, it's just a matter of time, if I may say, but don't worry!
+            Well, it's just a matter of time, if I may say, but don't worry!
 
-        This new collectible allows you to gain a few precious extra seconds.
-    """).strip(),
+            This new collectible allows you to gain
+
+            a few precious extra seconds.
+        """).strip(),
         "watermelon": textwrap.dedent("""
-        Have you noticed ? Ghosts are getting faster.
+            Have you noticed ? Ghosts are getting faster.
 
-        And this is not the only bad news: It will get worse and worse!
+            And this is not the only bad news: It will get worse and worse!
 
-        But you can do it too, eat a watermelon, gain speed!
-    """).strip(),
+            But you can do it too, eat a watermelon, gain speed!
+        """).strip(),
         "blueberry": textwrap.dedent("""
-        You can now regain your HP!
+            You can now regain your HP!
 
-        But be carefull, this collectible is rare.
+            But be carefull, this collectible is rare.
 
-        Pick a blueberry to regain half a heart.
-    """).strip(),
+            Pick a blueberry to regain half a heart.
+        """).strip(),
         "grape": textwrap.dedent("""
-        This is one that the ghosts are going to hate...
+            This is one that the ghosts are going to hate...
 
-        This collectible gives you the opportunity to freeze the time!
+            This collectible gives you the opportunity to freeze the time!
 
-        Pick a grape, and the ghost will freeze for a few seconds.
-    """).strip(),
+            Pick a grape, and the ghost will freeze for a few seconds.
+        """).strip(),
     }
 
     description = descriptions[collectible_name]
@@ -504,7 +509,10 @@ def draw_fruit_collection(
     fruit_collection: dict[str, int],
     assets: GameAssets,
 ) -> None:
-    """Draw unlocked fruits and their total collection counts above the maze."""
+    """
+    Draw unlocked fruits and their total
+    collection counts above the maze.
+    """
 
     fruit_sprites = {
         "cherry": assets.cherry_sprites,
@@ -584,7 +592,6 @@ def draw_speeds(
     ghost_text = f"Ghosts speed: {ghost_percentage}%"
 
     scale = 3
-    text_height = 7 * scale
 
     maze_width = layout.col_len * layout.cell_size
     maze_bottom = layout.offset_y + layout.row_len * layout.cell_size

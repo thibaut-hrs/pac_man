@@ -22,7 +22,6 @@ def draw_pixel(
     surface.set_at((x, y), color)
 
 
-
 def draw_line(
     surface: pygame.Surface,
     x0: int,
@@ -216,7 +215,10 @@ def scale_image(
     target_width: int,
     target_height: int,
 ) -> pygame.Surface:
-    """Resize an image using nearest-neighbor interpolation and handle transparency."""
+    """
+    Resize an image using nearest-neighbor interpolation
+    and handle transparency.
+    """
 
     if target_width <= 0 or target_height <= 0:
         raise ValueError("Target dimensions must be positive")

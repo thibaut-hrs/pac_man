@@ -42,7 +42,6 @@ class GameAssets:
 
         return player_sprites
 
-
     def load_ghost_sprites(
         self,
     ) -> dict[str, dict[str, list[pygame.Surface]]]:
@@ -201,4 +200,3 @@ class GameAssets:
                 ) from e
 
         return sprites
-

@@ -30,7 +30,6 @@ class GrapeManager:
 
         self.scaled_images: dict[tuple[int, int], pygame.Surface] = {}
 
-
         self.spawn_timer = self.get_next_spawn_delay()
 
         self.animator = SpriteAnimator(
@@ -68,7 +67,10 @@ class GrapeManager:
                 if self.maze[row][col] == 15:
                     continue
 
-                if position == self.player_start or position == player_position:
+                if (
+                    position == self.player_start
+                    or position == player_position
+                ):
                     continue
 
                 if position in self.pacgums or position in self.super_pacgums:

@@ -3,6 +3,7 @@ from typing import Any
 from pathlib import Path
 import sys
 import json
+
 from get_data.level_data import LevelsData
 from get_data.parsing_levels import parsing_levels
 
@@ -28,7 +29,6 @@ class BasicData(BaseModel):
         if not isinstance(values, dict):
             return values
 
-
         defaults = {
             "highscore_filename": Path("score.json"),
             "levels_filename": Path("levels.json"),
@@ -45,8 +45,8 @@ class BasicData(BaseModel):
         }
 
         positive_int_fields = {
-            "lives", "pacgum", "points_per_pacgum", 
-            "points_per_super_pacgum", "points_per_ghost", 
+            "lives", "pacgum", "points_per_pacgum",
+            "points_per_super_pacgum", "points_per_ghost",
             "seed"
         }
 
@@ -60,12 +60,18 @@ class BasicData(BaseModel):
 
         for field, default_val in defaults.items():
             if field not in values:
-                print(f"Warning: Missing field '{field}'. Using default: {default_val}")
+                print(
+                    f"Warning: Missing field '{field}'. "
+                    f"Using default: {default_val}"
+                )
                 values[field] = default_val
             else:
                 val = values[field]
                 if field in positive_int_fields:
-                    if isinstance(val, bool) or not isinstance(val, int) or val <= 0:
+                    if (
+                        isinstance(val, bool)
+                        or not isinstance(val, int) or val <= 0
+                    ):
                         print(
                             f"Warning: Invalid value for '{field}' ({val}). "
                             f"Clamping to default: {default_val}"
@@ -73,7 +79,10 @@ class BasicData(BaseModel):
                         values[field] = default_val
 
                 if field in positive_float_fields:
-                    if isinstance(val, bool) or not isinstance(val, (int, float)) or val <= 0:
+                    if (
+                        isinstance(val, bool)
+                        or not isinstance(val, (int, float)) or val <= 0
+                    ):
                         print(
                             f"Warning: Invalid value for '{field}' ({val}). "
                             f"Clamping to default: {default_val}"
@@ -81,7 +90,10 @@ class BasicData(BaseModel):
                         values[field] = default_val
 
                 if field in non_negative_float_fields:
-                    if isinstance(val, bool) or not isinstance(val, (int, float)) or val < 0:
+                    if (
+                        isinstance(val, bool)
+                        or not isinstance(val, (int, float)) or val < 0
+                    ):
                         print(
                             f"Warning: Invalid value for '{field}' ({val}). "
                             f"Clamping to default: {default_val}"
@@ -93,15 +105,18 @@ class BasicData(BaseModel):
 
 def parsing_config() -> BasicData:
     if len(sys.argv) != 2:
-        raise ValueError(f"There should be exactly two argument")
+        raise ValueError("There should be exactly two argument")
     config_path = Path(sys.argv[1])
     if config_path.suffix != ".json":
-        raise ValueError(f"The argument should be a json file!")
+        raise ValueError("The argument should be a json file!")
 
     try:
         with open(config_path, "r") as f:
             lines = f.readlines()
-        clean_lines = [line for line in lines if not line.strip().startswith(("#", "//"))]
+        clean_lines = [
+            line for line in lines
+            if not line.strip().startswith(("#", "//"))
+        ]
         raw_data = json.loads("".join(clean_lines))
 
         data = BasicData(**raw_data)
@@ -109,7 +124,9 @@ def parsing_config() -> BasicData:
         if not data.levels_filename.is_absolute():
             data = data.model_copy(
                 update={
-                    "levels_filename": config_path.parent / data.levels_filename
+                    "levels_filename": (
+                        config_path.parent / data.levels_filename
+                    )
                 }
             )
 

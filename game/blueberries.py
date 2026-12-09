@@ -66,7 +66,10 @@ class BlueberryManager:
                 if self.maze[row][col] == 15:
                     continue
 
-                if position == self.player_start or position == player_position:
+                if (
+                    position == self.player_start
+                    or position == player_position
+                ):
                     continue
 
                 if position in self.pacgums or position in self.super_pacgums:

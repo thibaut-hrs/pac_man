@@ -9,19 +9,28 @@ class Images:
     bg_image = pygame.image.load("assets/background.jpg")
     title_img = pygame.image.load("assets/title.png")
     mini_pacman_img = pygame.image.load("assets/pacman.png")
-    
     empty_heart = pygame.image.load("assets/game/heart/empty_heart.png")
     heart = pygame.image.load("assets/game/heart/heart.png")
     half_heart = pygame.image.load("assets/game/heart/half_heart.png")
 
     start_active = pygame.image.load("assets/start_screen/start_active.png")
-    start_inactive = pygame.image.load("assets/start_screen/start_inactive.png")
+    start_inactive = pygame.image.load(
+        "assets/start_screen/start_inactive.png"
+    )
     score_active = pygame.image.load("assets/start_screen/score_active.png")
-    score_inactive = pygame.image.load("assets/start_screen/score_inactive.png")
+    score_inactive = pygame.image.load(
+        "assets/start_screen/score_inactive.png"
+    )
     cheat_active = pygame.image.load("assets/start_screen/cheat_active.png")
-    cheat_inactive = pygame.image.load("assets/start_screen/cheat_inactive.png")
-    instructions_active = pygame.image.load("assets/start_screen/instructions_active.png")
-    instructions_inactive = pygame.image.load("assets/start_screen/instructions_inactive.png")
+    cheat_inactive = pygame.image.load(
+        "assets/start_screen/cheat_inactive.png"
+    )
+    instructions_active = pygame.image.load(
+        "assets/start_screen/instructions_active.png"
+    )
+    instructions_inactive = pygame.image.load(
+        "assets/start_screen/instructions_inactive.png"
+    )
 
 
 class BaseLayout(Protocol):
@@ -31,27 +40,47 @@ class BaseLayout(Protocol):
 
 @dataclass
 class ScreenLayout():
-    def __init__(self, maze: list[list[int]], screen_width: int = 2100, screen_height: int = 1350, padding: int = 150) -> None:
-            self.screen_width = screen_width
-            self.screen_height = screen_height
-            self.padding = padding
+    def __init__(
+        self,
+        maze: list[list[int]],
+        screen_width: int = 2100,
+        screen_height: int = 1350,
+        padding: int = 150
+    ) -> None:
+        self.screen_width = screen_width
+        self.screen_height = screen_height
+        self.padding = padding
 
-            self.row_len = len(maze)
-            self.col_len = len(maze[0])
+        self.row_len = len(maze)
+        self.col_len = len(maze[0])
 
-            available_width = self.screen_width - (self.padding * 2)
-            available_height = self.screen_height - (self.padding * 2)
+        available_width = self.screen_width - (self.padding * 2)
+        available_height = self.screen_height - (self.padding * 2)
 
-            self.cell_size = min(available_width / self.col_len, available_height / self.row_len)
-            self.line_size = 4 if self.row_len < 10 else (3 if self.row_len < 20 else 2)
+        self.cell_size = min(
+            available_width / self.col_len,
+            available_height / self.row_len
+        )
 
-            self.offset_x = (self.screen_width - self.cell_size * self.col_len) / 2
-            self.offset_y = (self.screen_height - self.cell_size * self.row_len) / 2
+        self.line_size = (
+            4 if self.row_len < 10
+            else (3 if self.row_len < 20 else 2)
+        )
+
+        self.offset_x = (self.screen_width - self.cell_size * self.col_len) / 2
+        self.offset_y = (
+            self.screen_height - self.cell_size * self.row_len
+        ) / 2
 
 
 @dataclass
 class MenuLayout:
-    def __init__(self, screen_width: int = 2100, screen_height: int = 1500, padding: int = 150):
+    def __init__(
+        self,
+        screen_width: int = 2100,
+        screen_height: int = 1500,
+        padding: int = 150
+    ):
         self.screen_width = screen_width
         self.screen_height = screen_height
         self.padding = padding
@@ -63,16 +92,18 @@ class MenuLayout:
         self.available_height = self.screen_height - 2 * self.padding
 
 
-
 @dataclass
 class CheatMode:
     invincibility: bool = False
-    level_skip: bool = False # To do
+    level_skip: bool = False
     ghost_freeze: bool = False
     extra_live: bool = False
     extra_lives_applied: bool = False
     increased_speed: bool = False
-    cheat_attrs = ["invincibility", "level_skip", "ghost_freeze", "extra_live", "increased_speed"]
+    cheat_attrs = [
+        "invincibility", "level_skip", "ghost_freeze",
+        "extra_live", "increased_speed"
+    ]
 
 
 @dataclass

@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-
 from pathlib import Path
 import pygame
 
@@ -179,7 +178,7 @@ class Level:
                 self.watermelons.watermelons,
             ),
         )
-        
+
         # Grape initialization
         self.grapes = GrapeManager(
             maze=self.maze,

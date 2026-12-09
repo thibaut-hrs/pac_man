@@ -8,4 +8,3 @@ def get_player_start(maze: list[list[int]]) -> tuple[int, int]:
         center_col -= 1
 
     return center_row, center_col
-    

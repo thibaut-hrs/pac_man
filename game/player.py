@@ -1,4 +1,5 @@
 import pygame
+
 from game.animation import SpriteAnimator
 from visualization.primitives import scale_image
 

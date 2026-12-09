@@ -1,4 +1,3 @@
-
 import random
 import pygame
 
@@ -28,7 +27,6 @@ class CherryManager:
         self.cherries: set[tuple[int, int]] = set()
 
         self.scaled_images: dict[tuple[int, int], pygame.Surface] = {}
-
 
         self.spawn_timer = self.get_next_spawn_delay()
 

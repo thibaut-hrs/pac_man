@@ -1,7 +1,7 @@
 import random
 import math
 
-from game.level import Level, LevelText
+from game.level import Level
 from visualization.assets import GameAssets
 from get_data.parsing_config import BasicData
 from get_data.level_data import LevelSettings
@@ -121,7 +121,9 @@ class LevelManager:
             seconds_per_apple=settings.seconds_per_apple,
             watermelons_enabled=settings.watermelons_enabled,
             watermelon_ratio=settings.watermelon_ratio,
-            speed_increase_per_watermelon=settings.speed_increase_per_watermelon,
+            speed_increase_per_watermelon=(
+                settings.speed_increase_per_watermelon
+            ),
             blueberries_enabled=settings.blueberries_enabled,
             blueberry_ratio=settings.blueberry_ratio,
             grapes_enabled=settings.grapes_enabled,

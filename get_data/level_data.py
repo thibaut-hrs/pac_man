@@ -92,7 +92,7 @@ class LevelSettings(BaseModel):
 
         if not 0 <= self.blueberry_ratio <= 1:
             raise ValueError("blueberry_ratio must be between 0 and 1")
-        
+
         if not isinstance(self.grapes_enabled, bool):
             raise ValueError("grapes_enabled must be a boolean")
 

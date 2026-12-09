@@ -1,16 +1,21 @@
-from get_data.parsing_config import parsing_config
-from get_data.get_maze import init_maze
-from visualization.visualization import main_visual
 import json
 from pydantic import ValidationError
+from sys import stderr
+
+from get_data.parsing_config import parsing_config
+from visualization.visualization import main_visual
 
 
-if __name__ == "__main__":
-    print("PAC MAN IS RUNNING")
 if __name__ == "__main__":
     try:
         basic_data = parsing_config()
         main_visual(basic_data)
-    except (json.JSONDecodeError, FileNotFoundError,
-        ValidationError, TypeError, ValueError, Exception) as e:
-        print (f"Error: {e}")
+    except (EOFError, KeyboardInterrupt):
+        print("Programm interrupted by user", file=stderr)
+    except (
+        json.JSONDecodeError, FileNotFoundError,
+        ValidationError, TypeError, ValueError
+    ) as e:
+        print(f"Configuration error: {e}", file=stderr)
+    except Exception as e:
+        print(f"Unknown error: {e}")

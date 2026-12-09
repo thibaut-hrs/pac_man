@@ -1,3 +1,6 @@
+import pygame
+import time
+
 from visualization.draw import (
     draw_score, draw_timer, draw_lives, draw_speeds, draw_ghosts, draw_pause,
     draw_level, draw_key_info, draw_start_message, draw_nextlevel_screen,
@@ -14,8 +17,6 @@ from visualization.visual_data import (
 from get_data.parsing_config import BasicData
 from visualization.end_screens import EndAnimation
 from game.score import ScoreManager
-import pygame
-import time
 from visualization.primitives import scale_image
 from visualization.init import initialize_entities
 from visualization.handle_events import (
@@ -23,6 +24,7 @@ from visualization.handle_events import (
     handle_pause_events, handle_end_events, handle_nextlevel_events
 )
 from visualization.assets import GameAssets
+
 from game.level_manager import LevelManager
 from game.level import Level
 

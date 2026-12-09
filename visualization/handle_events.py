@@ -1,14 +1,14 @@
 import pygame
+
 from game.player import Player
-from visualization.visual_data import Images, ScreenLayout, CheatMode, States, Indexes
-from visualization.init import initialize_entities
-from visualization.assets import GameAssets
+from visualization.visual_data import CheatMode, States
 from get_data.parsing_scores import push_scores
 
+
 def handle_menu_events(
-        event: pygame.event.Event,
-        index: int, states: States,
-    ) -> int:
+    event: pygame.event.Event,
+    index: int, states: States,
+) -> int:
     if event.type == pygame.KEYDOWN:
         if event.key == pygame.K_UP:
             index = (index - 1) % 4
@@ -18,7 +18,12 @@ def handle_menu_events(
             if index == 0:
                 states.current_state = states.game
             else:
-                main_screens = ["start", states.score, states.cheat, states.instruction]
+                main_screens = [
+                    "start",
+                    states.score,
+                    states.cheat,
+                    states.instruction
+                ]
                 states.current_state = main_screens[index]
     return index
 
@@ -41,7 +46,12 @@ def handle_cheat_events(
     return cheat_index
 
 
-def handle_game_events(event: pygame.event.Event, player: Player, states: States, cheat_skip: bool) -> None:
+def handle_game_events(
+    event: pygame.event.Event,
+    player: Player,
+    states: States,
+    cheat_skip: bool
+) -> None:
     player.handle_input(event)
     if event.type == pygame.KEYDOWN and event.key == pygame.K_p:
         states.current_state = states.pause
@@ -73,17 +83,19 @@ def handle_pause_events(
 
 
 def handle_end_events(
-    event: pygame.event.Event, 
-    states: States, 
-    score: int, 
+    event: pygame.event.Event,
+    states: States,
+    score: int,
     level_index: int
 ) -> None:
     if event.type == pygame.KEYDOWN:
         if event.key == pygame.K_RETURN:
             if states.player_name.strip() != "":
-                states.scores.append((states.player_name, score, level_index + 1))
+                states.scores.append(
+                    (states.player_name, score, level_index + 1)
+                )
                 states.scores.sort(key=lambda x: x[1], reverse=True)
-                
+
                 push_scores(states.scores)
 
                 states.current_state = states.score
