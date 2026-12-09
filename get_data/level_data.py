@@ -4,6 +4,7 @@ from pydantic import BaseModel, model_validator
 class LevelSettings(BaseModel):
     number: int
     size: tuple[int, int]
+    maze_color: tuple[int, int, int] = (0, 128, 0)
     time_limit: int | None = None
     pacgum_ratio: float = 0.7
     player_speed: float | None = None
@@ -31,6 +32,9 @@ class LevelSettings(BaseModel):
 
         if any(dimension <= 0 for dimension in self.size):
             raise ValueError("Level dimensions must be positive")
+
+        if any(not 0 <= channel <= 255 for channel in self.maze_color):
+            raise ValueError("Maze color values must be between 0 and 255")
 
         if self.time_limit is not None and self.time_limit <= 0:
             raise ValueError("Time limit must be positive")

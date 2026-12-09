@@ -100,6 +100,7 @@ class LevelManager:
         self.current_level = Level(
             level_number=settings.number,
             size=settings.size,
+            maze_color=settings.maze_color,
             seed=seed,
             lives=lives,
             player_speed=effective_player_speed,

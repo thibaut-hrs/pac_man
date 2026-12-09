@@ -472,7 +472,8 @@ def instruction_screen(
 
 def draw_esc(screen: pygame.Surface, layout: ScreenLayout, images: Images) -> None:
     text = "Press ESC to return to the menu"
-    estimated_width = len(text) * 7
+    scale = 2
+    estimated_width = len(text) * 7 * scale
 
     draw_text(
         screen,
@@ -480,4 +481,5 @@ def draw_esc(screen: pygame.Surface, layout: ScreenLayout, images: Images) -> No
         int(layout.screen_width / 2 - estimated_width / 2),
         int(layout.screen_height - 120),
         (255, 255, 255),
+        scale
     )

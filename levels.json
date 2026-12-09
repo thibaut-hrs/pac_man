@@ -3,7 +3,8 @@
         {
             "number": 1,
             "size": [11, 11],
-            "level_time_ratio": 0.77
+            "level_time_ratio": 0.77,
+            "maze_color": [0, 62, 255]
         },
         {
             "number": 2,
@@ -11,7 +12,8 @@
             "cherries_enabled": true,
             "cherry_ratio": 0.9,
             "points_per_cherry": 100,
-            "level_time_ratio": 0.84
+            "level_time_ratio": 0.84,
+            "maze_color": [205, 0, 60]
         },
         {
             "number": 3,
@@ -21,7 +23,8 @@
             "points_per_cherry": 100,
             "blueberries_enabled": true,
             "blueberry_ratio": 0.2,
-            "level_time_ratio": 0.87
+            "level_time_ratio": 0.87,
+            "maze_color": [0, 153, 0]
         },
         {
             "number": 4,
@@ -34,7 +37,8 @@
             "level_time_ratio": 0.93,
             "watermelons_enabled": true,
             "watermelon_ratio": 0.5,
-            "speed_increase_per_watermelon": 0.03
+            "speed_increase_per_watermelon": 0.03,
+            "maze_color": [255, 128, 0]
         },
         {
             "number": 5,
@@ -48,7 +52,8 @@
             "level_time_ratio": 1.0,
             "watermelons_enabled": true,
             "watermelon_ratio": 0.55,
-            "speed_increase_per_watermelon": 0.03
+            "speed_increase_per_watermelon": 0.03,
+            "maze_color": [204, 0, 204]
         },
         {
             "number": 6,
@@ -64,7 +69,8 @@
             "watermelon_ratio": 0.4,
             "speed_increase_per_watermelon": 0.03,
             "grapes_enabled": true,
-            "grape_ratio": 0.4
+            "grape_ratio": 0.4,
+            "maze_color": [0, 204, 204]
         },
         {
             "number": 7,
@@ -83,7 +89,8 @@
             "grape_ratio": 0.4,
             "apples_enabled": true,
             "apple_ratio": 0.8,
-            "seconds_per_apple": 15
+            "seconds_per_apple": 15,
+            "maze_color": [255, 51, 51]
         }
     ]
 }

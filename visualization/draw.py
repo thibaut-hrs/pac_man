@@ -19,7 +19,8 @@ GLYPH_HEIGHT = 7
 def draw_maze(
     screen: pygame.Surface,
     layout: ScreenLayout,
-    maze: list[list[int]]
+    maze: list[list[int]],
+    color: tuple[int, int, int] = (0, 128, 0),
 ) -> None:
     """Draw the maze walls."""
     l = layout
@@ -36,7 +37,7 @@ def draw_maze(
                     int(y),
                     int(x + l.cell_size),
                     int(y),
-                    (0, 128, 0),
+                    color,
                     thickness=layout.line_size
                 )
 
@@ -47,7 +48,7 @@ def draw_maze(
                     int(y + l.cell_size),
                     int(x + l.cell_size),
                     int(y + l.cell_size),
-                    (0, 128, 0),
+                    color,
                     thickness=layout.line_size
                 )
 
@@ -58,7 +59,7 @@ def draw_maze(
                     int(y),
                     int(x),
                     int(y + l.cell_size),
-                    (0, 128, 0),
+                    color,
                     thickness=layout.line_size
                 )
 
@@ -69,7 +70,7 @@ def draw_maze(
                     int(y),
                     int(x + l.cell_size),
                     int(y + l.cell_size),
-                    (0, 128, 0),
+                    color,
                     thickness=layout.line_size
                 )
 

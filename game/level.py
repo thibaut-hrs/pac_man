@@ -45,6 +45,7 @@ class Level:
         game_assets: GameAssets,
         background_path: str | Path | None = None,
         background_color: tuple[int, int, int] = (8, 8, 16),
+        maze_color: tuple[int, int, int] = (0, 128, 0),
         texts: list[LevelText] | None = None,
         time_limit: int = 90,
         pacgum_ratio: float = 0.7,
@@ -200,7 +201,12 @@ class Level:
             (self.layout.screen_width, self.layout.screen_height),
             pygame.SRCALPHA,
         )
-        draw_maze(self.maze_surface, self.layout, self.maze)
+        draw_maze(
+            self.maze_surface,
+            self.layout,
+            self.maze,
+            maze_color,
+        )
 
         # Level presentation
         self.background = self.create_background(
