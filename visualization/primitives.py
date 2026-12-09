@@ -2,6 +2,8 @@ import pygame
 import math
 import numpy as np
 
+from visualization.visual_data import ScreenLayout
+
 
 def draw_pixel(
     surface: pygame.Surface,
@@ -143,6 +145,70 @@ def draw_circle(
                 surface.set_at((x, y), color)
     finally:
         surface.unlock()
+
+
+def draw_rectangle(
+    screen: pygame.Surface,
+    layout: ScreenLayout,
+    box_height: int = 220,
+    box_width: int = 0,
+    x_decentering: int = 0,
+    y_decentering: int = 0
+) -> int:
+    if box_width <= 0:
+        box_width = int(layout.screen_width * 0.40)
+    box_x = int((layout.screen_width - box_width) // 2) - x_decentering
+    box_y = int((layout.screen_height - box_height) // 2) - y_decentering
+
+    for y in range(box_y, box_y + box_height):
+        draw_line(
+            screen,
+            box_x,
+            y,
+            box_x + box_width - 1,
+            y,
+            (15, 15, 35),
+            thickness=1
+        )
+
+    draw_line(
+        screen,
+        box_x,
+        box_y,
+        box_x + box_width - 1,
+        box_y,
+        (0, 170, 255),
+        thickness=3
+    )
+    draw_line(
+        screen,
+        box_x,
+        box_y + box_height - 1,
+        box_x + box_width - 1,
+        box_y + box_height - 1,
+        (0, 170, 255),
+        thickness=3
+    )
+    draw_line(
+        screen,
+        box_x,
+        box_y,
+        box_x,
+        box_y + box_height - 1,
+        (0, 170, 255),
+        thickness=3
+    )
+    draw_line(
+        screen,
+        box_x + box_width - 1,
+        box_y,
+        box_x + box_width - 1,
+        box_y + box_height - 1,
+        (0, 170, 255),
+        thickness=3
+    )
+
+    return box_y
 
 
 def scale_image(

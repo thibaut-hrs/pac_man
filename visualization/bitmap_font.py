@@ -14,34 +14,37 @@ def draw_text(
     color: tuple[int, int, int],
     scale: int = 1,
     spacing: int = 1,
+    line_spacing: int = 2,
 ) -> None:
     """Draw a string using the custom bitmap font."""
 
-    if scale <= 0 or spacing < 0:
+    if scale <= 0 or spacing < 0 or line_spacing < 0:
         return
 
-    cursor_x = x
+    for line_index, line in enumerate(text.splitlines()):
+        cursor_x = x
+        cursor_y = y + line_index * (GLYPH_HEIGHT + line_spacing) * scale
 
-    for character in text:
-        glyph = GLYPHS.get(character, GLYPHS["?"])
-        rows = glyph.split("/")
+        for character in line:
+            glyph = GLYPHS.get(character.upper(), GLYPHS["?"])
+            rows = glyph.split("/")
 
-        for row_index, row in enumerate(rows):
-            for column_index, pixel in enumerate(row):
-                if pixel == "1":
-                    pixel_x = cursor_x + column_index * scale
-                    pixel_y = y + row_index * scale
+            for row_index, row in enumerate(rows):
+                for column_index, pixel in enumerate(row):
+                    if pixel == "1":
+                        pixel_x = cursor_x + column_index * scale
+                        pixel_y = cursor_y + row_index * scale
 
-                    for offset_y in range(scale):
-                        for offset_x in range(scale):
-                            draw_pixel(
-                                surface,
-                                pixel_x + offset_x,
-                                pixel_y + offset_y,
-                                color,
-                            )
+                        for offset_y in range(scale):
+                            for offset_x in range(scale):
+                                draw_pixel(
+                                    surface,
+                                    pixel_x + offset_x,
+                                    pixel_y + offset_y,
+                                    color,
+                                )
 
-        cursor_x += (GLYPH_WIDTH + spacing) * scale
+            cursor_x += (GLYPH_WIDTH + spacing) * scale
 
 
 # Each glyph is a 5x7 bitmap.

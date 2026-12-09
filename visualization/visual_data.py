@@ -78,6 +78,7 @@ class States:
     win: str = "win"
     pause: str = "pause"
     next_level: str = "next_level"
+    new_collectible: str = "new_collectible"
     main_screens = ["start", score, cheat, instruction]
 
     current_state: str = "menu"

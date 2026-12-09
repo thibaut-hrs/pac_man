@@ -8,6 +8,7 @@ from visualization.draw import (
     draw_level,
     draw_nextlevel_screen,
     draw_fruit_collection,
+    draw_new_collectible_screen
 )
 from visualization.start_screens import (
     menu_screen, cheat_screen,
@@ -68,6 +69,8 @@ def main_visual(data: BasicData) -> None:
         game_assets=assets,
     )
     current_level = None
+    new_collectibles: list[str] = []
+    collectible_index = 0
 
     bg_image = scale_image(
         images.bg_image,
@@ -113,15 +116,45 @@ def main_visual(data: BasicData) -> None:
                     frightened = False
             elif states.current_state == states.cheat:
                 indexes.cheat_index = handle_cheat_events(event, indexes.cheat_index, cheat)
+
             elif states.current_state == states.game:
                 handle_game_events(event, current_level.player, states, cheat.level_skip)
+
             elif states.current_state == states.pause:
                 indexes.pause_index = handle_pause_events(event, indexes.pause_index, states)
+
             elif states.current_state == states.next_level:
                 handle_nextlevel_events(event, states)
+
                 if states.current_state == states.game:
+                    # Keep track of already unlocked collectibles
+                    previous_collectibles = set(
+                        level_manager.fruit_collection.fruits
+                    )
+
+                    # Create the next level
                     current_level = level_manager.next_level()
                     frightened = False
+
+                    # Detect newly unlocked collectibles
+                    new_collectibles = [
+                        name
+                        for name in level_manager.fruit_collection.fruits
+                        if name not in previous_collectibles
+                    ]
+
+                    if new_collectibles:
+                        collectible_index = 0
+                        states.current_state = states.new_collectible
+
+            elif states.current_state == states.new_collectible:
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_RETURN:
+                        collectible_index += 1
+
+                        if collectible_index >= len(new_collectibles):
+                            states.current_state = states.game
+
             elif states.current_state == states.lose or states.current_state == states.win:
                 handle_end_events(event, states, score_manager.score, level_manager.level_index)
 
@@ -142,6 +175,21 @@ def main_visual(data: BasicData) -> None:
             draw_pause(screen, menu_layout, images, indexes.pause_index)
         elif states.current_state == states.next_level:
             draw_nextlevel_screen(screen, menu_layout, images)
+        elif states.current_state == states.new_collectible:
+            # Draw the new level in the background
+            screen.blit(current_level.background, (0, 0))
+            screen.blit(current_level.maze_surface, (0, 0))
+
+            # Draw the collectible introduction screen on top
+            draw_new_collectible_screen(
+                screen,
+                menu_layout,
+                images,
+                assets,
+                new_collectibles[collectible_index],
+                collectible_index,
+                len(new_collectibles),
+            )
         elif states.current_state == states.game:
             level = current_level
 

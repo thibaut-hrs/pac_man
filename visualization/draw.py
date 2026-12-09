@@ -5,10 +5,16 @@ from game.player import Player
 from visualization.assets import GameAssets
 import pygame
 import random
-from visualization.primitives import draw_line, draw_circle, scale_image
+from visualization.primitives import draw_line, draw_rectangle, scale_image
 from visualization.bitmap_font import draw_text
 import math
 import time
+import textwrap
+
+
+GLYPH_WIDTH = 5
+GLYPH_HEIGHT = 7
+
 
 def draw_maze(
     screen: pygame.Surface,
@@ -121,7 +127,7 @@ def draw_level(
         screen,
         f"Level: {level}",
         layout.screen_width - 200, 20,
-        (23, 95, 255),
+        (0, 170, 255),
         scale=4
     )
 
@@ -235,20 +241,6 @@ def draw_title(screen: pygame.Surface, layout: ScreenLayout, images: Images) -> 
         ),
     )
 
-def draw_rectangle(screen: pygame.Surface, layout: ScreenLayout) -> int:
-    box_width = int(layout.screen_width * 0.40)
-    box_height = 220
-    box_x = int((layout.screen_width - box_width) // 2)
-    box_y = int((layout.screen_height - box_height) // 2)
-
-    for y in range(box_y, box_y + box_height):
-        draw_line(screen, box_x, y, box_x + box_width - 1, y, (15, 15, 35), thickness=1)
-
-    draw_line(screen, box_x, box_y, box_x + box_width - 1, box_y, (0, 170, 255), thickness=3)
-    draw_line(screen, box_x, box_y + box_height - 1, box_x + box_width - 1, box_y + box_height - 1, (0, 170, 255), thickness=3)
-    draw_line(screen, box_x, box_y, box_x, box_y + box_height - 1, (0, 170, 255), thickness=3)
-    draw_line(screen, box_x + box_width - 1, box_y, box_x + box_width - 1, box_y + box_height - 1, (0, 170, 255), thickness=3)
-    return box_y
 
 def draw_pause(
     screen: pygame.Surface,
@@ -313,6 +305,143 @@ def draw_nextlevel_screen(
 
     draw_text(screen, text, text_x, start_y, (0, 170, 255), 3)
 
+
+def draw_new_collectible_screen(
+    screen: pygame.Surface,
+    layout: ScreenLayout,
+    images: Images,
+    assets: GameAssets,
+    collectible_name: str,
+    collectible_index: int,
+    total_collectibles: int,
+) -> None:
+    draw_title(screen, layout, images)
+
+    box_width = int(layout.screen_width * 0.40)
+    box_height = 420
+
+    box_x = (layout.screen_width - box_width) // 2
+    box_y = draw_rectangle(
+        screen,
+        layout,
+        box_height=470,
+        box_width=1000,
+        y_decentering=-125
+    )
+
+    center_x = layout.screen_width // 2
+
+    # Block 1: Title
+    title = "NEW COLLECTIBLE UNLOCKED!"
+    draw_text(
+        screen,
+        title,
+        center_x - len(title) * 9,
+        box_y + 45,
+        (0, 170, 255),
+        scale=3,
+    )
+
+    # Block 2: Collectible image
+    fruit_sprites = {
+        "cherry": assets.cherry_sprites,
+        "apple": assets.apple_sprites,
+        "watermelon": assets.watermelon_sprites,
+        "blueberry": assets.blueberry_sprites,
+        "grape": assets.grape_sprites,
+    }
+
+    sprite = fruit_sprites[collectible_name][0]
+    sprite_size = 100
+    sprite = scale_image(sprite, sprite_size, sprite_size)
+
+    screen.blit(
+        sprite,
+        sprite.get_rect(
+            center=(center_x, box_y + 160)
+        ),
+    )
+
+    # Block 3: Description
+    descriptions = {
+    "cherry": textwrap.dedent("""
+        Pacgums and ghosts are no longer the only way to earn points!
+
+        This collectible may randomly appear at any time during the game.
+
+        Make sure to pick it up to earn bonus points!
+    """).strip(),
+        "apple": textwrap.dedent("""
+        Not bothered about the time limit yet?
+
+        Well, it's just a matter of time, if I may say, but don't worry!
+
+        This new collectible allows you to gain a few precious extra seconds.
+    """).strip(),
+        "watermelon": textwrap.dedent("""
+        Have you noticed ? Ghosts are getting faster.
+
+        And this is not the only bad news: It will get worse and worse!
+
+        But you can do it too, eat a watermelon, gain speed!
+    """).strip(),
+        "blueberry": textwrap.dedent("""
+        You can now regain your HP!
+
+        But be carefull, this collectible is rare.
+
+        Pick a blueberry to regain half a heart.
+    """).strip(),
+        "grape": textwrap.dedent("""
+        This is one that the ghosts are going to hate...
+
+        This collectible gives you the opportunity to freeze the time!
+
+        Pick a grape, and the ghost will freeze for a few seconds.
+    """).strip(),
+    }
+
+    description = descriptions[collectible_name]
+    description_lines = description.splitlines()
+
+    line_height = (GLYPH_HEIGHT + 2) * 2
+
+    for i, line in enumerate(description_lines):
+        text_width = len(line) * (GLYPH_WIDTH + 1) * 2 - 2
+        text_x = (layout.screen_width - text_width) // 2
+        text_y = box_y + 245 + i * line_height
+
+        draw_text(
+            screen,
+            line,
+            text_x,
+            text_y,
+            (255, 255, 255),
+            scale=2,
+        )
+
+    # Block 4: Continue
+    button_text = "Press ENTER to continue"
+    draw_text(
+        screen,
+        button_text,
+        center_x - len(button_text) * 6,
+        box_y + 400,
+        (0, 170, 255),
+        scale=2,
+    )
+
+    # Show progression when several collectibles are unlocked
+    if total_collectibles > 1:
+        progress = f"{collectible_index + 1}/{total_collectibles}"
+        draw_text(
+            screen,
+            progress,
+            box_x + box_width - 65,
+            box_y + box_height - 35,
+            (150, 150, 150),
+            scale=1,
+        )
 
 
 def draw_fruit_collection(
