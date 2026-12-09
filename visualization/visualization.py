@@ -34,6 +34,9 @@ SCREEN_WIDTH = 2100
 SCREEN_HEIGHT = 1350
 PADDING = 150
 
+CHEAT_EXTRA_LIVES = 3
+CHEAT_SPEED_BONUS = 3
+
 
 def main_visual(data: BasicData) -> None:
     pygame.init()
@@ -108,9 +111,19 @@ def main_visual(data: BasicData) -> None:
                 )
 
                 if states.current_state == states.game:
-                    player_speed = data.player_speed + 3 if cheat.increased_speed else data.player_speed
-                    start_lives = data.lives + 3 if cheat.extra_live else data.lives
-                    current_level = level_manager.start(start_lives, player_speed)
+                    cheat.extra_lives_applied = False
+
+                    start_lives = data.lives
+                    current_level = level_manager.start(data.lives, data.player_speed)
+
+                    if cheat.extra_live:
+                        current_level.player.lives += CHEAT_EXTRA_LIVES
+                        start_lives += CHEAT_EXTRA_LIVES
+                        cheat.extra_lives_applied = True
+
+                    if cheat.increased_speed:
+                        current_level.player.speed += CHEAT_SPEED_BONUS
+                        current_level.player_speed = current_level.player.speed
                     screen_layout = ScreenLayout(
                         current_level.maze,
                         SCREEN_WIDTH,
@@ -130,11 +143,37 @@ def main_visual(data: BasicData) -> None:
                 indexes.pause_index = handle_pause_events(event, indexes.pause_index, states)
 
             elif states.current_state == states.pause_cheat:
+                previous_extra_lives = cheat.extra_live
+                previous_increased_speed = cheat.increased_speed
+
                 indexes.cheat_index = handle_cheat_events(
                     event,
                     indexes.cheat_index,
                     cheat
                 )
+
+                player = current_level.player
+
+                # Extra lives
+                if (
+                    cheat.extra_live
+                    and not previous_extra_lives
+                    and not cheat.extra_lives_applied
+                ):
+                    player.lives += CHEAT_EXTRA_LIVES
+                    start_lives += CHEAT_EXTRA_LIVES
+                    cheat.extra_lives_applied = True
+
+                # Increased speed
+                if cheat.increased_speed != previous_increased_speed:
+                    speed_change = (
+                        CHEAT_SPEED_BONUS
+                        if cheat.increased_speed
+                        else -CHEAT_SPEED_BONUS
+                    )
+
+                    player.speed += speed_change
+                    current_level.player_speed += speed_change
 
             elif states.current_state == states.next_level:
                 handle_nextlevel_events(event, states)

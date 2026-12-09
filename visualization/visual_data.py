@@ -63,6 +63,7 @@ class CheatMode:
     level_skip: bool = False # To do
     ghost_freeze: bool = False
     extra_live: bool = False
+    extra_lives_applied: bool = False
     increased_speed: bool = False
     cheat_attrs = ["invincibility", "level_skip", "ghost_freeze", "extra_live", "increased_speed"]
 
