@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from get_data.parsing_scores import get_scores
 import pygame
+from typing import Protocol
+
 
 @dataclass
 class Images:
@@ -20,6 +22,11 @@ class Images:
     cheat_inactive = pygame.image.load("assets/start_screen/cheat_inactive.png")
     instructions_active = pygame.image.load("assets/start_screen/instructions_active.png")
     instructions_inactive = pygame.image.load("assets/start_screen/instructions_inactive.png")
+
+
+class BaseLayout(Protocol):
+    screen_width: int
+    screen_height: int
 
 
 @dataclass

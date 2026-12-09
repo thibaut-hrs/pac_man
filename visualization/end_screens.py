@@ -1,6 +1,6 @@
 import pygame
 from visualization.draw import draw_title
-from visualization.visual_data import ScreenLayout, Images
+from visualization.visual_data import ScreenLayout, BaseLayout, Images
 from visualization.start_screens import scores_screen
 from visualization.bitmap_font import draw_text
 import pygame
@@ -114,7 +114,7 @@ class EndAnimation:
                     
 
 
-def end_screen(screen: pygame.Surface, layout: ScreenLayout, images: Images, player_name: str, result: bool) -> None:
+def end_screen(screen: pygame.Surface, layout: BaseLayout, images: Images, player_name: str, result: bool) -> None:
     draw_title(screen, layout, images)
 
     title_text = "GAME OVER" if not result else "CONGRATULATIONS, YOU WIN!"

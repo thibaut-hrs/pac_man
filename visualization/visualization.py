@@ -1,23 +1,16 @@
 from visualization.draw import (
-    draw_score,
-    draw_timer,
-    draw_lives,
-    draw_speeds,
-    draw_ghosts,
-    draw_pause,
-    draw_level,
-    draw_key_info,
-    draw_start_message,
-    draw_nextlevel_screen,
-    draw_fruit_collection,
-    draw_new_collectible_screen
+    draw_score, draw_timer, draw_lives, draw_speeds, draw_ghosts, draw_pause,
+    draw_level, draw_key_info, draw_start_message, draw_nextlevel_screen,
+    draw_fruit_collection, draw_new_collectible_screen
 )
 from visualization.start_screens import (
     menu_screen, cheat_screen,
     instruction_screen, scores_screen
 )
 from visualization.end_screens import end_screen
-from visualization.visual_data import Images, ScreenLayout, MenuLayout, CheatMode, States, Indexes
+from visualization.visual_data import (
+    Images, MenuLayout, CheatMode, States, Indexes
+)
 from get_data.parsing_config import BasicData
 from visualization.end_screens import EndAnimation
 from game.score import ScoreManager
@@ -31,6 +24,7 @@ from visualization.handle_events import (
 )
 from visualization.assets import GameAssets
 from game.level_manager import LevelManager
+from game.level import Level
 
 SCREEN_WIDTH = 2100
 SCREEN_HEIGHT = 1350
@@ -41,6 +35,25 @@ CHEAT_SPEED_BONUS = 3
 
 
 def main_visual(data: BasicData) -> None:
+    """Initialize and run the graphical interface of the Pac-Man game.
+
+    Initializes Pygame, loads graphical assets, creates the game managers
+    and initializes the different interface states. Then runs the main
+    game loop, handling user events, updating game entities, managing
+    level progression and rendering the appropriate screen.
+
+    The game loop also controls the frame rate to maintain a consistent
+    refresh frequency. Pygame is properly closed when the application
+    exits.
+
+    Args:
+        data (BasicData): Configuration data containing the game settings,
+            including player lives, movement speed and scoring rules.
+
+    Returns:
+        None
+    """
+
     pygame.init()
     menu_layout = MenuLayout(SCREEN_WIDTH, SCREEN_HEIGHT, PADDING)
     images = Images()
@@ -55,10 +68,10 @@ def main_visual(data: BasicData) -> None:
 
     FRIGHTEN_DURATION = 7.0
     frightened = False
-    end_animation = None
+    end_animation: None | EndAnimation = None
     level_end_timer: None | float = None
-    level_end_destination = None
-    grapes_time = None
+    level_end_destination: None | str = None
+    grapes_time: float | None = None
     target_fps = 60
     target_frame_time = 1 / target_fps
 
@@ -75,7 +88,7 @@ def main_visual(data: BasicData) -> None:
         data=data,
         game_assets=assets,
     )
-    current_level = None
+    current_level: Level | None = None
     new_collectibles: list[str] = []
     collectible_index = 0
 
@@ -91,7 +104,6 @@ def main_visual(data: BasicData) -> None:
 
         delta_time = frame_start - previous_frame_time
         previous_frame_time = frame_start
-        mouse_pos = pygame.mouse.get_pos()
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -118,7 +130,11 @@ def main_visual(data: BasicData) -> None:
                     cheat.extra_lives_applied = False
 
                     start_lives = data.lives
-                    current_level = level_manager.start(data.lives, data.player_speed)
+
+                    current_level = level_manager.start(
+                        data.lives,
+                        data.player_speed
+                    )
                     level_end_timer = None
                     level_end_destination = None
 
@@ -130,25 +146,41 @@ def main_visual(data: BasicData) -> None:
                     if cheat.increased_speed:
                         current_level.player.speed += CHEAT_SPEED_BONUS
                         current_level.player_speed = current_level.player.speed
-                    screen_layout = ScreenLayout(
-                        current_level.maze,
-                        SCREEN_WIDTH,
-                        SCREEN_HEIGHT,
-                        PADDING
-                    )
+
                     score_manager.score = 0
                     frightened = False
 
             elif states.current_state == states.cheat:
-                indexes.cheat_index = handle_cheat_events(event, indexes.cheat_index, cheat)
+                indexes.cheat_index = handle_cheat_events(
+                    event,
+                    indexes.cheat_index,
+                    cheat
+                )
 
-            elif states.current_state == states.game and level_end_timer is None:
-                handle_game_events(event, current_level.player, states, cheat.level_skip)
+            elif (
+                states.current_state == states.game
+                and level_end_timer is None
+            ):
+
+                if current_level is None:
+                    raise RuntimeError(
+                        "Cannot handle game events without an active level"
+                    )
+
+                handle_game_events(
+                    event, current_level.player, states, cheat.level_skip
+                )
 
             elif states.current_state == states.pause:
-                indexes.pause_index = handle_pause_events(event, indexes.pause_index, states)
+                indexes.pause_index = handle_pause_events(
+                    event, indexes.pause_index, states
+                )
 
             elif states.current_state == states.pause_cheat:
+                if current_level is None:
+                    raise RuntimeError(
+                        "Cannot handle game events without an active level"
+                    )
                 previous_extra_lives = cheat.extra_live
                 previous_increased_speed = cheat.increased_speed
 
@@ -213,10 +245,15 @@ def main_visual(data: BasicData) -> None:
                         if collectible_index >= len(new_collectibles):
                             states.current_state = states.game
 
-            elif states.current_state == states.lose or states.current_state == states.win:
-                handle_end_events(event, states, score_manager.score, level_manager.level_index)
-
-
+            elif (
+                states.current_state == states.lose
+                or states.current_state == states.win
+            ):
+                handle_end_events(
+                    event, states,
+                    score_manager.score,
+                    level_manager.level_index
+                )
 
         if states.current_state not in (
             states.pause,
@@ -230,7 +267,9 @@ def main_visual(data: BasicData) -> None:
         elif states.current_state == states.score:
             scores_screen(screen, menu_layout, images, states.scores)
         elif states.current_state == states.cheat:
-            cheat_screen(screen, menu_layout, images, indexes.cheat_index, cheat)
+            cheat_screen(
+                screen, menu_layout, images, indexes.cheat_index, cheat
+            )
         elif states.current_state == states.instruction:
             instruction_screen(screen, menu_layout, images)
         elif states.current_state == states.pause:
@@ -247,6 +286,10 @@ def main_visual(data: BasicData) -> None:
         elif states.current_state == states.next_level:
             draw_nextlevel_screen(screen, menu_layout, images)
         elif states.current_state == states.new_collectible:
+            if current_level is None:
+                raise RuntimeError(
+                    "Cannot handle game events without an active level"
+                )
             # Draw the new level in the background
             screen.blit(current_level.background, (0, 0))
             screen.blit(current_level.maze_surface, (0, 0))
@@ -263,12 +306,19 @@ def main_visual(data: BasicData) -> None:
             )
         elif states.current_state == states.game:
             level = current_level
+            if level is None:
+                raise RuntimeError(
+                    "Cannot handle game events without an active level"
+                )
 
             # Start the transition when level is cleared
             transition_active = level_end_timer is not None
             if transition_active and level_end_timer is not None:
                 level_end_timer += delta_time
-                if level_end_timer >= 2.0:
+                if (
+                    level_end_timer >= 2.0
+                    and level_end_destination is not None
+                ):
                     states.current_state = level_end_destination
                     level_end_timer = None
                     level_end_destination = None
@@ -322,10 +372,10 @@ def main_visual(data: BasicData) -> None:
                 level.grapes.update(delta_time, current_position)
 
                 collected = pacgums.collect(current_position)
-        
+
                 if collected is not None:
                     score_manager.collect_pacgum(collected)
-        
+
                 if collected == "super":
                     frightened = True
                     for ghost in ghosts:
@@ -333,7 +383,10 @@ def main_visual(data: BasicData) -> None:
                         ghost.frightened = True
                     frightened_start = time.perf_counter()
 
-                if (not pacgums.pacgums and not pacgums.super_pacgums) or states.level_skip:
+                if (
+                    (not pacgums.pacgums and not pacgums.super_pacgums)
+                    or states.level_skip
+                ):
                     level_end_timer = 0.0
 
                     if level_manager.has_next_level:
@@ -360,7 +413,8 @@ def main_visual(data: BasicData) -> None:
                     player.speed *= (
                         1 + level.speed_increase_per_watermelon
                     )
-                    # Keep the new speed for the next level and after losing a life
+                    # Keep the new speed for the next level
+                    # and after losing a life
                     level.player_speed = player.speed
 
                 # Blueberry collection
@@ -374,13 +428,20 @@ def main_visual(data: BasicData) -> None:
                     if not cheat.ghost_freeze:
                         cheat.ghost_freeze = True
                         grapes_time = time.perf_counter()
-                if grapes_time is not None and time.perf_counter() - grapes_time >= 3.0:
+                if (
+                    grapes_time is not None
+                    and time.perf_counter() - grapes_time >= 3.0
+                ):
                     cheat.ghost_freeze = False
                     grapes_time = None
 
-
                 # Check end of frightened timer
-                if frightened and time.perf_counter() - frightened_start >= FRIGHTEN_DURATION:
+                if frightened:
+                    frightened_timer = time.perf_counter() - frightened_start
+                if (
+                    frightened
+                    and frightened_timer >= FRIGHTEN_DURATION
+                ):
                     frightened = False
 
                     for ghost in ghosts:
@@ -393,8 +454,11 @@ def main_visual(data: BasicData) -> None:
 
                 # Check collision with ghosts/restart game
                 for ghost in ghosts:
-                    distance_to_ghost = ((ghost.x - player.x) ** 2 + (ghost.y - player.y) ** 2) ** 0.5
-            
+                    distance_to_ghost = (
+                        (ghost.x - player.x) ** 2
+                        + (ghost.y - player.y) ** 2
+                        ) ** 0.5
+
                     if cheat.invincibility:
                         break
 
@@ -417,7 +481,10 @@ def main_visual(data: BasicData) -> None:
                             if player.lives <= 0:
                                 states.current_state = states.lose
                             else:
-                                level.player, level.ghosts = initialize_entities(
+                                (
+                                    level.player,
+                                    level.ghosts
+                                ) = initialize_entities(
                                     level.maze,
                                     level.player_start,
                                     player.lives,
@@ -428,7 +495,7 @@ def main_visual(data: BasicData) -> None:
                                 level.apply_ghost_speeds()
 
                             break
-    
+
             pacgums.draw(
                 screen,
                 layout.cell_size,
@@ -463,7 +530,7 @@ def main_visual(data: BasicData) -> None:
                 layout.offset_x,
                 layout.offset_y,
             )
-            
+
             level.grapes.draw(
                 screen,
                 layout.cell_size,
@@ -514,7 +581,11 @@ def main_visual(data: BasicData) -> None:
                 player,
                 delta_time,
                 frightened,
-                cheat.ghost_freeze or not level.level_started or transition_active
+                (
+                    cheat.ghost_freeze
+                    or not level.level_started
+                    or transition_active
+                )
             )
 
             if not level.level_started:
@@ -536,19 +607,25 @@ def main_visual(data: BasicData) -> None:
                 level.ghost_speed,
                 level_manager.base_ghost_speed,
             )
-    
+
             if player.lives <= 0:
                 states.current_state = states.lose
                 end_animation = None
 
-        elif states.current_state == states.lose or states.current_state == states.win:
+        elif (
+            states.current_state == states.lose
+            or states.current_state == states.win
+        ):
             if end_animation is None:
                 end_animation = EndAnimation(layout, assets)
             end_animation.update(delta_time)
-        
+
             end_animation.draw(screen)
-            end_screen(screen, menu_layout, images, states.player_name, states.current_state == states.win)
-            
+            end_screen(
+                screen, menu_layout, images, states.player_name,
+                states.current_state == states.win
+            )
+
         pygame.display.flip()
 
     elapsed_time = time.perf_counter() - frame_start

@@ -1,6 +1,6 @@
 from utils.check_wall import _has_W_wall, _has_S_wall, _has_N_wall, _has_E_wall
 from game.ghosts import RedGhost, OrangeGhost, PinkGhost, BlueGhost
-from visualization.visual_data import ScreenLayout, Images
+from visualization.visual_data import ScreenLayout, BaseLayout, Images
 from game.player import Player
 from visualization.assets import GameAssets
 import pygame
@@ -298,7 +298,7 @@ def draw_title(screen: pygame.Surface, layout: ScreenLayout, images: Images) -> 
 
 def draw_pause(
     screen: pygame.Surface,
-    layout: ScreenLayout,
+    layout: BaseLayout,
     images: Images,
     index: int
 ) -> None:
@@ -339,7 +339,7 @@ def draw_pause(
 
 def draw_nextlevel_screen(
     screen: pygame.Surface,
-    layout: ScreenLayout,
+    layout: BaseLayout,
     images: Images
 ) -> None:
     draw_title(screen, layout, images)
@@ -362,7 +362,7 @@ def draw_nextlevel_screen(
 
 def draw_new_collectible_screen(
     screen: pygame.Surface,
-    layout: ScreenLayout,
+    layout: BaseLayout,
     images: Images,
     assets: GameAssets,
     collectible_name: str,

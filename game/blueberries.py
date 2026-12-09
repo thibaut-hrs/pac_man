@@ -123,9 +123,9 @@ class BlueberryManager:
     def draw(
         self,
         screen: pygame.Surface,
-        cell_size: int,
-        offset_x: int,
-        offset_y: int,
+        cell_size: float,
+        offset_x: float,
+        offset_y: float,
     ) -> None:
         """Draw all blueberries."""
 

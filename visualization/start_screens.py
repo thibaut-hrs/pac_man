@@ -255,7 +255,7 @@
 
 from utils.check_wall import _has_W_wall, _has_S_wall, _has_N_wall, _has_E_wall
 from game.ghosts import RedGhost, OrangeGhost, PinkGhost, BlueGhost
-from visualization.visual_data import ScreenLayout, Images, CheatMode
+from visualization.visual_data import ScreenLayout, BaseLayout, Images, CheatMode
 from game.player import Player
 import pygame
 from visualization.primitives import draw_rectangle, scale_image
@@ -264,7 +264,7 @@ from visualization.draw import draw_title
 
 
 def menu_screen(
-    screen: pygame.Surface, layout: ScreenLayout, images: Images, index: int = 1
+    screen: pygame.Surface, layout: BaseLayout, images: Images, index: int = 1
 ) -> None:
     draw_title(screen, layout, images)
 
@@ -292,7 +292,7 @@ def menu_screen(
 
 def scores_screen(
     screen: pygame.Surface,
-    layout: ScreenLayout,
+    layout: BaseLayout,
     images: Images,
     scores: list[tuple[str, int, int]],
 ) -> None:
@@ -341,7 +341,7 @@ def scores_screen(
 
 def cheat_screen(
     screen: pygame.Surface,
-    layout: ScreenLayout,
+    layout: BaseLayout,
     images: Images,
     index: int,
     cheat: CheatMode,
@@ -427,7 +427,7 @@ def cheat_screen(
 
 
 def instruction_screen(
-    screen: pygame.Surface, layout: ScreenLayout, images: Images
+    screen: pygame.Surface, layout: BaseLayout, images: Images
 ) -> None:
     draw_title(screen, layout, images)
 
