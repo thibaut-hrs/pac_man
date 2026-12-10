@@ -22,7 +22,14 @@ def draw_maze(
     maze: list[list[int]],
     color: tuple[int, int, int] = (0, 128, 0),
 ) -> None:
-    """Draw the maze walls."""
+    """Draw the maze walls.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        layout: Layout information used to position the maze.
+        maze: The maze structure
+        color: RGB color for the walls.
+    """
     lay = layout
 
     for row in range(lay.row_len):
@@ -98,7 +105,12 @@ def draw_timer(
     screen: pygame.Surface,
     timer: int,
 ) -> None:
-    """Draw the timer with a blinking warning when time is running out."""
+    """Draw the timer with a blinking warning when time is running out.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        timer: Time in seconds before the end of the game
+    """
 
     color = (255, 255, 255)
 
@@ -150,7 +162,12 @@ def draw_start_message(
     screen: pygame.Surface,
     layout: ScreenLayout,
 ) -> None:
-    """Display a message while waiting for the first player movement."""
+    """Display a message while waiting for the first player movement.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        layout: Layout information used to position the text.
+    """
     message = "Move to start the level"
     scale = 3
 
@@ -216,7 +233,15 @@ def draw_lives(
     lives: float,
     start_lives: float,
 ) -> None:
-    """Draw the remaining lives, including half hearts."""
+    """Draw the remaining lives, including half hearts.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        layout: Layout information used to position the text.
+        images: Collection of graphical assets containing the title image.
+        lives: Current number of lives for the player
+        start_lives: Number of starting lives
+    """
 
     size = int(layout.cell_size * 0.85)
 
@@ -587,6 +612,12 @@ def draw_fruit_collection(
     """
     Draw unlocked fruits and their total
     collection counts above the maze.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        layout: Layout information used to position the screen elements.
+        fruit_collection: Each fruit and the number the player possesses.
+        assets: Game assets containing the collectible sprites.
     """
 
     fruit_sprites = {
@@ -654,7 +685,16 @@ def draw_speeds(
     ghost_speed: float,
     base_ghost_speed: float,
 ) -> None:
-    """Draw player and ghost speed percentages below the maze."""
+    """Draw player and ghost speed percentages below the maze.
+
+    Args:
+        screen: The Pygame surface on which to draw.
+        layout: Layout information used to position the screen elements.
+        player_speed: The actual player speed.
+        base_player_speed: The starting speed of the player.
+        ghost_speed: Average actual ghost speed.
+        base_ghost_speed: Average starting speed of the ghosts.
+    """
 
     player_percentage = round(
         player_speed / base_player_speed * 100

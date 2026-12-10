@@ -16,7 +16,18 @@ def draw_text(
     spacing: int = 1,
     line_spacing: int = 2,
 ) -> None:
-    """Draw a string using the custom bitmap font."""
+    """Draw a string using the custom bitmap font.
+
+    Args:
+        surface: The Pygame surface on which to draw.
+        text: The text to print to the surface
+        x: Horizontal coordinate of the top left first letter.
+        y: Vertical coordinate of the the top left first letter.
+        color: RGB color of the pixel.
+        scale: Size of the text.
+        spacing: Number of pixels separating each letter.
+        line_spacing: Number of pixels separating each line.
+    """
 
     if scale <= 0 or spacing < 0 or line_spacing < 0:
         return

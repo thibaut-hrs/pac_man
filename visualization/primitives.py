@@ -237,6 +237,11 @@ def scale_image(
     """
     Resize an image using nearest-neighbor interpolation
     and handle transparency.
+
+    Args:
+        surface: The Pygame surface on to draw.
+        target_width: The new width for the surface.
+        target_height: The new width for the surface.
     """
 
     if target_width <= 0 or target_height <= 0:
