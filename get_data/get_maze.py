@@ -24,7 +24,8 @@ def init_maze(
             perfect=False,
             seed=seed
         )
-        return generator.maze
+        maze: list[list[int]] = generator.maze
+        return maze
 
     finally:
         random.setstate(random_state)

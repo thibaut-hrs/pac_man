@@ -448,6 +448,16 @@ def draw_nextlevel_screen(
 
     draw_text(screen, text, text_x, start_y, (0, 170, 255), 3)
 
+    button_text = "Press ENTER to continue"
+    draw_text(
+        screen,
+        button_text,
+        center_x - len(button_text) * 6,
+        box_y + 150,
+        (0, 170, 255),
+        scale=2,
+    )
+
 
 def draw_new_collectible_screen(
     screen: pygame.Surface,

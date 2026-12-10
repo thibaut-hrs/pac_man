@@ -27,9 +27,9 @@ class Player:
 
         self.speed = speed
 
-        self.direction = None
-        self.next_direction = None
-        self.facing_direction = "RIGHT"
+        self.direction: str | None = None
+        self.next_direction: str | None = None
+        self.facing_direction: str = "RIGHT"
 
         self.lives = lives
 

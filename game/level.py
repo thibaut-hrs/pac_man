@@ -5,12 +5,14 @@ import pygame
 from game.player import Player
 from game.ghosts import Ghost, RedGhost, BlueGhost, PinkGhost, OrangeGhost
 from game.pacgums import PacgumManager
-from game.cherries import CherryManager
-from game.apples import AppleManager
-from game.watermelons import WatermelonManager
-from game.blueberries import BlueberryManager
-from game.grapes import GrapeManager
-
+from game.objects import (
+    CherryManager,
+    AppleManager,
+    WatermelonManager,
+    BlueberryManager,
+    GrapeManager,
+    ObjectsManager
+)
 from get_data.get_maze import init_maze
 from utils.get_player_start import get_player_start
 
@@ -112,9 +114,6 @@ class Level:
             ),
         ]
 
-        self.player_speed = player_speed
-        self.ghost_speed = ghost_speed
-
         # Pacgum initialization
         self.pacgums = PacgumManager(
             self.maze,
@@ -122,78 +121,57 @@ class Level:
             ratio=pacgum_ratio,
         )
 
-        # Cherry initialization
-        self.cherries = CherryManager(
-            maze=self.maze,
-            player_start=self.player_start,
-            pacgums=self.pacgums.pacgums,
-            super_pacgums=self.pacgums.super_pacgums,
-            assets=game_assets.cherry_sprites,
-            ratio=cherry_ratio,
-            enabled=cherries_enabled,
-        )
+        self.player_speed = player_speed
+        self.ghost_speed = ghost_speed
+
         self.points_per_cherry = points_per_cherry
-
-        # Apple initialization
-        self.apples = AppleManager(
-            maze=self.maze,
-            player_start=self.player_start,
-            pacgums=self.pacgums.pacgums,
-            super_pacgums=self.pacgums.super_pacgums,
-            assets=game_assets.apple_sprites,
-            ratio=apple_ratio,
-            enabled=apples_enabled,
-            other_collectibles=self.cherries.cherries,
-        )
         self.seconds_per_apple = seconds_per_apple
-
-        # Watermelon initialization
-        self.watermelons = WatermelonManager(
-            maze=self.maze,
-            player_start=self.player_start,
-            pacgums=self.pacgums.pacgums,
-            super_pacgums=self.pacgums.super_pacgums,
-            assets=game_assets.watermelon_sprites,
-            ratio=watermelon_ratio,
-            enabled=watermelons_enabled,
-            other_collectibles=(
-                self.cherries.cherries,
-                self.apples.apples,
-            ),
-        )
         self.speed_increase_per_watermelon = speed_increase_per_watermelon
 
-        # Blueberry initialization
-        self.blueberries = BlueberryManager(
-            maze=self.maze,
-            player_start=self.player_start,
-            pacgums=self.pacgums.pacgums,
-            super_pacgums=self.pacgums.super_pacgums,
-            assets=game_assets.blueberry_sprites,
-            ratio=blueberry_ratio,
-            enabled=blueberries_enabled,
-            other_collectibles=(
-                self.cherries.cherries,
-                self.apples.apples,
-                self.watermelons.watermelons,
-            ),
-        )
+        occupied: set[tuple[int, int]] = set()
 
-        # Grape initialization
-        self.grapes = GrapeManager(
-            maze=self.maze,
-            player_start=self.player_start,
-            pacgums=self.pacgums.pacgums,
-            super_pacgums=self.pacgums.super_pacgums,
-            assets=game_assets.grape_sprites,
-            ratio=grape_ratio,
-            enabled=grapes_enabled,
-            other_collectibles=(
-                self.cherries.cherries,
-                self.apples.apples,
-                self.watermelons.watermelons,
-                self.blueberries.blueberries
-            ),
+        self.cherries = self.make_object_manager(
+            CherryManager,
+            game_assets.cherry_sprites,
+            cherry_ratio,
+            cherries_enabled,
+            occupied.copy(),
+        )
+        occupied.update(self.cherries.objects)
+
+        self.apples = self.make_object_manager(
+            AppleManager,
+            game_assets.apple_sprites,
+            apple_ratio,
+            apples_enabled,
+            occupied.copy(),
+        )
+        occupied.update(self.apples.objects)
+
+        self.watermelons = self.make_object_manager(
+            WatermelonManager,
+            game_assets.watermelon_sprites,
+            watermelon_ratio,
+            watermelons_enabled,
+            occupied.copy(),
+        )
+        occupied.update(self.watermelons.objects)
+
+        self.blueberries = self.make_object_manager(
+            BlueberryManager,
+            game_assets.blueberry_sprites,
+            blueberry_ratio,
+            blueberries_enabled,
+            occupied.copy(),
+        )
+        occupied.update(self.blueberries.objects)
+
+        self.grapes = self.make_object_manager(
+            GrapeManager,
+            game_assets.grape_sprites,
+            grape_ratio,
+            grapes_enabled,
+            occupied.copy(),
         )
 
         # Maze rendering
@@ -226,6 +204,26 @@ class Level:
             background_color,
         )
         self.texts = texts if texts is not None else []
+
+    def make_object_manager(
+        self,
+        manager_cls: type[ObjectsManager],
+        assets: list[pygame.Surface],
+        ratio: float,
+        enabled: bool,
+        other_collectibles: set[tuple[int, int]]
+    ) -> ObjectsManager:
+        manager = manager_cls(
+            maze=self.maze,
+            player_start=self.player_start,
+            pacgums=self.pacgums.pacgums,
+            super_pacgums=self.pacgums.super_pacgums,
+            assets=assets,
+            ratio=ratio,
+            enabled=enabled,
+            other_collectibles=other_collectibles,
+        )
+        return manager
 
     def create_background(
         self,
