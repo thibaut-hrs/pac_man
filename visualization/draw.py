@@ -152,7 +152,7 @@ def draw_level(
     draw_text(
         screen,
         f"Level: {level}",
-        layout.screen_width - 200, 20,
+        layout.screen_width - 230, 20,
         (0, 170, 255),
         scale=4
     )
