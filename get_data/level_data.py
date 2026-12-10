@@ -24,6 +24,7 @@ class LevelSettings(BaseModel):
     blueberry_ratio: float = 0.1
     grapes_enabled: bool = False
     grape_ratio: float = 0.1
+    bat_enabled: bool = False
 
     @model_validator(mode="after")
     def validate_settings(self):

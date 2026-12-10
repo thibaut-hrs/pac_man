@@ -18,6 +18,7 @@ class GameAssets:
         self.watermelon_sprites = self.load_watermelon_sprites()
         self.blueberry_sprites = self.load_blueberry_sprites()
         self.grape_sprites = self.load_grape_sprites()
+        self.bat_sprites = self.load_bat_sprites()
 
     def load_player_sprites(
         self
@@ -266,3 +267,39 @@ class GameAssets:
                 ) from e
 
         return sprites
+
+    def load_bat_sprites(self) -> dict[str, list[pygame.Surface]]:
+        """Load the animation sprites for the bat in each direction.
+
+        Returns:
+            A dictionary mapping each movement direction to its list of
+            animation frames.
+
+        Raises:
+            RuntimeError: If a required sprite cannot be loaded.
+        """
+
+        directions = ["UP", "DOWN", "LEFT", "RIGHT"]
+
+        bat_sprites = {}
+
+        for direction in directions:
+            folder = Path("assets/bat") / direction.lower()
+
+            sprites = []
+
+            for i in range(1, 3):
+                image_path = folder / f"{direction.lower()}_{i}.png"
+
+                try:
+                    image = pygame.image.load(image_path).convert_alpha()
+                    sprites.append(image)
+
+                except (pygame.error, FileNotFoundError) as e:
+                    raise RuntimeError(
+                        f"Unable to load sprite: {image_path}"
+                    ) from e
+
+            bat_sprites[direction] = sprites
+
+        return bat_sprites

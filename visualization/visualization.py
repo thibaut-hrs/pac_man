@@ -35,6 +35,9 @@ PADDING = 150
 CHEAT_EXTRA_LIVES = 3
 CHEAT_SPEED_BONUS = 3
 
+BAT_POINTS = 5000
+BAT_COLLISION_DISTANCE = 0.5
+
 
 def main_visual(data: BasicData) -> None:
     """Initialize and run the graphical interface of the Pac-Man game.
@@ -363,6 +366,13 @@ def main_visual(data: BasicData) -> None:
                 level.remaining_time -= delta_time
                 level.update_ghost_speeds(delta_time)
 
+                # Update bat
+                if level.bat is not None:
+                    level.bat.update(
+                        player.get_current_cell(),
+                        delta_time,
+                    )
+
                 # Check pacgum collection
                 current_position = player.get_current_cell()
 
@@ -454,49 +464,69 @@ def main_visual(data: BasicData) -> None:
                             ghost.blink_timer = 0.0
                             ghost.blink_white = False
 
+                # Check collision with bat
+                if level.bat is not None:
+                    distance_to_bat = (
+                        (level.bat.x - player.x) ** 2
+                        + (level.bat.y - player.y) ** 2
+                    ) ** 0.5
+
+                    if distance_to_bat < BAT_COLLISION_DISTANCE:
+                        score_manager.add_points(BAT_POINTS)
+
+                        level_end_timer = 0.0
+
+                        if level_manager.has_next_level:
+                            level_end_destination = states.next_level
+                        else:
+                            level_end_destination = states.win
+
+                        frightened = False
+
                 # Check collision with ghosts/restart game
-                for ghost in ghosts:
-                    distance_to_ghost = (
-                        (ghost.x - player.x) ** 2
-                        + (ghost.y - player.y) ** 2
-                        ) ** 0.5
+                if level_end_timer is None:
+                    for ghost in ghosts:
+                        distance_to_ghost = (
+                            (ghost.x - player.x) ** 2
+                            + (ghost.y - player.y) ** 2
+                            ) ** 0.5
 
-                    if cheat.invincibility:
-                        break
-
-                    if distance_to_ghost < 0.5:
-
-                        # Ignore ghosts returning to their corner
-                        if ghost.eaten or ghost.collision_grace_timer > 0:
-                            continue
-
-                        # Eat frightened ghosts
-                        if ghost.frightened:
-                            score_manager.collect_ghost()
-                            ghost.set_eaten()
-
-                        # Normal ghosts hurt the player
-                        elif ghost.is_chasing:
-                            player.lives -= 1
-                            frightened = False
-
-                            if player.lives <= 0:
-                                states.current_state = states.lose
-                            else:
-                                (
-                                    level.player,
-                                    level.ghosts
-                                ) = initialize_entities(
-                                    level.maze,
-                                    level.player_start,
-                                    player.lives,
-                                    level.player_speed,
-                                    level.initial_ghost_speed,
-                                    assets,
-                                )
-                                level.apply_ghost_speeds()
-
+                        if cheat.invincibility:
                             break
+
+                        if distance_to_ghost < 0.5:
+
+                            # Ignore ghosts returning to their corner
+                            if ghost.eaten or ghost.collision_grace_timer > 0:
+                                continue
+
+                            # Eat frightened ghosts
+                            if ghost.frightened:
+                                score_manager.collect_ghost()
+                                ghost.set_eaten()
+
+                            # Normal ghosts hurt the player
+                            elif ghost.is_chasing:
+                                player.lives -= 1
+                                frightened = False
+
+                                if player.lives <= 0:
+                                    states.current_state = states.lose
+                                else:
+                                    (
+                                        level.player,
+                                        level.ghosts
+                                    ) = initialize_entities(
+                                        level.maze,
+                                        level.player_start,
+                                        player.lives,
+                                        level.player_speed,
+                                        level.initial_ghost_speed,
+                                        assets,
+                                    )
+                                    level.apply_ghost_speeds()
+
+                                break
 
             pacgums.draw(
                 screen,
@@ -539,6 +569,14 @@ def main_visual(data: BasicData) -> None:
                 layout.offset_x,
                 layout.offset_y,
             )
+
+            if level.bat is not None:
+                level.bat.draw(
+                    screen,
+                    layout.cell_size,
+                    layout.offset_x,
+                    layout.offset_y,
+                )
 
             player.draw(
                 screen,

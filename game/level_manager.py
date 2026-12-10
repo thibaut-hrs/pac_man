@@ -128,6 +128,7 @@ class LevelManager:
             blueberry_ratio=settings.blueberry_ratio,
             grapes_enabled=settings.grapes_enabled,
             grape_ratio=settings.grape_ratio,
+            bat_enabled=settings.bat_enabled,
         )
 
         # Unlock fruits available in this level

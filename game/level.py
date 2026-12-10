@@ -4,6 +4,7 @@ import pygame
 
 from game.player import Player
 from game.ghosts import Ghost, RedGhost, BlueGhost, PinkGhost, OrangeGhost
+from game.bat import Bat
 from game.pacgums import PacgumManager
 from game.cherries import CherryManager
 from game.apples import AppleManager
@@ -60,7 +61,8 @@ class Level:
         blueberries_enabled: bool = False,
         blueberry_ratio: float = 0.1,
         grapes_enabled: bool = False,
-        grape_ratio: float = 0.1
+        grape_ratio: float = 0.1,
+        bat_enabled: bool = False
     ) -> None:
 
         # Level information
@@ -74,6 +76,7 @@ class Level:
         self.initial_ghost_speed = ghost_speed
         self.ghost_speed = ghost_speed
         self.ghost_speed_increase_ratio = ghost_speed_increase_ratio
+        self.bat_enabled = bat_enabled
 
         # Maze initialization
         self.maze = init_maze(size, seed)
@@ -111,6 +114,41 @@ class Level:
                 ghost_speed
             ),
         ]
+
+        # Bat initialization
+        self.bat = None
+
+        if self.bat_enabled:
+            occupied_positions = {
+                (self.player.row, self.player.col),
+                *((ghost.row, ghost.col) for ghost in self.ghosts),
+            }
+
+            available_positions = [
+                (row, col)
+                for row in range(len(self.maze))
+                for col in range(len(self.maze[0]))
+                if (
+                    self.maze[row][col] != 15
+                    and (row, col) not in occupied_positions
+                )
+            ]
+
+            if available_positions:
+                bat_start = max(
+                    available_positions,
+                    key=lambda pos: (
+                        abs(pos[0] - self.player.row)
+                        + abs(pos[1] - self.player.col)
+                    ),
+                )
+
+                self.bat = Bat(
+                    maze=self.maze,
+                    position=bat_start,
+                    speed=player_speed * 0.95,
+                    sprites=game_assets.bat_sprites,
+                )
 
         self.player_speed = player_speed
         self.ghost_speed = ghost_speed
