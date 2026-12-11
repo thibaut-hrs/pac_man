@@ -5,7 +5,7 @@ from visualization.primitives import scale_image
 from game.animation import SpriteAnimator
 
 
-class GrapeManager:
+class ObjectsManager:
     def __init__(
         self,
         maze: list[list[int]],
@@ -15,19 +15,20 @@ class GrapeManager:
         assets: list[pygame.Surface],
         ratio: float = 0.1,
         enabled: bool = False,
-        other_collectibles: tuple[set[tuple[int, int]], ...] = (),
+        other_collectibles: set[tuple[int, int]] | None = None,
     ) -> None:
         self.maze = maze
         self.player_start = player_start
         self.pacgums = pacgums
         self.super_pacgums = super_pacgums
-        self.other_collectibles = other_collectibles
+        self.other_collectibles = (
+            other_collectibles if other_collectibles is not None else set()
+        )
 
         self.ratio = ratio
         self.enabled = enabled
 
-        self.grapes: set[tuple[int, int]] = set()
-
+        self.objects: set[tuple[int, int]] = set()
         self.scaled_images: dict[tuple[int, int], pygame.Surface] = {}
 
         self.spawn_timer = self.get_next_spawn_delay()
@@ -45,7 +46,7 @@ class GrapeManager:
         )
 
     def get_next_spawn_delay(self) -> float:
-        """Return a random delay before the next cherry appears."""
+        """Return a random delay before the next object appears."""
 
         if not self.enabled or self.ratio <= 0:
             return float("inf")
@@ -56,7 +57,7 @@ class GrapeManager:
         return random.uniform(min_delay, max_delay) / self.ratio
 
     def spawn(self, player_position: tuple[int, int]) -> None:
-        """Spawn one cherry on a random eligible cell."""
+        """Spawn one object on a random eligible cell."""
 
         available_positions = []
 
@@ -67,22 +68,19 @@ class GrapeManager:
                 if self.maze[row][col] == 15:
                     continue
 
-                if (
-                    position == self.player_start
-                    or position == player_position
-                ):
+                if position == self.player_start:
+                    continue
+
+                if position == player_position:
                     continue
 
                 if position in self.pacgums or position in self.super_pacgums:
                     continue
 
-                if position in self.grapes:
+                if position in self.objects:
                     continue
 
-                if any(
-                    position in collectibles
-                    for collectibles in self.other_collectibles
-                ):
+                if position in self.other_collectibles:
                     continue
 
                 available_positions.append(position)
@@ -91,14 +89,14 @@ class GrapeManager:
             return
 
         position = random.choice(available_positions)
-        self.grapes.add(position)
+        self.objects.add(position)
 
     def update(
         self,
         delta_time: float,
         player_position: tuple[int, int],
     ) -> None:
-        """Update the cherry spawn timer."""
+        """Update the object animation and spawn timer."""
 
         if not self.enabled:
             return
@@ -116,10 +114,12 @@ class GrapeManager:
             self.spawn_timer = self.get_next_spawn_delay()
 
     def collect(self, player_position: tuple[int, int]) -> bool:
-        if player_position not in self.grapes:
+        """Remove an object if the player collects it."""
+
+        if player_position not in self.objects:
             return False
 
-        self.grapes.remove(player_position)
+        self.objects.remove(player_position)
         return True
 
     def draw(
@@ -129,12 +129,13 @@ class GrapeManager:
         offset_x: float,
         offset_y: float,
     ) -> None:
-        if not self.grapes:
+        """Draw all objects using the current animation frame."""
+
+        if not self.objects:
             return
 
         sprite_size = max(1, int(cell_size * 0.65))
         frame_index = self.animator.current_frame
-
         cache_key = (frame_index, sprite_size)
 
         if cache_key not in self.scaled_images:
@@ -148,9 +149,29 @@ class GrapeManager:
 
         image = self.scaled_images[cache_key]
 
-        for row, col in self.grapes:
+        for row, col in self.objects:
             center_x = int(offset_x + (col + 0.5) * cell_size)
             center_y = int(offset_y + (row + 0.5) * cell_size)
 
             image_rect = image.get_rect(center=(center_x, center_y))
             screen.blit(image, image_rect)
+
+
+class AppleManager(ObjectsManager):
+    pass
+
+
+class BlueberryManager(ObjectsManager):
+    pass
+
+
+class CherryManager(ObjectsManager):
+    pass
+
+
+class GrapeManager(ObjectsManager):
+    pass
+
+
+class WatermelonManager(ObjectsManager):
+    pass

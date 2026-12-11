@@ -9,11 +9,12 @@ from game.animation import SpriteAnimator
 
 class Ghost(ABC):
     def __init__(
-        self, maze,
-        col,
-        row,
-        color,
-        speed,
+        self,
+        maze: list[list[int]],
+        col: int,
+        row: int,
+        color: tuple[int, int, int],
+        speed: float,
         sprites: dict[str, list[pygame.Surface]]
     ) -> None:
         self.map_width = len(maze[0])
@@ -69,20 +70,24 @@ class Ghost(ABC):
             pygame.Surface
         ] = {}
 
-    def get_target(self, target_x, target_y) -> tuple[int, int]:
+    def get_target(self, target_x: int, target_y: int) -> tuple[int, int]:
         target_x = max(0, min(target_x, self.map_width - 1))
         target_y = max(0, min(target_y, self.map_height - 1))
         return (target_x, target_y)
 
     def get_direction(self, target_x: int, target_y: int) -> str:
 
-        def get_fist_possible(moves, forbidden_dir) -> str:
+        def get_first_possible(
+            moves: list[tuple[int, int, int, str]],
+            forbidden_dir: str | None
+        ) -> str:
             for dx, dy, code, dir in moves:
                 nx, ny = self.col + dx, self.row + dy
                 if (0 <= nx < self.map_width and 0 <= ny < self.map_height
                         and (self.maze[self.row][self.col] & code) == 0
                         and forbidden_dir != dir):
                     return dir
+            return "RIGHT"
 
         moves = [(0, -1, 1, 'UP'), (1, 0, 2, 'RIGHT'),
                  (0, 1, 4, 'DOWN'), (-1, 0, 8, 'LEFT')]
@@ -96,10 +101,12 @@ class Ghost(ABC):
         start = (self.col, self.row)
         goal = (target_x, target_y)
 
-        forbidden_dir = opposites.get(self.direction)
+        forbidden_dir: str | None = (
+            opposites[self.direction] if self.direction is not None else None
+        )
 
         if start == goal:
-            return get_fist_possible(moves, forbidden_dir)
+            return get_first_possible(moves, forbidden_dir)
 
         prev: dict = {start: None}
         queue = deque([start])
@@ -119,7 +126,7 @@ class Ghost(ABC):
                     queue.append((nx, ny))
 
         if goal not in prev:
-            return get_fist_possible(moves, forbidden_dir)
+            return get_first_possible(moves, forbidden_dir)
 
         directions = []
         cur = goal
@@ -128,7 +135,10 @@ class Ghost(ABC):
             directions.append(dir)
             cur = parent
 
-        return directions[-1]
+        return (
+            directions[-1] if directions
+            else get_first_possible(moves, forbidden_dir)
+        )
 
     def get_distance_to_next_center(self) -> float:
         if self.direction == "UP":
@@ -222,7 +232,7 @@ class Ghost(ABC):
         if self.eaten:
             target_x = self.start_col
             target_y = self.start_row
-            speed = 6
+            speed = 6.0
 
         elif self.frightened:
             target_x = random.choice(range(self.map_width))
@@ -317,28 +327,19 @@ class Ghost(ABC):
         center_x = int(layout.offset_x + self.x * layout.cell_size)
         center_y = int(layout.offset_y + self.y * layout.cell_size)
 
-        # Keep the circle visual for eaten ghosts
-        # if self.eaten:
-        #     radius = int(layout.cell_size * 0.35) - 5
-
-        #     draw_circle(
-        #         screen,
-        #         center_x,
-        #         center_y,
-        #         max(0, radius),
-        #         self.color,
-        #     )
-        #     return
-
         # Get the current animation frame
-        animation_name = self.animator.current_animation
+        animation_name = self.animator.current_animation or "RIGHT"
         frame_index = self.animator.current_frame
 
         # Calculate sprite size
         sprite_size = int(layout.cell_size * 0.9)
 
         # Use cached scaled sprite if available
-        cache_key = (animation_name, frame_index, sprite_size)
+        cache_key: tuple[str, int, int] = (
+            animation_name,
+            frame_index,
+            sprite_size
+        )
 
         if cache_key not in self.scaled_sprites:
             sprite = self.animator.get_current_frame()
@@ -359,7 +360,12 @@ class Ghost(ABC):
 
 
 class RedGhost(Ghost):
-    def __init__(self, maze, sprites, speed: float) -> None:
+    def __init__(
+        self,
+        maze: list[list[int]],
+        sprites: dict[str, list[pygame.Surface]],
+        speed: float
+    ) -> None:
         super().__init__(
             maze,
             col=len(maze[1]) - 2,
@@ -371,7 +377,12 @@ class RedGhost(Ghost):
 
 
 class BlueGhost(Ghost):
-    def __init__(self, maze, sprites, speed: float) -> None:
+    def __init__(
+        self,
+        maze: list[list[int]],
+        sprites: dict[str, list[pygame.Surface]],
+        speed: float
+    ) -> None:
         super().__init__(
             maze,
             col=1,
@@ -383,7 +394,12 @@ class BlueGhost(Ghost):
 
 
 class PinkGhost(Ghost):
-    def __init__(self, maze, sprites, speed: float) -> None:
+    def __init__(
+        self,
+        maze: list[list[int]],
+        sprites: dict[str, list[pygame.Surface]],
+        speed: float
+    ) -> None:
         super().__init__(
             maze,
             col=0,
@@ -395,7 +411,12 @@ class PinkGhost(Ghost):
 
 
 class OrangeGhost(Ghost):
-    def __init__(self, maze, sprites, speed: float) -> None:
+    def __init__(
+        self,
+        maze: list[list[int]],
+        sprites: dict[str, list[pygame.Surface]],
+        speed: float
+    ) -> None:
         super().__init__(
             maze,
             col=len(maze[0]) - 1,

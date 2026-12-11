@@ -1,4 +1,5 @@
 from pydantic import BaseModel, model_validator
+from typing import Self
 
 
 class LevelSettings(BaseModel):
@@ -27,7 +28,7 @@ class LevelSettings(BaseModel):
     bat_enabled: bool = False
 
     @model_validator(mode="after")
-    def validate_settings(self):
+    def validate_settings(self) -> Self:
         if self.number <= 0:
             raise ValueError("Level number must be positive")
 
@@ -107,7 +108,7 @@ class LevelsData(BaseModel):
     levels: list[LevelSettings]
 
     @model_validator(mode="after")
-    def validate_levels(self):
+    def validate_levels(self) -> Self:
         if not self.levels:
             raise ValueError("At least one level must be configured")
 

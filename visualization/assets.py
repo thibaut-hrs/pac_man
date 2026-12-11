@@ -13,12 +13,12 @@ class GameAssets:
         """Initialize the game assets by loading all required sprites."""
         self.player_sprites = self.load_player_sprites()
         self.ghost_sprites = self.load_ghost_sprites()
-        self.cherry_sprites = self.load_cherry_sprites()
-        self.apple_sprites = self.load_apple_sprites()
-        self.watermelon_sprites = self.load_watermelon_sprites()
-        self.blueberry_sprites = self.load_blueberry_sprites()
-        self.grape_sprites = self.load_grape_sprites()
         self.bat_sprites = self.load_bat_sprites()
+        self.cherry_sprites = self.load_sprites("cherry")
+        self.apple_sprites = self.load_sprites("apple")
+        self.watermelon_sprites = self.load_sprites("watermelon")
+        self.blueberry_sprites = self.load_sprites("blueberry")
+        self.grape_sprites = self.load_sprites("grape")
 
     def load_player_sprites(
         self
@@ -138,123 +138,11 @@ class GameAssets:
 
         return ghost_sprites
 
-    def load_cherry_sprites(self) -> list[pygame.Surface]:
-        """Load the animation sprites for the cherry collectible.
-
-        Returns:
-            A list containing the loaded animation frames.
-
-        Raises:
-            RuntimeError: If a required sprite cannot be loaded.
-        """
+    def load_sprites(self, name: str) -> list[pygame.Surface]:
         sprites: list[pygame.Surface] = []
-        folder = Path("assets/game/cherry")
+        folder = Path(f"assets/game/{name}")
 
-        for filename in ["cherry_1.png", "cherry_2.png"]:
-            image_path = folder / filename
-
-            try:
-                image = pygame.image.load(image_path).convert_alpha()
-                sprites.append(image)
-
-            except (pygame.error, FileNotFoundError) as e:
-                raise RuntimeError(
-                    f"Unable to load sprite: {image_path}"
-                ) from e
-
-        return sprites
-
-    def load_apple_sprites(self) -> list[pygame.Surface]:
-        """Load the animation sprites for the apple collectible.
-
-        Returns:
-            A list containing the loaded animation frames.
-
-        Raises:
-            RuntimeError: If a required sprite cannot be loaded.
-        """
-        sprites: list[pygame.Surface] = []
-        folder = Path("assets/game/apple")
-
-        for filename in ["apple_1.png", "apple_2.png"]:
-            image_path = folder / filename
-
-            try:
-                image = pygame.image.load(image_path).convert_alpha()
-                sprites.append(image)
-
-            except (pygame.error, FileNotFoundError) as e:
-                raise RuntimeError(
-                    f"Unable to load sprite: {image_path}"
-                ) from e
-
-        return sprites
-
-    def load_watermelon_sprites(self) -> list[pygame.Surface]:
-        """Load the animation sprites for the watermelon collectible.
-
-        Returns:
-            A list containing the loaded animation frames.
-
-        Raises:
-            RuntimeError: If a required sprite cannot be loaded.
-        """
-        sprites: list[pygame.Surface] = []
-        folder = Path("assets/game/watermelon")
-
-        for filename in ["watermelon_1.png", "watermelon_2.png"]:
-            image_path = folder / filename
-
-            try:
-                image = pygame.image.load(image_path).convert_alpha()
-                sprites.append(image)
-
-            except (pygame.error, FileNotFoundError) as e:
-                raise RuntimeError(
-                    f"Unable to load sprite: {image_path}"
-                ) from e
-
-        return sprites
-
-    def load_blueberry_sprites(self) -> list[pygame.Surface]:
-        """Load the animation sprites for the blueberry collectible.
-
-        Returns:
-            A list containing the loaded animation frames.
-
-        Raises:
-            RuntimeError: If a required sprite cannot be loaded.
-        """
-        sprites: list[pygame.Surface] = []
-        folder = Path("assets/game/blueberry")
-
-        for filename in ["blueberry_1.png", "blueberry_2.png"]:
-            image_path = folder / filename
-
-            try:
-                image = pygame.image.load(image_path).convert_alpha()
-                sprites.append(image)
-
-            except (pygame.error, FileNotFoundError) as e:
-                raise RuntimeError(
-                    f"Unable to load sprite: {image_path}"
-                ) from e
-
-        return sprites
-
-    def load_grape_sprites(self) -> list[pygame.Surface]:
-        """Load the animation sprites for the grape collectible.
-
-        Returns:
-            A list containing the loaded animation frames.
-
-        Raises:
-            RuntimeError: If a required sprite cannot be loaded.
-        """
-        sprites: list[pygame.Surface] = []
-        folder = Path("assets/game/grape")
-
-        for filename in ["grape_1.png", "grape_2.png"]:
+        for filename in [f"{name}_1.png", f"{name}_2.png"]:
             image_path = folder / filename
 
             try:
