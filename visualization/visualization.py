@@ -4,7 +4,7 @@ import time
 from visualization.draw import (
     draw_score, draw_timer, draw_lives, draw_speeds, draw_ghosts, draw_pause,
     draw_level, draw_key_info, draw_start_message, draw_nextlevel_screen,
-    draw_fruit_collection, draw_new_collectible_screen
+    draw_fruit_collection, draw_new_collectible_screen, draw_new_bat_screen
 )
 from visualization.start_screens import (
     menu_screen, cheat_screen,
@@ -95,6 +95,7 @@ def main_visual(data: BasicData) -> None:
     )
     current_level: Level | None = None
     new_collectibles: list[str] = []
+    new_introductions: list = []
     collectible_index = 0
 
     bg_image = scale_image(
@@ -232,13 +233,20 @@ def main_visual(data: BasicData) -> None:
                     frightened = False
 
                     # Detect newly unlocked collectibles
-                    new_collectibles = [
-                        name
+                    new_introductions = [
+                        ("collectible", name)
                         for name in level_manager.fruit_collection.fruits
                         if name not in previous_collectibles
                     ]
 
-                    if new_collectibles:
+                    # Detect the bat
+                    if (
+                        current_level is not None
+                        and current_level.bat is not None
+                    ):
+                        new_introductions.append(("bat", str(BAT_POINTS)))
+
+                    if new_introductions:
                         collectible_index = 0
                         states.current_state = states.new_collectible
 
@@ -247,7 +255,7 @@ def main_visual(data: BasicData) -> None:
                     if event.key == pygame.K_RETURN:
                         collectible_index += 1
 
-                        if collectible_index >= len(new_collectibles):
+                        if collectible_index >= len(new_introductions):
                             states.current_state = states.game
 
             elif (
@@ -290,25 +298,43 @@ def main_visual(data: BasicData) -> None:
             )
         elif states.current_state == states.next_level:
             draw_nextlevel_screen(screen, menu_layout, images)
+
         elif states.current_state == states.new_collectible:
             if current_level is None:
                 raise RuntimeError(
                     "Cannot handle game events without an active level"
                 )
+
             # Draw the new level in the background
             screen.blit(current_level.background, (0, 0))
             screen.blit(current_level.maze_surface, (0, 0))
 
-            # Draw the collectible introduction screen on top
-            draw_new_collectible_screen(
-                screen,
-                menu_layout,
-                images,
-                assets,
-                new_collectibles[collectible_index],
-                collectible_index,
-                len(new_collectibles),
+            # Get the current introduction
+            introduction_type, introduction_name = (
+                new_introductions[collectible_index]
             )
+
+            # Draw the appropriate introduction screen
+            if introduction_type == "collectible":
+                draw_new_collectible_screen(
+                    screen,
+                    menu_layout,
+                    images,
+                    assets,
+                    introduction_name,
+                    collectible_index,
+                    len(new_introductions),
+                )
+
+            elif introduction_type == "bat":
+                draw_new_bat_screen(
+                    screen,
+                    menu_layout,
+                    images,
+                    assets,
+                    BAT_POINTS
+                )
+
         elif states.current_state == states.game:
             level = current_level
             if level is None:

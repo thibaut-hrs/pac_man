@@ -149,7 +149,7 @@ class Level:
                 self.bat = Bat(
                     maze=self.maze,
                     position=bat_start,
-                    speed=player_speed * 0.95,
+                    speed=player_speed * 1.25,
                     sprites=game_assets.bat_sprites,
                 )
 

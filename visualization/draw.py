@@ -751,3 +751,96 @@ def draw_speeds(
         (255, 255, 0),
         scale=scale,
     )
+
+
+def draw_new_bat_screen(
+    screen: pygame.Surface,
+    layout: BaseLayout,
+    images: Images,
+    assets: GameAssets,
+    bat_points: int
+) -> None:
+    """Display an introduction screen for the newly unlocked bat.
+
+    Shows the bat sprite and explains its behavior and the reward
+    obtained when the player catches it.
+
+    Args:
+        screen: Pygame surface on which the screen is drawn.
+        layout: Layout information used to position the screen elements.
+        images: Collection of graphical assets used by the interface.
+        assets: Game assets containing the bat sprites.
+    """
+    draw_title(screen, layout, images)
+
+    box_y = draw_rectangle(
+        screen,
+        layout,
+        box_height=470,
+        box_width=1000,
+        y_decentering=-125,
+    )
+
+    center_x = layout.screen_width // 2
+
+    # Block 1: Title
+    title = "A NEW ENCOUNTER!"
+    draw_text(
+        screen,
+        title,
+        center_x - len(title) * 9,
+        box_y + 45,
+        (0, 170, 255),
+        scale=3,
+    )
+
+    # Block 2: Bat image
+    sprite = assets.bat_sprites["DOWN"][1]
+    sprite = scale_image(sprite, 150, 150)
+
+    screen.blit(
+        sprite,
+        sprite.get_rect(center=(center_x, box_y + 160)),
+    )
+
+    # Block 3: Description
+    description = textwrap.dedent(f"""
+        You avanced to the final level!
+
+        And a new encounter has appeared....
+
+        Unlike ghosts, this creature will try to escape from you.
+
+        You can still collect all pacgums to finish the game,
+
+        or catch it to hit the jackpot! ({bat_points} points)
+    """).strip()
+
+    description_lines = description.splitlines()
+
+    line_height = (GLYPH_HEIGHT + 2) * 2
+
+    for i, line in enumerate(description_lines):
+        text_width = len(line) * (GLYPH_WIDTH + 1) * 2 - 2
+        text_x = (layout.screen_width - text_width) // 2
+        text_y = box_y + 245 + i * line_height
+
+        draw_text(
+            screen,
+            line,
+            text_x,
+            text_y,
+            (255, 255, 255),
+            scale=2,
+        )
+
+    # Block 4: Continue instruction
+    text = "Press ENTER to continue"
+    draw_text(
+        screen,
+        text,
+        center_x - len(text) * 6,
+        box_y + 435,
+        (0, 170, 255),
+        scale=2,
+    )
