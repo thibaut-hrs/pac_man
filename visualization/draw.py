@@ -516,6 +516,7 @@ def draw_new_collectible_screen(
         "watermelon": assets.watermelon_sprites,
         "blueberry": assets.blueberry_sprites,
         "grape": assets.grape_sprites,
+        "banana": assets.banana_sprites
     }
 
     sprite = fruit_sprites[collectible_name][0]
@@ -567,6 +568,13 @@ def draw_new_collectible_screen(
             This collectible gives you the opportunity to freeze the time!
 
             Pick a grape, and the ghost will freeze for a few seconds.
+        """).strip(),
+        "banana": textwrap.dedent("""
+            Slipping past ghosts just got a whole lot smoother!
+
+            Grab a banana for a temporary burst of speed
+
+            and leave them eating your dust for a little while.
         """).strip(),
     }
 
@@ -636,6 +644,7 @@ def draw_fruit_collection(
         "watermelon": assets.watermelon_sprites,
         "blueberry": assets.blueberry_sprites,
         "grape": assets.grape_sprites,
+        "banana": assets.banana_sprites,
     }
 
     icon_size = max(20, int(layout.cell_size * 0.65))

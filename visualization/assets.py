@@ -1,4 +1,5 @@
 from utils.resource_path import get_base_path
+from pathlib import Path
 import pygame
 
 
@@ -20,6 +21,7 @@ class GameAssets:
         self.watermelon_sprites = self.load_sprites("watermelon")
         self.blueberry_sprites = self.load_sprites("blueberry")
         self.grape_sprites = self.load_sprites("grape")
+        self.banana_sprites = self.load_sprites("banana")
 
     def load_player_sprites(
         self

@@ -128,6 +128,8 @@ class LevelManager:
             blueberry_ratio=settings.blueberry_ratio,
             grapes_enabled=settings.grapes_enabled,
             grape_ratio=settings.grape_ratio,
+            bananas_enabled=settings.bananas_enabled,
+            banana_ratio=settings.banana_ratio,
             bat_enabled=settings.bat_enabled,
         )
 
@@ -146,6 +148,9 @@ class LevelManager:
 
         if settings.grapes_enabled:
             self.fruit_collection.unlock("grape")
+
+        if settings.bananas_enabled:
+            self.fruit_collection.unlock("banana")
 
         return self.current_level
 

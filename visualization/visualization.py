@@ -77,6 +77,7 @@ def main_visual(data: BasicData) -> None:
     level_end_timer: None | float = None
     level_end_destination: None | str = None
     grapes_time: float | None = None
+    bananas_time: float | None = None
     target_fps = 60
     target_frame_time = 1 / target_fps
 
@@ -408,6 +409,7 @@ def main_visual(data: BasicData) -> None:
                 level.watermelons.update(delta_time, current_position)
                 level.blueberries.update(delta_time, current_position)
                 level.grapes.update(delta_time, current_position)
+                level.bananas.update(delta_time, current_position)
 
                 collected = pacgums.collect(current_position)
 
@@ -472,6 +474,21 @@ def main_visual(data: BasicData) -> None:
                 ):
                     cheat.ghost_freeze = False
                     grapes_time = None
+                
+                # Banana collection
+                if level.bananas.collect(current_position):
+                    level_manager.fruit_collection.collect("banana")
+                    player.speed += CHEAT_SPEED_BONUS
+                    current_level.player_speed += CHEAT_SPEED_BONUS
+                    bananas_time = time.perf_counter()
+                if (
+                    bananas_time is not None
+                    and time.perf_counter() - bananas_time >= 4.0
+                ):
+                    player.speed -= CHEAT_SPEED_BONUS
+                    current_level.player_speed -= CHEAT_SPEED_BONUS
+                    bananas_time = None
+
 
                 # Check end of frightened timer
                 if frightened:
@@ -590,6 +607,13 @@ def main_visual(data: BasicData) -> None:
             )
 
             level.grapes.draw(
+                screen,
+                layout.cell_size,
+                layout.offset_x,
+                layout.offset_y,
+            )
+
+            level.bananas.draw(
                 screen,
                 layout.cell_size,
                 layout.offset_x,

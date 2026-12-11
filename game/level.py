@@ -13,6 +13,7 @@ from game.objects import (
     WatermelonManager,
     BlueberryManager,
     GrapeManager,
+    BananaManager,
     ObjectsManager
 )
 from get_data.get_maze import init_maze
@@ -65,6 +66,8 @@ class Level:
         blueberry_ratio: float = 0.1,
         grapes_enabled: bool = False,
         grape_ratio: float = 0.1,
+        bananas_enabled: bool = False,
+        banana_ratio: float = 0.1,
         bat_enabled: bool = False
     ) -> None:
 
@@ -216,6 +219,14 @@ class Level:
             occupied.copy(),
         )
 
+        occupied.update(self.grapes.objects)
+        self.bananas = self.make_object_manager(
+            BananaManager,
+            game_assets.banana_sprites,
+            banana_ratio,
+            bananas_enabled,
+            occupied.copy()
+        )
         # Maze rendering
         self.maze_surface = pygame.Surface(
             (self.layout.screen_width, self.layout.screen_height),
