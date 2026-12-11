@@ -1,5 +1,5 @@
+from utils.resource_path import get_base_path
 import pygame
-from pathlib import Path
 
 
 class GameAssets:
@@ -11,6 +11,7 @@ class GameAssets:
 
     def __init__(self) -> None:
         """Initialize the game assets by loading all required sprites."""
+        self.assets_dir = get_base_path() / "assets"
         self.player_sprites = self.load_player_sprites()
         self.ghost_sprites = self.load_ghost_sprites()
         self.bat_sprites = self.load_bat_sprites()
@@ -36,9 +37,9 @@ class GameAssets:
         directions = ["UP", "DOWN", "LEFT", "RIGHT"]
 
         player_sprites = {}
-
+        pacman_dir = self.assets_dir / "pacman"
         for direction in directions:
-            folder = Path("assets/pacman") / direction.lower()
+            folder = pacman_dir / direction.lower()
 
             sprites = []
 
@@ -84,9 +85,10 @@ class GameAssets:
 
         ghost_sprites = {}
 
-        # Load the shared frightened animation once
-        frightened_folder = Path("assets/ghosts/frightened")
-        dead_folder = Path("assets/ghosts/dead")
+        ghosts_dir = self.assets_dir / "ghosts"
+
+        frightened_folder = ghosts_dir / "frightened"
+        dead_folder = ghosts_dir / "dead"
         frightened_sprites = []
         dead_sprites = []
 
@@ -108,7 +110,7 @@ class GameAssets:
         # Load normal animations for each ghost
         for ghost_name in ghost_names:
 
-            folder = Path("assets/ghosts") / ghost_name
+            folder = ghosts_dir / ghost_name
             animations = {}
 
             for direction in directions:
@@ -140,7 +142,7 @@ class GameAssets:
 
     def load_sprites(self, name: str) -> list[pygame.Surface]:
         sprites: list[pygame.Surface] = []
-        folder = Path(f"assets/game/{name}")
+        folder = self.assets_dir / "game" / name
 
         for filename in [f"{name}_1.png", f"{name}_2.png"]:
             image_path = folder / filename

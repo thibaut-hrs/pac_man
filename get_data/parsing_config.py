@@ -3,7 +3,7 @@ from typing import Any
 from pathlib import Path
 import sys
 import json
-
+from utils.resource_path import get_base_path
 from get_data.level_data import LevelsData
 from get_data.parsing_levels import parsing_levels
 
@@ -104,9 +104,12 @@ class BasicData(BaseModel):
 
 
 def parsing_config() -> BasicData:
-    if len(sys.argv) != 2:
+    if len(sys.argv) == 1:
+        config_path = get_base_path() / "config.json"
+    elif len(sys.argv) > 2:
         raise ValueError("There should be exactly two argument")
-    config_path = Path(sys.argv[1])
+    else:
+        config_path = Path(sys.argv[1])
     if config_path.suffix != ".json":
         raise ValueError("The argument should be a json file!")
 
@@ -122,13 +125,8 @@ def parsing_config() -> BasicData:
         data = BasicData(**raw_data)
 
         if not data.levels_filename.is_absolute():
-            data = data.model_copy(
-                update={
-                    "levels_filename": (
-                        config_path.parent / data.levels_filename
-                    )
-                }
-            )
+            candidate = get_base_path() / data.levels_filename
+            data = data.model_copy(update={"levels_filename": candidate})
 
         data = data.model_copy(
             update={"levels": parsing_levels(data.levels_filename)}

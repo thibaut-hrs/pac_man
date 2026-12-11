@@ -1,7 +1,8 @@
-from dataclasses import dataclass
 from get_data.parsing_scores import get_scores
-import pygame
+from utils.resource_path import get_base_path
+from dataclasses import dataclass
 from typing import Protocol
+import pygame
 
 
 @dataclass
@@ -11,30 +12,44 @@ class Images:
     The images are loaded from the assets directory when the class
     is defined and are accessible through class attributes.
     """
-    bg_image = pygame.image.load("assets/background.jpg")
-    title_img = pygame.image.load("assets/title.png")
-    mini_pacman_img = pygame.image.load("assets/pacman.png")
-    empty_heart = pygame.image.load("assets/game/heart/empty_heart.png")
-    heart = pygame.image.load("assets/game/heart/heart.png")
-    half_heart = pygame.image.load("assets/game/heart/half_heart.png")
+    _assets_dir = get_base_path() / "assets"
 
-    start_active = pygame.image.load("assets/start_screen/start_active.png")
+    bg_image = pygame.image.load(str(_assets_dir / "background.jpg"))
+    title_img = pygame.image.load(str(_assets_dir / "title.png"))
+    mini_pacman_img = pygame.image.load(str(_assets_dir / "pacman.png"))
+    empty_heart = pygame.image.load(
+        str(_assets_dir / "game" / "heart" / "empty_heart.png")
+    )
+    heart = pygame.image.load(
+        str(_assets_dir / "game" / "heart" / "heart.png")
+    )
+    half_heart = pygame.image.load(
+        str(_assets_dir / "game" / "heart" / "half_heart.png")
+    )
+
+    start_active = pygame.image.load(
+        str(_assets_dir / "start_screen" / "start_active.png")
+    )
     start_inactive = pygame.image.load(
-        "assets/start_screen/start_inactive.png"
+        str(_assets_dir / "start_screen" / "start_inactive.png")
     )
-    score_active = pygame.image.load("assets/start_screen/score_active.png")
+    score_active = pygame.image.load(
+        str(_assets_dir / "start_screen" / "score_active.png")
+    )
     score_inactive = pygame.image.load(
-        "assets/start_screen/score_inactive.png"
+        str(_assets_dir / "start_screen" / "score_inactive.png")
     )
-    cheat_active = pygame.image.load("assets/start_screen/cheat_active.png")
+    cheat_active = pygame.image.load(
+        str(_assets_dir / "start_screen" / "cheat_active.png")
+    )
     cheat_inactive = pygame.image.load(
-        "assets/start_screen/cheat_inactive.png"
+        str(_assets_dir / "start_screen" / "cheat_inactive.png")
     )
     instructions_active = pygame.image.load(
-        "assets/start_screen/instructions_active.png"
+        str(_assets_dir / "start_screen" / "instructions_active.png")
     )
     instructions_inactive = pygame.image.load(
-        "assets/start_screen/instructions_inactive.png"
+        str(_assets_dir / "start_screen" / "instructions_inactive.png")
     )
 
 

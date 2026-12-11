@@ -1,10 +1,14 @@
+from utils.resource_path import get_base_path
+from pathlib import Path
 import json
+import sys
 
 
 def get_scores() -> list[tuple[str, int, int]]:
     scores_data = []
     try:
-        with open("data/high_score.json", "r") as f:
+        file = get_base_path() / "data/high_score.json"
+        with open(file, "r") as f:
             lines = f.readlines()
         clean_lines = [
             line for line in lines if not line.strip().startswith(("#", "//"))
@@ -20,7 +24,13 @@ def get_scores() -> list[tuple[str, int, int]]:
 
 def push_scores(scores: list[tuple[str, int, int]]) -> None:
     try:
-        with open("data/high_score.json", "w") as f:
+        if getattr(sys, "frozen", False):
+            base_dir = Path(sys.executable).resolve().parent
+        else:
+            base_dir = get_base_path()
+        file = base_dir / "data" / "high_score.json"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        with open(file, "w") as f:
             json.dump(scores, f, indent=4)
     except (FileNotFoundError, PermissionError) as e:
         print(f"File Error: {e}")

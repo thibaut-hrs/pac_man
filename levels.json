@@ -4,6 +4,7 @@
             "number": 1,
             "size": [11, 11],
             "level_time_ratio": 0.79,
+            "bat_enabled": true,
             "maze_color": [0, 62, 255]
         },
         {
