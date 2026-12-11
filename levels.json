@@ -3,7 +3,7 @@
         {
             "number": 1,
             "size": [11, 11],
-            "level_time_ratio": 0.77,
+            "level_time_ratio": 0.79,
             "maze_color": [0, 62, 255]
         },
         {
@@ -22,7 +22,7 @@
             "cherry_ratio": 0.7,
             "points_per_cherry": 100,
             "blueberries_enabled": true,
-            "blueberry_ratio": 0.2, 
+            "blueberry_ratio": 0.2,
             "level_time_ratio": 0.95,
             "maze_color": [0, 153, 0]
         },
@@ -121,7 +121,7 @@
             "points_per_cherry": 100,
             "blueberries_enabled": true,
             "blueberry_ratio": 0.6,
-            "time_limit": 170,
+            "time_limit": 140,
             "watermelons_enabled": true,
             "watermelon_ratio": 0.4,
             "speed_increase_per_watermelon": 0.02,

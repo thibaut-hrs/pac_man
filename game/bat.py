@@ -72,6 +72,8 @@ class Bat:
         self.facing_direction = "RIGHT"
         self.must_choose_direction = True
 
+        self.recent_positions = deque(maxlen=10)
+
         self.sprites = sprites
 
         self.animator = SpriteAnimator(
@@ -366,6 +368,51 @@ class Bat:
 
         if not available_directions:
             return None
+
+        # Record the current position
+        current_position = (self.row, self.col)
+
+        if (
+            not self.recent_positions
+            or self.recent_positions[-1] != current_position
+        ):
+            self.recent_positions.append(current_position)
+
+        # Avoid recently visited destinations whenever possible
+        recent_directions = [
+            move
+            for move in available_directions
+            if (move[1], move[2]) in self.recent_positions
+        ]
+
+        non_recent_directions = [
+            move
+            for move in available_directions
+            if (move[1], move[2]) not in self.recent_positions
+        ]
+
+        if non_recent_directions:
+            available_directions = non_recent_directions
+
+        elif recent_directions:
+            # Prefer the destination visited the longest time ago
+            oldest_position = min(
+                recent_directions,
+                key=lambda move: self.recent_positions.index(
+                    (move[1], move[2])
+                ),
+            )
+
+            oldest_index = self.recent_positions.index(
+                (oldest_position[1], oldest_position[2])
+            )
+
+            available_directions = [
+                move
+                for move in recent_directions
+                if self.recent_positions.index((move[1], move[2]))
+                == oldest_index
+            ]
 
         # Avoid reversing direction when another option is available
         opposites = {

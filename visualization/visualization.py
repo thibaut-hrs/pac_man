@@ -29,7 +29,7 @@ from game.level_manager import LevelManager
 from game.level import Level
 
 SCREEN_WIDTH = 2100
-SCREEN_HEIGHT = 1350
+SCREEN_HEIGHT = 1500
 PADDING = 150
 
 CHEAT_EXTRA_LIVES = 3

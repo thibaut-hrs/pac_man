@@ -66,7 +66,7 @@ class ScreenLayout():
         self,
         maze: list[list[int]],
         screen_width: int = 2100,
-        screen_height: int = 1350,
+        screen_height: int = 1500,
         padding: int = 150
     ) -> None:
         """Initialize the maze layout and calculate its display dimensions.
