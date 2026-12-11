@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 import pygame
+import random
 
 from game.player import Player
 from game.ghosts import Ghost, RedGhost, BlueGhost, PinkGhost, OrangeGhost
@@ -135,13 +136,14 @@ class Level:
             ]
 
             if available_positions:
-                bat_start = max(
-                    available_positions,
-                    key=lambda pos: (
-                        abs(pos[0] - self.player.row)
-                        + abs(pos[1] - self.player.col)
-                    ),
-                )
+                bat_start = random.choice(available_positions)
+                # bat_start = max(
+                #     available_positions,
+                #     key=lambda pos: (
+                #         abs(pos[0] - self.player.row)
+                #         + abs(pos[1] - self.player.col)
+                #     ),
+                # )
 
                 self.bat = Bat(
                     maze=self.maze,

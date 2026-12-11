@@ -301,6 +301,47 @@ class Bat:
 
         return distances
 
+    def get_local_mobility(
+        self,
+        position: tuple[int, int],
+        max_depth: int = 3,
+    ) -> int:
+        """Count the number of cells reachable within a limited distance.
+
+        A breadth-first search is performed from the given position.
+        Only cells located within max_depth steps are counted.
+
+        Args:
+            position: Starting position as a (row, column) tuple.
+            max_depth: Maximum number of steps explored.
+
+        Returns:
+            The number of distinct reachable cells, including the starting cell.
+        """
+        visited = {position}
+        queue = deque([(position, 0)])
+
+        while queue:
+            (row, col), depth = queue.popleft()
+
+            if depth >= max_depth:
+                continue
+
+            for _, next_row, next_col in self.get_available_directions(
+                row,
+                col,
+            ):
+                next_position = (next_row, next_col)
+
+                if next_position in visited:
+                    continue
+
+                visited.add(next_position)
+                queue.append(((next_row, next_col), depth + 1))
+
+        return len(visited)
+
+
     def choose_direction(
         self,
         player_position: tuple[int, int],
@@ -356,7 +397,11 @@ class Bat:
                 self.get_available_directions(next_row, next_col)
             )
 
-            score = (distance, exits)
+            mobility = self.get_local_mobility(
+                (next_row, next_col),
+            )
+
+            score = distance * 10 + exits * 3 + mobility
 
             if best_score is None or score > best_score:
                 best_score = score
