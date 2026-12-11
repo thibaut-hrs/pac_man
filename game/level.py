@@ -136,14 +136,13 @@ class Level:
             ]
 
             if available_positions:
-                bat_start = random.choice(available_positions)
-                # bat_start = max(
-                #     available_positions,
-                #     key=lambda pos: (
-                #         abs(pos[0] - self.player.row)
-                #         + abs(pos[1] - self.player.col)
-                #     ),
-                # )
+                bat_start = max(
+                    available_positions,
+                    key=lambda pos: (
+                        abs(pos[0] - self.player.row)
+                        + abs(pos[1] - self.player.col)
+                    ),
+                )
 
                 self.bat = Bat(
                     maze=self.maze,
