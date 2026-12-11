@@ -292,7 +292,7 @@ class Ghost(ABC):
                 self.eaten = False
                 self.is_chasing = True
                 self.frightened = False
-                self.collision_grace_timer = 1.0
+                self.collision_grace_timer = 2.0
 
         is_moving = (
             self.x != previous_x

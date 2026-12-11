@@ -77,11 +77,19 @@ def scores_screen(
         )
     )
 
+    longest_name_len = 0
+    if scores:
+        longest_name = max(
+            scores,
+            key=lambda score: len(score[0])
+        )
+        longest_name_len = len(longest_name[0])
+
     center_x = int(layout.screen_width / 2)
     col_rank_x = center_x - 180
-    col_name_x = center_x - 80
-    col_score_x = center_x + 60
-    col_level_x = center_x + 180
+    col_name_x = col_rank_x + 70
+    col_score_x = col_name_x + longest_name_len * 18 + 40
+    col_level_x = col_score_x + 150
 
     headers_y = int(layout.screen_height / 2) + 40
 
