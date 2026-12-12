@@ -478,8 +478,9 @@ def main_visual(data: BasicData) -> None:
                 # Banana collection
                 if level.bananas.collect(current_position):
                     level_manager.fruit_collection.collect("banana")
-                    player.speed += CHEAT_SPEED_BONUS
-                    current_level.player_speed += CHEAT_SPEED_BONUS
+                    if bananas_time is None:
+                        player.speed += CHEAT_SPEED_BONUS
+                        current_level.player_speed += CHEAT_SPEED_BONUS
                     bananas_time = time.perf_counter()
                 if (
                     bananas_time is not None
