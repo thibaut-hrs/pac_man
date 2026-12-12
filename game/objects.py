@@ -176,5 +176,6 @@ class GrapeManager(ObjectsManager):
 class WatermelonManager(ObjectsManager):
     pass
 
+
 class BananaManager(ObjectsManager):
     pass

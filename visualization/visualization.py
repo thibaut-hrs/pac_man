@@ -95,7 +95,6 @@ def main_visual(data: BasicData) -> None:
         game_assets=assets,
     )
     current_level: Level | None = None
-    new_collectibles: list[str] = []
     new_introductions: list = []
     collectible_index = 0
 
@@ -474,22 +473,22 @@ def main_visual(data: BasicData) -> None:
                 ):
                     cheat.ghost_freeze = False
                     grapes_time = None
-                
+
                 # Banana collection
                 if level.bananas.collect(current_position):
                     level_manager.fruit_collection.collect("banana")
-                    if bananas_time is None:
+                    if bananas_time is None and current_level is not None:
                         player.speed += CHEAT_SPEED_BONUS
                         current_level.player_speed += CHEAT_SPEED_BONUS
                     bananas_time = time.perf_counter()
                 if (
-                    bananas_time is not None
+                    current_level is not None
+                    and bananas_time is not None
                     and time.perf_counter() - bananas_time >= 4.0
                 ):
                     player.speed -= CHEAT_SPEED_BONUS
                     current_level.player_speed -= CHEAT_SPEED_BONUS
                     bananas_time = None
-
 
                 # Check end of frightened timer
                 if frightened:

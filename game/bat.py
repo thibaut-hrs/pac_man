@@ -1,6 +1,7 @@
 
 import pygame
 from collections import deque
+from typing import Deque
 import random
 
 from game.animation import SpriteAnimator
@@ -72,7 +73,7 @@ class Bat:
         self.facing_direction = "RIGHT"
         self.must_choose_direction = True
 
-        self.recent_positions = deque(maxlen=10)
+        self.recent_positions: Deque[tuple[int, int]] = deque(maxlen=10)
 
         self.sprites = sprites
 
@@ -198,7 +199,10 @@ class Bat:
                 self.must_choose_direction = False
 
             # Stop if movement is blocked
-            if not self.can_move(self.row, self.col, self.direction):
+            if (
+                self.direction is not None
+                and not self.can_move(self.row, self.col, self.direction)
+            ):
                 self.direction = None
                 self.must_choose_direction = True
                 break
@@ -318,7 +322,8 @@ class Bat:
             max_depth: Maximum number of steps explored.
 
         Returns:
-            The number of distinct reachable cells, including the starting cell.
+            The number of distinct reachable cells,
+                including the starting cell.
         """
         visited = {position}
         queue = deque([(position, 0)])
@@ -342,7 +347,6 @@ class Bat:
                 queue.append(((next_row, next_col), depth + 1))
 
         return len(visited)
-
 
     def choose_direction(
         self,

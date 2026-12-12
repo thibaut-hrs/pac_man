@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 from pathlib import Path
 import pygame
-import random
 
 from game.player import Player
 from game.ghosts import Ghost, RedGhost, BlueGhost, PinkGhost, OrangeGhost
