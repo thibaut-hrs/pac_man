@@ -8,6 +8,11 @@ from game.animation import SpriteAnimator
 
 
 class Ghost(ABC):
+    """Represent a ghost moving through the maze.
+
+    Handles ghost movement, pathfinding, animation and state transitions
+    between chasing, frightened and eaten states.
+    """
     def __init__(
         self,
         maze: list[list[int]],
@@ -17,6 +22,16 @@ class Ghost(ABC):
         speed: float,
         sprites: dict[str, list[pygame.Surface]]
     ) -> None:
+        """Initialize a ghost and its movement and animation states.
+
+        Args:
+            maze: Two-dimensional maze representation.
+            col: Initial column of the ghost.
+            row: Initial row of the ghost.
+            color: RGB color associated with the ghost.
+            speed: Base movement speed in maze cells per second.
+            sprites: Animation frames available for the ghost.
+        """
         self.map_width = len(maze[0])
         self.map_height = len(maze)
         self.maze = maze
@@ -71,16 +86,51 @@ class Ghost(ABC):
         ] = {}
 
     def get_target(self, target_x: int, target_y: int) -> tuple[int, int]:
+        """Clamp a target position to the maze boundaries.
+
+        Args:
+            target_x: Target column.
+            target_y: Target row.
+
+        Returns:
+            Valid target position as a (column, row) tuple.
+        """
         target_x = max(0, min(target_x, self.map_width - 1))
         target_y = max(0, min(target_y, self.map_height - 1))
         return (target_x, target_y)
 
     def get_direction(self, target_x: int, target_y: int) -> str:
+        """Determine the first movement direction toward a target position.
 
+        Uses breadth-first search to find a path through the maze. The ghost
+        avoids immediately reversing its current direction whenever possible.
+        If the target cannot be reached, a valid alternative direction is
+        selected.
+
+        Args:
+            target_x: Target column.
+            target_y: Target row.
+
+        Returns:
+            First movement direction toward the target, or a fallback direction
+            if no path to the target is available.
+        """
         def get_first_possible(
             moves: list[tuple[int, int, int, str]],
             forbidden_dir: str | None
         ) -> str:
+            """Find the first valid movement direction
+                among the available moves.
+
+            Args:
+                moves: Candidate movements represented by horizontal offset,
+                    vertical offset, wall bitmask and direction name.
+                forbidden_dir: Direction that must be avoided, or None if
+                    no direction is forbidden.
+
+            Returns:
+                First valid movement direction, or "RIGHT" as a fallback.
+            """
             for dx, dy, code, dir in moves:
                 nx, ny = self.col + dx, self.row + dy
                 if (0 <= nx < self.map_width and 0 <= ny < self.map_height
@@ -141,6 +191,12 @@ class Ghost(ABC):
         )
 
     def get_distance_to_next_center(self) -> float:
+        """Calculate the distance to the next cell center.
+
+        Returns:
+            Distance to the next cell center in maze coordinates.
+            Returns 0.0 if no direction is currently selected.
+        """
         if self.direction == "UP":
             return self.y - (self.row - 0.5)
 
@@ -156,10 +212,19 @@ class Ghost(ABC):
         return 0.0
 
     def set_speed_multiplier(self, multiplier: float) -> None:
-        """Update the ghost speed according to the current level multiplier."""
+        """Apply a multiplier to the ghost's base movement speed.
+
+        Args:
+            multiplier: Factor applied to the ghost's base speed.
+        """
         self.speed = self.base_speed * multiplier
 
     def move_distance(self, distance: float) -> None:
+        """Move the ghost by a specified distance in its current direction.
+
+        Args:
+            distance: Distance to move in maze coordinates.
+        """
         if self.direction == "UP":
             self.y -= distance
         elif self.direction == "DOWN":
@@ -170,6 +235,14 @@ class Ghost(ABC):
             self.x += distance
 
     def set_frightened(self, duration: float) -> None:
+        """Activate the frightened state for a specified duration.
+
+        The ghost stops chasing the player and switches to frightened behavior.
+        The state is not changed if the ghost has already been eaten.
+
+        Args:
+            duration: Duration of the frightened state in seconds.
+        """
         if self.eaten:
             return
 
@@ -182,6 +255,15 @@ class Ghost(ABC):
         self.blink_white = False
 
     def update_frightened_blink(self, delta_time: float) -> None:
+        """Update the blinking animation of a frightened ghost.
+
+        The blinking frequency increases as the remaining frightened duration
+        decreases. The ghost alternates between its normal frightened sprite
+        and its white blinking sprite.
+
+        Args:
+            delta_time: Time elapsed since the previous update, in seconds.
+        """
         if not self.frightened:
             self.blink_timer = 0.0
             self.blink_white = False
@@ -205,7 +287,11 @@ class Ghost(ABC):
             self.blink_white = not self.blink_white
 
     def set_eaten(self) -> None:
-        """Set the ghost state after being eaten."""
+        """Set the ghost state after it has been eaten by the player.
+
+        Disables the frightened state and chasing behavior, and resets
+        the associated timers.
+        """
         self.eaten = True
         self.frightened = False
         self.is_chasing = False
@@ -220,7 +306,21 @@ class Ghost(ABC):
         target_y: int,
         delta_time: float,
     ) -> None:
-        """Update the ghost state and movement."""
+        """Update the ghost's state, movement and animation.
+
+        The ghost's behavior depends on its current state:
+        - An eaten ghost returns to its starting position.
+        - A frightened ghost moves randomly until the timer expires.
+        - A normal ghost follows its target position.
+
+        The animation is updated according to the resulting movement
+        and current ghost state.
+
+        Args:
+            target_x: Target column when the ghost is chasing.
+            target_y: Target row when the ghost is chasing.
+            delta_time: Time elapsed since the previous update, in seconds.
+        """
 
         previous_x = self.x
         previous_y = self.y
@@ -308,6 +408,13 @@ class Ghost(ABC):
         )
 
     def get_animation_name(self) -> str:
+        """Determine the animation name corresponding to the ghost's state.
+
+        Returns:
+            "DEAD" if the ghost has been eaten, "FRIGHTENED" or
+            "FRIGHTENED_WHITE" if it is frightened, or its current facing
+            direction otherwise.
+        """
         if self.eaten:
             return "DEAD"
         elif self.frightened:
@@ -322,7 +429,17 @@ class Ghost(ABC):
         screen: pygame.Surface,
         layout: ScreenLayout,
     ) -> None:
-        """Draw the ghost on the screen."""
+        """Draw the ghost using its current animation frame.
+
+        The sprite is positioned according to the ghost's maze coordinates
+        and scaled to fit the current maze cell. Scaled sprites are cached
+        to avoid repeating the scaling operation.
+
+        Args:
+            screen: Pygame surface on which the ghost is drawn.
+            layout: Screen layout providing maze dimensions, cell size
+                and screen offsets.
+        """
 
         center_x = int(layout.offset_x + self.x * layout.cell_size)
         center_y = int(layout.offset_y + self.y * layout.cell_size)
@@ -360,12 +477,24 @@ class Ghost(ABC):
 
 
 class RedGhost(Ghost):
+    """
+    Represent the red ghost with its
+    specific starting position and speed.
+    """
     def __init__(
         self,
         maze: list[list[int]],
         sprites: dict[str, list[pygame.Surface]],
         speed: float
     ) -> None:
+        """Initialize the red ghost with its specific attributes.
+
+        Args:
+            maze: Two-dimensional maze representation.
+            sprites: Animation frames available for the ghost.
+            speed: Base movement speed before applying the
+                ghost-specific factor.
+        """
         super().__init__(
             maze,
             col=len(maze[1]) - 2,
@@ -377,12 +506,24 @@ class RedGhost(Ghost):
 
 
 class BlueGhost(Ghost):
+    """
+    Represent the blue ghost with its
+    specific starting position and speed.
+    """
     def __init__(
         self,
         maze: list[list[int]],
         sprites: dict[str, list[pygame.Surface]],
         speed: float
     ) -> None:
+        """Initialize the blue ghost with its specific attributes.
+
+        Args:
+            maze: Two-dimensional maze representation.
+            sprites: Animation frames available for the ghost.
+            speed: Base movement speed before applying the
+                ghost-specific factor.
+        """
         super().__init__(
             maze,
             col=1,
@@ -394,12 +535,24 @@ class BlueGhost(Ghost):
 
 
 class PinkGhost(Ghost):
+    """
+    Represent the pink ghost with its
+    specific starting position and speed.
+    """
     def __init__(
         self,
         maze: list[list[int]],
         sprites: dict[str, list[pygame.Surface]],
         speed: float
     ) -> None:
+        """Initialize the pink ghost with its specific attributes.
+
+        Args:
+            maze: Two-dimensional maze representation.
+            sprites: Animation frames available for the ghost.
+            speed: Base movement speed before applying the
+                ghost-specific factor.
+        """
         super().__init__(
             maze,
             col=0,
@@ -411,12 +564,24 @@ class PinkGhost(Ghost):
 
 
 class OrangeGhost(Ghost):
+    """
+    Represent the orange ghost with its
+    specific starting position and speed.
+    """
     def __init__(
         self,
         maze: list[list[int]],
         sprites: dict[str, list[pygame.Surface]],
         speed: float
     ) -> None:
+        """Initialize the oramge ghost with its specific attributes.
+
+        Args:
+            maze: Two-dimensional maze representation.
+            sprites: Animation frames available for the ghost.
+            speed: Base movement speed before applying the
+                ghost-specific factor.
+        """
         super().__init__(
             maze,
             col=len(maze[0]) - 1,

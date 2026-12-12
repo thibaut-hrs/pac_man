@@ -15,10 +15,10 @@ from utils.check_wall import (
 
 
 class Bat:
-    """Represent a bat moving through the maze and avoiding the player.
+    """Represent a bat moving through the maze while avoiding the player.
 
-    The bat moves independently from the ghosts and uses its own movement
-    algorithm to keep as much distance as possible from the player.
+    The bat moves independently from the ghosts and uses a pathfinding
+    strategy to maximize its distance from the player's position.
 
     Attributes:
         maze: Two-dimensional maze representation.
@@ -28,7 +28,7 @@ class Bat:
         col: Current logical column of the bat.
         x: Current horizontal position in maze coordinates.
         y: Current vertical position in maze coordinates.
-        speed: Movement speed of the bat.
+        speed: Movement speed in maze cells per second.
         direction: Current movement direction.
         facing_direction: Direction in which the bat is facing.
         sprites: Animation frames available for each direction.
@@ -100,15 +100,18 @@ class Bat:
         col: int,
         direction: str,
     ) -> bool:
-        """Check whether the bat can move in the specified direction.
+        """Check whether the bat can move in a given direction.
+
+        The movement is considered possible if the current cell has no wall
+        in the requested direction and the cell is within the maze boundaries.
 
         Args:
             row: Row index of the current cell.
             col: Column index of the current cell.
-            direction: Direction to check (UP, DOWN, LEFT, RIGHT).
+            direction: Direction to check ("UP", "DOWN", "LEFT" or "RIGHT").
 
         Returns:
-            True if the movement is possible, False otherwise.
+            True if movement is possible, False otherwise.
         """
         if not (0 <= row < self.map_height):
             return False
@@ -352,18 +355,19 @@ class Bat:
         self,
         player_position: tuple[int, int],
     ) -> str | None:
-        """Choose the direction that maximizes the distance from the player.
+        """Choose the direction that maximizes the bat's distance
+            from the player.
 
-        The selection is based on BFS distances. When multiple directions
-        provide the same distance, cells with more available exits are
-        preferred. Remaining ties are resolved randomly.
+        The selection is based on BFS distances, the number of available exits
+        and local mobility. Recently visited positions and unnecessary
+        reversals are avoided whenever possible. Remaining ties are
+        resolved randomly.
 
         Args:
             player_position: Player position as a (row, column) tuple.
 
         Returns:
-            The selected movement direction, or None
-            if no movement is possible.
+            Selected movement direction, or None if no movement is possible.
         """
         available_directions = self.get_available_directions(
             self.row,
