@@ -1,5 +1,5 @@
 import random
-
+import sys
 from mazegenerator import MazeGenerator
 
 
@@ -26,6 +26,10 @@ def init_maze(
         )
         maze: list[list[int]] = generator.maze
         return maze
+
+    except Exception as e:
+        print(f"Error during generating a maze: {e}", file=sys.stderr)
+        sys.exit(1)
 
     finally:
         random.setstate(random_state)

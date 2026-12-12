@@ -77,7 +77,7 @@ def scores_screen(
         )
     )
 
-    longest_name_len = 0
+    longest_name_len = 4
     if scores:
         longest_name = max(
             scores,

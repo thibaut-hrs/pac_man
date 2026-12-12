@@ -1,5 +1,5 @@
 UV = uv
-PROJECT = pac_man
+PROJECT = pac-man
 F ?= .
 
 install:
@@ -7,9 +7,6 @@ install:
 
 run:
 	$(UV) run python -m $(PROJECT) config.json
-
-test:
-	$(UV) run python -m test_levels config.json
 
 lint:
 	$(UV) run flake8 --exclude=.venv/ $(F)

@@ -14,8 +14,8 @@ class BasicData(BaseModel):
     levels: LevelsData | None = None
     lives: int = 3
     pacgum: int = 42
-    player_speed: float = 4.0
-    ghost_speed: float = 3.0
+    player_speed: float = 3.0
+    ghost_speed: float = 1.0
     ghost_speed_increase_ratio: float = 0.05
     points_per_pacgum: int = 10
     points_per_super_pacgum: int = 50
@@ -107,7 +107,7 @@ def parsing_config() -> BasicData:
     if len(sys.argv) == 1:
         config_path = get_base_path() / "config.json"
     elif len(sys.argv) > 2:
-        raise ValueError("There should be exactly two argument")
+        raise ValueError("There should be one argument")
     else:
         config_path = Path(sys.argv[1])
     if config_path.suffix != ".json":
@@ -133,10 +133,24 @@ def parsing_config() -> BasicData:
         )
 
         return data
+
     except ValidationError as e:
-        print(f"Critical Validation Error: {e}")
+        print(f"Critical Validation Error: {config_path}. {e}",
+              file=sys.stderr)
         return BasicData()
 
-    except (json.JSONDecodeError, FileNotFoundError) as e:
-        print(f"File Error: {e}")
-        sys.exit(1)
+    except FileNotFoundError as error:
+        raise ValueError(
+            f"Config file not found: {config_path}"
+        ) from error
+
+    except json.JSONDecodeError as error:
+        raise ValueError(
+            f"Invalid JSON in config file: {config_path} "
+            f"(line {error.lineno}, column {error.colno})"
+        ) from error
+
+    except OSError as error:
+        raise ValueError(
+            f"Unable to read config file: {config_path}"
+        ) from error

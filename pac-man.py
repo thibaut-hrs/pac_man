@@ -18,4 +18,4 @@ if __name__ == "__main__":
     ) as e:
         print(f"Configuration error: {e}", file=stderr)
     except Exception as e:
-        print(f"Unknown error: {e}")
+        print(f"Unknown error: {e}", file=stderr)

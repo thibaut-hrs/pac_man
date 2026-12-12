@@ -14,8 +14,19 @@ def get_scores() -> list[tuple[str, int, int]]:
             line for line in lines if not line.strip().startswith(("#", "//"))
         ]
         if clean_lines:
-            scores_data = json.loads("".join(clean_lines))
-    except (json.JSONDecodeError, FileNotFoundError, PermissionError) as e:
+            parsed = json.loads("".join(clean_lines))
+            scores_data = [
+                entry
+                for entry in parsed
+                if len(entry) == 3
+                and isinstance(entry[0], str)
+                and isinstance(entry[1], int)
+                and entry[1] >= 0
+                and isinstance(entry[2], int)
+                and entry[2] >= 0
+            ]
+    except (json.JSONDecodeError, FileNotFoundError,
+            PermissionError, TypeError) as e:
         print(f"File Error: {e}")
 
     sorted_scores = sorted(scores_data, key=lambda x: x[1], reverse=True)
