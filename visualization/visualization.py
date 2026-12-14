@@ -15,6 +15,7 @@ from visualization.visual_data import (
     Images, MenuLayout, CheatMode, States, Indexes
 )
 from get_data.parsing_config import BasicData
+from get_data.parsing_scores import get_scores
 from visualization.end_screens import EndAnimation
 from game.score import ScoreManager
 from visualization.primitives import scale_image
@@ -63,6 +64,7 @@ def main_visual(data: BasicData) -> None:
     menu_layout = MenuLayout(SCREEN_WIDTH, SCREEN_HEIGHT, PADDING)
     images = Images()
     states = States()
+    scores = get_scores(data.highscore_filename)
     cheat = CheatMode()
     indexes = Indexes()
     score_manager = ScoreManager(
@@ -265,7 +267,9 @@ def main_visual(data: BasicData) -> None:
                 handle_end_events(
                     event, states,
                     score_manager.score,
-                    level_manager.level_index
+                    level_manager.level_index,
+                    scores,
+                    data.highscore_filename
                 )
 
         if states.current_state not in (
@@ -278,7 +282,7 @@ def main_visual(data: BasicData) -> None:
         if states.current_state == states.menu:
             menu_screen(screen, menu_layout, images, indexes.main_index)
         elif states.current_state == states.score:
-            scores_screen(screen, menu_layout, images, states.scores)
+            scores_screen(screen, menu_layout, images, scores)
         elif states.current_state == states.cheat:
             cheat_screen(
                 screen, menu_layout, images, indexes.cheat_index, cheat
@@ -712,7 +716,7 @@ def main_visual(data: BasicData) -> None:
             end_animation.draw(screen)
             end_screen(
                 screen, menu_layout, images, states.player_name,
-                states.current_state == states.win
+                score_manager.score, states.current_state == states.win
             )
 
         pygame.display.flip()

@@ -3,6 +3,7 @@ import pygame
 from game.player import Player
 from visualization.visual_data import CheatMode, States
 from get_data.parsing_scores import push_scores
+from pathlib import Path
 
 
 def handle_menu_events(
@@ -137,7 +138,9 @@ def handle_end_events(
     event: pygame.event.Event,
     states: States,
     score: int,
-    level_index: int
+    level_index: int,
+    scores: list[tuple[str, int, int]],
+    score_file: Path
 ) -> None:
     """Handle keyboard input on the game-over and victory screens.
 
@@ -151,16 +154,18 @@ def handle_end_events(
         states: Object containing the player name and game state.
         score: Final score achieved by the player.
         level_index: Zero-based index of the last completed level.
+        scores: All list of saved scores of previuos player.
+        score_file: Path of the score file where scores are stocked.
     """
     if event.type == pygame.KEYDOWN:
         if event.key == pygame.K_RETURN:
             if states.player_name.strip() != "":
-                states.scores.append(
+                scores.append(
                     (states.player_name, score, level_index + 1)
                 )
-                states.scores.sort(key=lambda x: x[1], reverse=True)
+                scores.sort(key=lambda x: x[1], reverse=True)
 
-                push_scores(states.scores)
+                push_scores(scores, score_file)
 
                 states.current_state = states.score
                 states.player_name = ""

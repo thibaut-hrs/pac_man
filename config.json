@@ -1,5 +1,5 @@
 {
-	"highscore_filename": "score.json",
+	"highscore_filename": "high_score.json",
 	"levels_filename": "levels.json",
 	"lives": 3,
 	"pacgum": 42,

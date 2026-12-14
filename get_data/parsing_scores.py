@@ -4,7 +4,7 @@ import json
 import sys
 
 
-def get_scores() -> list[tuple[str, int, int]]:
+def get_scores(file: Path) -> list[tuple[str, int, int]]:
     """Load and sort the saved high scores.
 
     The function reads the high-score JSON file, ignores comment lines
@@ -20,7 +20,7 @@ def get_scores() -> list[tuple[str, int, int]]:
     """
     scores_data = []
     try:
-        file = get_base_path() / "data/high_score.json"
+        file = get_base_path() / f"data/{file}"
         with open(file, "r") as f:
             lines = f.readlines()
         clean_lines = [
@@ -46,7 +46,7 @@ def get_scores() -> list[tuple[str, int, int]]:
     return sorted_scores
 
 
-def push_scores(scores: list[tuple[str, int, int]]) -> None:
+def push_scores(scores: list[tuple[str, int, int]], score_file: Path) -> None:
     """Save the high scores to the JSON file.
 
     The output path depends on the execution environment:
@@ -60,13 +60,14 @@ def push_scores(scores: list[tuple[str, int, int]]) -> None:
     Args:
         scores: High-score entries to save. Each entry contains a player
             name, a score and the last level played.
+        score_file: Path of file where all scores are stocked
     """
     try:
         if getattr(sys, "frozen", False):
             base_dir = Path(sys.executable).resolve().parent
         else:
             base_dir = get_base_path()
-        file = base_dir / "data" / "high_score.json"
+        file = base_dir / "data" / score_file
         file.parent.mkdir(parents=True, exist_ok=True)
         with open(file, "w") as f:
             json.dump(scores, f, indent=4)

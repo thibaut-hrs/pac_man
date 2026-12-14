@@ -197,6 +197,7 @@ def end_screen(
     layout: BaseLayout,
     images: Images,
     player_name: str,
+    score: int,
     result: bool
 ) -> None:
     """Draw the end screen and prompt the player to enter their name.
@@ -206,7 +207,7 @@ def end_screen(
 
     Args:
         screen: Pygame surface on which the screen is drawn.
-        layout: Screen layout used to position the elements.
+        layout: Screen layout used to position the eleme    nts.
         images: Images used by the screen title.
         player_name: Name currently entered by the player.
         result: True if the player won, False otherwise.
@@ -214,18 +215,30 @@ def end_screen(
     draw_title(screen, layout, images)
 
     title_text = "GAME OVER" if not result else "CONGRATULATIONS, YOU WIN!"
+    title_color = (255, 0, 0) if not result else (0, 255, 0)
     title_x = int(layout.screen_width / 2 - len(title_text) * 14)
     draw_text(
         screen,
         title_text,
         title_x,
         int(layout.screen_height / 2 - 100),
-        (255, 0, 0),
+        title_color,
         5
+    )
+
+    score_text = f"Your score: {score}"
+    score_x = int(layout.screen_width / 2 - len(score_text) * 11)
+    draw_text(
+        screen,
+        score_text,
+        score_x,
+        int(layout.screen_height / 2 + 50),
+        (255, 255, 0),
+        4
     )
 
     prompt = f"Enter your name: {player_name}_"
     text_x = int(layout.screen_width / 2 - len(prompt) * 8)
-    text_y = int(layout.screen_height / 2 + 50)
+    text_y = int(layout.screen_height / 2 + 120)
 
     draw_text(screen, prompt, text_x, text_y, (255, 255, 255), 3)

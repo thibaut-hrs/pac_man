@@ -26,7 +26,7 @@ class BasicData(BaseModel):
         seed: Random seed used by the game.
         level_time_ratio: Ratio used to calculate the time limit of a level.
     """
-    highscore_filename: Path = Path("score.json")
+    highscore_filename: Path = Path("high_score.json")
     levels_filename: Path = Path("levels.json")
     levels: LevelsData | None = None
     lives: int = 3
@@ -60,7 +60,7 @@ class BasicData(BaseModel):
             return values
 
         defaults = {
-            "highscore_filename": Path("score.json"),
+            "highscore_filename": Path("high_score.json"),
             "levels_filename": Path("levels.json"),
             "lives": 3,
             "pacgum": 42,

@@ -1,4 +1,3 @@
-from get_data.parsing_scores import get_scores
 from utils.resource_path import get_base_path
 from dataclasses import dataclass
 from typing import Protocol
@@ -205,7 +204,6 @@ class States:
         main_screens: List of main menu screen identifiers.
         current_state: Identifier of the currently active game state.
         running: Whether the main application loop should continue.
-        scores: Stored highscore entries.
         player_name: Name currently entered by the player.
         level_skip: Whether a level skip has been requested.
     """
@@ -225,7 +223,6 @@ class States:
     current_state: str = "menu"
     running: bool = True
 
-    scores = get_scores()
     player_name = ""
     level_skip = False
 
