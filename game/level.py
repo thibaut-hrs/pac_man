@@ -90,7 +90,8 @@ class Level:
             size: Maze dimensions as a (width, height) tuple.
             seed: Random seed used for maze generation.
             lives: Initial number of player lives.
-            player_speed: Initial player movement speed in maze cells per second.
+            player_speed: Initial player movement speed in maze
+                cells per second.
             ghost_speed: Initial ghost movement speed in maze cells per second.
             ghost_speed_increase_ratio: Rate at which ghost speed increases
                 over elapsed time.
@@ -98,7 +99,8 @@ class Level:
                 the level entities.
             background_path: Optional path to the background image.
                 If None, a solid-color background is created.
-            background_color: RGB color used when no background image is provided.
+            background_color: RGB color used when no background
+                image is provided.
             maze_color: RGB color used to render the maze.
             texts: Optional list of text elements displayed during the level.
             time_limit: Initial time limit of the level in seconds.
@@ -106,7 +108,8 @@ class Level:
                 maze cell.
             cherries_enabled: Whether cherries can spawn in the level.
             cherry_ratio: Spawn frequency factor for cherries.
-            points_per_cherry: Number of points awarded for collecting a cherry.
+            points_per_cherry: Number of points awarded for
+                collecting a cherry.
             apples_enabled: Whether apples can spawn in the level.
             apple_ratio: Spawn frequency factor for apples.
             seconds_per_apple: Number of seconds added to the remaining time

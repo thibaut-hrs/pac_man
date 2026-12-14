@@ -14,7 +14,8 @@ class ScoreManager:
 
         Args:
             points_per_pacgum: Points awarded for collecting a normal pacgum.
-            points_per_super_pacgum: Points awarded for collecting a super pacgum.
+            points_per_super_pacgum: Points awarded for
+                collecting a super pacgum.
             points_per_ghost: Points awarded for eating a frightened ghost.
         """
         self.score = 0

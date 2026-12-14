@@ -187,7 +187,8 @@ class Player:
         """Update the player's position and animation.
 
         Attempts to change direction at cell centers, checks for walls and
-        moves the player according to the elapsed time since the previous frame.
+        moves the player according to the elapsed time since the
+        previous frame.
 
         Args:
             maze: Two-dimensional maze representation.
