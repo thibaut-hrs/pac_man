@@ -8,7 +8,7 @@ The documents are maintained in Markdown so they can be reviewed, versioned and 
 
 | Section | Description |
 |---|---|
-| [Planning and progress](planning/README.md) | Project phases, Kanban status and timeline snapshot. |
+| [Planning and progress](planning/planning_progress.md) | Project phases, Kanban status and timeline snapshot. |
 | [Risk analysis](analysis/risk_analysis.md) | Identified risks, impact and mitigation actions. |
 | [Project analysis and decisions](analysis/project_analysis.md) | Project analysis, alternatives and technical decisions. |
 | [Team organization](team/team_organization.md) | Team members, responsibilities and working agreement. |

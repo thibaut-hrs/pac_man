@@ -4,25 +4,25 @@
 
 ## Team members
 
-| Name | 42 user name | Responsibilities |
-|---|---|---|
-| Illia | `ikryvenk` | ... |
-| Thibaut | `thours` | ... |
+| Name | 42 user name |
+|---|---|
+| Illia | `ikryvenk` | 
+| Thibaut | `thours` |
 
 ## Table of works
 
-Parsing of config file: Illia
-Generate a maze and display it: Illia
-Pacgums: Thibault
-Rewrite not existing functions in pygame equivalent in MLX: Thibault
-Make a pacman playble: Thibault
-Make a ghost moving: Illia
-All animation: Thibault
-Different screens: Illia
-Special object: Both
-Bat: Thibault
-Handeling of levels: Thibault
-Documentation: Both
+- Parsing of config file: Illia
+- Generate a maze and display it: Illia 
+- Pacgums: Thibaut
+- Rewrite not existing functions in pygame equivalent in MLX: Thibaut
+- Make a pacman playble: Thibaut
+- Make a ghost moving: Illia
+- All animation: Thibaut
+- Different screens: Illia
+- Special object: Both
+- Bat: Thibaut
+- Handeling of levels: Thibaut
+- Documentation: Both
 
 
 ## Shared responsibility
