@@ -16,7 +16,6 @@ class BasicData(BaseModel):
         levels_filename: Path to the file containing level configurations.
         levels: Optional validated collection of level configurations.
         lives: Number of lives initially given to the player.
-        pacgum: Number of pacgums required to complete a level.
         player_speed: Initial player movement speed.
         ghost_speed: Initial ghost movement speed.
         ghost_speed_increase_ratio: Ghost speed increase ratio between levels.
@@ -30,7 +29,6 @@ class BasicData(BaseModel):
     levels_filename: Path = Path("levels.json")
     levels: LevelsData | None = None
     lives: int = 3
-    pacgum: int = 42
     player_speed: float = 3.0
     ghost_speed: float = 1.0
     ghost_speed_increase_ratio: float = 0.05
@@ -63,7 +61,6 @@ class BasicData(BaseModel):
             "highscore_filename": Path("high_score.json"),
             "levels_filename": Path("levels.json"),
             "lives": 3,
-            "pacgum": 42,
             "player_speed": 4.0,
             "ghost_speed": 3.0,
             "ghost_speed_increase_ratio": 0.05,
