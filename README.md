@@ -1,46 +1,97 @@
-* This project has been created as part of the 42 curriculum by <thours>, <ikryvenk> *
+*This project has been created as part of the 42 curriculum by thours, ikryvenk.*
 
 # Description
 
-In this project, we created a complete and playable **Pac-Man** game in Python, using object-oriented programming, a pygame but with only function that has equivalent in MLX, and a modular, reusable architecture. We created also a cheat mode to facilitate a peer review.
+In this project, we created a complete and playable **Pac-Man** arcade game in Python using object-oriented programming and a modular, reusable architecture. To comply with the graphical library constraint (using only operations that have direct equivalents in MiniLibX), we built our rendering pipeline on top of Pygame while implementing our own low-level pixel drawing primitives, bitmap text renderer, and image scaler.
+
+In addition to classic Pac-Man mechanics—maze navigation, pacgums, super-pacgums, and four distinct ghost behaviors—the game features multi-level progression, special collectible fruits, a final-level fleeing Bat bonus, persistent top-10 highscores, fault-tolerant JSON configuration with comments, and an integrated *Cheat Mode* to facilitate peer review.
+
+---
 
 # Instructions
 
-We creaed a Makefile, so inside you have:
+### Prerequisites
+* Python 3.10 or later
+* `uv` and `make`
 
-- 'make install' to install all nessaissary packages
-- 'make run' to lauch our programme, with config file by default
-- 'make lint' to chekc all the norm flake8 and mypy.
-- 'debug' to launch debuger
-- 'clean' to delete all unnessaisary files
+### Makefile Commands
+A `Makefile` is provided at the root of the repository to automate common development and evaluation tasks:
 
-If you want to start our programme without makefile, you can write 'python3 pac-man.py' so config.json will be used by default. or 'python3 pac-man.py <your_config_file.json>' to start a programme with your config file.
+* **`make install`**: Install all required project dependencies and the assigned `mazegenerator` package.
+* **`make run`**: Launch the game using the default `config.json` file.
+* **`make debug`**: Run the application in debug mode using Python's built-in debugger (`pdb`).
+* **`make lint`**: Check code style and static types using `flake8` and `mypy`.
+* **`make clean`**: Remove temporary build artifacts and Python cache directories (`__pycache__`, `.mypy_cache`).
+
+### Running Manually
+You can also launch the program directly from the command line by passing a configuration file path:
+
+```bash
+python3 pac-man.py config.json
+```
+
+Or with a custom configuration file:
+
+```bash
+python3 pac-man.py <your_config_file.json>
+```
+
+If you don't passe any configuration file path, it will just take *config.json* by default.
+
+### Controls
+
+* **Move Pac-Man**: `Arrow Keys` or `W / A / S / D`
+* **Navigate Menus**: `Up / Down`
+* **Approve Choice**: `Enter`
+* **Exit**: `Esc`
+* **Pause / Resume**: `P`
+* **Skip Level**: `N` (when level skip is enabled in Cheat Mode)
+
+---
 
 # Configuration
 
-In configuration file we stock and can easily change the main point of our game. It has to be a json file.
+All core game rules and file paths are stored in a JSON configuration file (supporting `#` and `//` comments). If any key is missing or contains an invalid value, the parser logs a clear warning, falls back to safe defaults, and continues execution without crashing.
 
-here is an example of this config file:
+### Example `config.json`
 
-'
+```json
 {
-	"highscore_filename": "high_score.json",
-	"levels_filename": "levels.json",
-	"lives": 3,
-	"pacgum": 42,
-	"points_per_pacgum": 10,
-	"points_per_super_pacgum": 50,
-	"points_per_ghost": 200,
-	"seed": 42,
-	"player_speed": 2.6,
+    "highscore_filename": "high_score.json",
+    "levels_filename": "levels.json",
+    "lives": 3,
+    "points_per_pacgum": 10,
+    "points_per_super_pacgum": 50,
+    "points_per_ghost": 200,
+    "seed": 42,
+    "player_speed": 2.6,
     "ghost_speed": 1.23,
-	"ghost_speed_increase_ratio": 0.03,
-	"level_time_ratio": 0.70
+    "ghost_speed_increase_ratio": 0.03,
+    "level_time_ratio": 0.70
 }
-'
+```
 
-- Highscore_filename should be a file where all scores of previous player are stocked. It should contain a list with a name of player, the score and the level. (defaults: "high_score.json")
-- Levels_filename should be a file where all scenarios for levels are stocked. Here is example for 1 level:
+### Main Configuration Keys
+
+| Key | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `highscore_filename` | `str` | `"high_score.json"` | Path to the JSON file storing persistent player highscores (`[name, score, level]`). |
+| `levels_filename` | `str` | `"levels.json"` | Path to the JSON file defining level layouts, collectible spawn rates, and colors. |
+| `lives` | `int` | `3` | Starting number of lives in normal mode. |
+| `points_per_pacgum` | `int` | `10` | Points awarded for eating a standard pacgum. |
+| `points_per_super_pacgum` | `int` | `50` | Points awarded for eating a corner super-pacgum (power pellet). |
+| `points_per_ghost` | `int` | `200` | Points awarded for eating a frightened ghost. |
+| `seed` | `int` | `42` | Seed used to generate the first level's maze (subsequent levels use random seeds). |
+| `player_speed` | `float` | `4.0` | Base movement speed of Pac-Man. |
+| `ghost_speed` | `float` | `3.0` | Base movement speed of the ghosts. |
+| `ghost_speed_increase_ratio` | `float` | `0.05` | Rate at which ghost movement speed scales over time during a level. |
+| `level_time_ratio` | `float` | `1.67` | Multiplier applied to maze dimensions and level index to compute each level's time limit. |
+
+### Level Configuration (`levels.json`)
+
+Each entry in `levels.json` defines the dimensions, active bonus collectibles, spawn ratios, time multiplier, and RGB wall color for a specific level:
+
+```json
 [
     {
         "number": 1,
@@ -57,126 +108,136 @@ here is an example of this config file:
         "maze_color": [255, 128, 0]
     }
 ]
+```
 
-Number is the number of level, for the size you give number of row and lines, and after you give the ratio and enabled for every object, by defaut enabled is false, and ratio means how often they will appear on the map. The detailled list of object you can find in implemantation part. Ane you should put also a maze_color in RGB. (defaults: levels.json)
+* `number`: Level number.
+* `size`: `[rows, columns]` dimensions of the maze grid.
+* `<item>_enabled` / `<item>_ratio`: Toggles each collectible (defaults to `false`) and controls how frequently it spawns on the map.
+* `maze_color`: `[R, G, B]` color values used to render the maze walls.
 
-- lives is number of lives that you will have at the start of the game in a normal mode. (defaults: 3)
-
-- points_per_pacgum means how much point player will receive for a pacgum (defaults: 10)
-
-- points_per_super_pacgum means how much point player will receive for a super pacgum (defaults: 50)
-
-- points_per_ghost means how much point player will receive for a ghost (defaults: 200)
-
-- for seed you can chose a nuber to initialize a random.seed for the first level, after it will not affect the next levels. (defaults: 42)
-
-- player_speed it's an integer for a player speed (defaults: 4.0)
-
-- ghost_speed it's an integer for a ghost speed (defaults: 3.0)
-
-- ghost_speed_increase_ration it's how often ghost will increase their speed (defaults: 0.05) (need to be chacked)
-
-- level_time_ration means how much time you will have for each level, according to all calculation of level and map size(need to be chacked) (defaults: 1.67)
+---
 
 # Highscore
 
-For handle a highscore systeme and the config.json we ask for a file where the data is stored. we parse this data only onece at the start, if there are some errors, we just go further and show nothing on a highscore section. At the end of the game in both case win or lose we ask a name of a player and after we add those data to a file. For handle the current score we have a "ScoreManager" class wiche increase the score when we call a correct method during a collision. In this way our code looks good structure, and it simple to change one values at the config file, and it will adapt.
+To keep score persistence clean and decoupled from gameplay logic:
+
+1. **Loading at Startup**: `get_scores()` reads the configured `highscore_filename` once when the game launches. If the file is missing, unreadable, or malformed, the error is handled gracefully and an empty leaderboard is displayed without interrupting startup.
+2. **In-Game Tracking**: During gameplay, `ScoreManager` tracks the active score and exposes dedicated methods (`collect_pacgum`, `collect_cherry`, `collect_ghost`, `add_points`) triggered on collision events.
+3. **Saving at Game End**: Whether the player wins all levels or loses all lives, the end screen prompts for a player name (up to 10 alphanumeric/space characters). Once confirmed, `push_scores()` sorts the entries in descending order, keeps the top 10 records, and writes them back to disk in JSON format (resolving next to the executable when packaged).
+
+---
 
 # Maze Generation
 
-For a maze generation we use a package that is given by school we install it using uv. After we just call this class with our parameters in get_maze.py file, and we return a map wich is list in a list with int values, In binary it has meaning
+Rather than writing our own maze generator, we integrate the assigned external `mazegenerator` package installed via `uv` and wrap it in `get_maze.py` (`init_maze()`).
+
+* We pass `perfect=False` so the generated grid contains loops and interconnected corridors suitable for Pac-Man gameplay, using the configured `seed` on Level 1 and randomized seeds on subsequent levels.
+* The generator returns a 2D matrix of integers where each cell encodes its walls as a 4-bit bitmask:
+
+```python
 def _has_N_wall(cell: int) -> bool:
-    """Returns True/False whether the cell has a north wall"""
+    """Return True if the cell has a North wall (bit 0)."""
     return bool(cell & 1)
 
 
 def _has_E_wall(cell: int) -> bool:
-    """Returns True/False whether the cell has a east wall"""
+    """Return True if the cell has an East wall (bit 1)."""
     return bool(cell & 2)
 
 
 def _has_S_wall(cell: int) -> bool:
-    """Returns True/False whether the cell has a south wall"""
+    """Return True if the cell has a South wall (bit 2)."""
     return bool(cell & 4)
 
 
 def _has_W_wall(cell: int) -> bool:
-    """Returns True/False whether the cell has a west wall"""
+    """Return True if the cell has a West wall (bit 3)."""
     return bool(cell & 8)
+```
+
+---
 
 # Implementation
 
-In our game we have a main player(pacman), and 4 ghosts. Player can move with arrows or AWSD. Ghosts are moved autonomosly, every ghost has it's own point at the map, and after with BFS they find the shortest way to arive to that point, but they cannot change the dirrection to opposite dirrectly. We inspired ourself from a original pac-man:
-Red ghost target a pacman dirrectly
-Blue ghost target the point based on Red ghost it takes distance from red ghost to player multiple it and choose this point like target, thats why often red and blue ghost can block you from 2 side.
-Pink ghost target s position 4 gap agead of the player.
-Orange ghost targets the player if it is not in the sircle of radius 4 near to player, if it is, it takes randomly one of the corner.
+### Ghost & Pathfinding
+Four ghosts spawn in the four corners of the maze and navigate autonomously using **Breadth-First Search (BFS)** to compute shortest paths to their target cells while preventing instant 180-degree reversals:
 
-Also in our game we add some special objects, wich can boost or do bad staff for you.
-Cherry can give you points if you eat it.
-Apple can give you some additional time.
-Watermelon can increase a little bit permanantly your speed.
-Blueberry can regain your HP.
-Grape can freeze teh ghost for a few seconds.
-Banana can speed you up for a few seconds.
-        "cherry": textwrap.dedent("""
-            Pacgums and ghosts are no longer the only way to earn points!
+* **Red Ghost**: Targets Pac-Man's current cell directly.
+* **Pink Ghost**: Ambushes by targeting 4 cells ahead of Pac-Man's current movement direction.
+* **Blue Ghost**: Takes the vector from the Red ghost to Pac-Man and doubles its distance to set a flank target on the opposite side of the player, frequently pinching Pac-Man between both ghosts.
+* **Orange Ghost**: Chases Pac-Man directly when outside a 4-tile radius, and retreats toward a random maze corner when closer than 4 tiles.
 
-            This collectible may randomly appear at any time during the game.
+When Pac-Man eats a corner **Super-Pacgum**, ghosts enter a frightened state for some seconds, flee from the player, blink before recovering, and can be eaten for bonus points (respawning in their corner afterward).
 
-            Make sure to pick it up to earn bonus points!
-        """).strip(),
-        "apple": textwrap.dedent("""
-            Not bothered about the time limit yet?
+### Collectibles & Special Entities
+Alongside standard pacgums and super-pacgums, levels progressively unlock six bonus fruits (introduced via dedicated pop-up screens when unlocked) plus a special final-level entity:
 
-            Well, it's just a matter of time, if I may say, but don't worry!
+* **Cherry**: Awards bonus points when collected.
+* **Apple**: Adds precious extra seconds to the level countdown timer.
+* **Watermelon**: Permanently increases Pac-Man's movement speed for the rest of the run.
+* **Blueberry**: Restores `0.5` HP (half a heart).
+* **Grape**: Freezes all ghosts in place for 3 seconds.
+* **Banana**: Grants a temporary burst of speed for 4 seconds.
+* **The Bat (Final Level)**: Appears on the final level and actively uses BFS to flee from Pac-Man. Catching it awards `5000` points and immediately clears the level.
 
-            This new collectible allows you to gain
+### Cheat Mode
+Accessible from both the Main Menu and the Pause Menu, Cheat Mode allows reviewers to toggle:
+* **Invincibility** (ghost collisions deal no damage)
+* **Ghost Freeze** (halts ghost movement)
+* **Extra Lives** (`+3` lives)
+* **Increased Speed** (`+3` player speed)
+* **Level Skip** (instant level completion)
 
-            a few precious extra seconds.
-        """).strip(),
-        "watermelon": textwrap.dedent("""
-            Have you noticed ? Ghosts are getting faster.
-
-            And this is not the only bad news: It will get worse and worse!
-
-            But you can do it too, eat a watermelon, gain speed!
-        """).strip(),
-        "blueberry": textwrap.dedent("""
-            You can now regain your HP!
-
-            But be carefull, this collectible is rare.
-
-            Pick a blueberry to regain half a heart.
-        """).strip(),
-        "grape": textwrap.dedent("""
-            This is one that the ghosts are going to hate...
-
-            This collectible gives you the opportunity to freeze the time!
-
-            Pick a grape, and the ghost will freeze for a few seconds.
-        """).strip(),
-        "banana": textwrap.dedent("""
-            Slipping past ghosts just got a whole lot smoother!
-
-            Grab a banana for a temporary burst of speed
-
-            and leave them eating your dust for a little while.
-        """).strip(),
-
-We have also one very special object the BAT on the last level, if you could catch it you will earn so much score. but it's difficult to do, it use BFS to run away from you.
+---
 
 # General Software Architecture
 
-At the start of the game we parse our config.json file, and we enter at the main loop of our game (main_visual function in visualization.py). There we initialize all needed variables, classes, like images(for images for the start screen), states(on wiche screen we are), indexes(on wich of cheat or main screen selection we are), cheatMode(wiche cheat is turned on and wich turn off), ScoreManager(to manage the scores), gameAssets(for assets to every sprite), LevelManager(class wich will manage configuration for every level) all those class are stocken in game folder. After in our main loop we handle all events depending on wich screen we are, it's generally in file handle_events, that thera are all those functions. If the player choose start the game level_manager initialize all needed information to start a game. After depending of the screen where we are we draw it, those function are stocken i draw.py or start_screeens.py or end_screens.py. When the game is going it's a little bit more complex, we check the timer, update all objects, check for collection of all things. Check collision with ghost and handle it, and after we draw all elements on the screen. And at the end win or lose we draw a screen to permit you to enter your name and save your score.
-We had to overwrite some of the pygame method by those wich exists in MLX: so we created:
-our own scale_image, draw_pixel, draw_line, draw_circle, draw_rectangle, draw text.
+The codebase is organized into clear, decoupled modules separating configuration parsing, game simulation, and rendering:
+
+### Core Flow & Module Responsibilities
+
+1. **Entry & Parsing (`pac-man.py`, `get_data/`)**:
+   Validates command-line arguments, parses `config.json` and `levels.json` into validated `BasicData` structures, and loads existing highscores via `get_scores()`.
+2. **Main Loop & State Machine (`visualization/visualization.py`, `visualization/visual_data.py`)**:
+   `main_visual()` initializes the window, `GameAssets`, `ScoreManager`, `LevelManager`, and `States`. At ~60 FPS, it computes `delta_time`, routes input through `visualization/handle_events.py`, updates the active state (`menu`, `game`, `pause`, `cheat`, `pause_cheat`, `next_level`, `new_collectible`, `win`, `lose`), and renders the corresponding screen.
+3. **Simulation & Level Progression (`game/`)**:
+   `LevelManager` builds each `Level` using `init_maze()`, places pacgums, collectibles, the player, and ghosts, and tracks unlocked fruits across levels. During `states.game`, `Level` updates timers, entity positions, BFS pathfinding, collectible pickups, and collision checks.
+4. **MLX-Compatible Graphics Layer (`visualization/primitives.py`, `visualization/bitmap_font.py`)**:
+   To ensure every graphical operation has an equivalent in MiniLibX, rendering relies on custom software primitives rather than high-level Pygame shape/font helpers:
+   * **`draw_pixel(surface, x, y, color)`**: Sets a single RGB pixel via `surface.set_at((x, y), color)` (equivalent to `mlx_pixel_put`).
+   * **`draw_line(surface, x0, y0, x1, y1, color, thickness)`**: Locks the surface and rasterizes horizontal, vertical, and arbitrary diagonal lines of any thickness using **Bresenham's line algorithm** built directly on `set_at`.
+   * **`draw_circle(surface, center_x, center_y, radius, color)`**: Draws filled circles using the circle equation ($dx = \lfloor\sqrt{r^2 - dy^2}\rfloor$) with bounds clipping and surface locking.
+   * **`draw_rectangle(screen, layout, ...)`**: Composes filled UI panels and borders out of `draw_line` calls.
+   * **`scale_image(source, target_width, target_height)`**: Resizes 24-bit and 32-bit surfaces (preserving alpha channels or colorkeys) using **nearest-neighbor interpolation** over NumPy pixel buffer views (`get_buffer()`), avoiding `pygame.transform`.
+   * **`draw_text(surface, text, x, y, color, scale, ...)`**: Renders multi-line strings character-by-character from a custom `5x7` binary bitmap dictionary (`GLYPHS`) using `draw_pixel`, removing any dependency on `pygame.font`.
+
+---
 
 # Project Management
 
-For our Project Management we used notion: https://app.notion.com/p/414738d9f76980e3924ed7a5f691bd94?v=414738d9f7698010a145000c8c91bac5&source=copy_link, we created different section: home, acceptace, test plan, team organisation, risk analysis, timeline and progress tracking, analysis and associated choice, but we heat a limit of used blocks so quick so it isn't perfect
+We structured our development workflow using Notion to organize tasks, track milestones, and document project decisions across dedicated sections:
+* **Home & Team Organization**: Role distribution between `thours` and `ikryvenk`, workflow conventions, and decision tracking.
+* **Timeline & Progress Tracking**: Sprint milestones from maze integration and core movement to ghost AI, bonus collectibles, UI polish, and packaging.
+* **Analysis & Associated Choices**: Architectural decisions (MLX-compatible primitives, BFS pathfinding, JSON comment parsing, PyInstaller bundling).
+* **Risk Analysis & Acceptance Test Plan**: Edge-case verification for faulty configs, missing highscore files, level transitions, and cheat mode behavior.
+
+* **Notion Workspace**: [Pac-Man Project Management Board](https://app.notion.com/p/414738d9f76980e3924ed7a5f691bd94?v=414738d9f76980e3924ed7a5f691bac5&source=copy_link) *(Note: Due to free-tier Notion block limits, detailed documentation was kept concise within the workspace.)*
+
+---
 
 # Resources
 
-## AI usage
-ai was used to help us. We used it to explain clarify some part of the subject, to understand how better build our structure of our code, to debug some more complicated part in our code, to generate some imagese and assets for our game, to correct orthographe in this Readme
+### References
+* [MiniLibX Documentation (42 Docs)](https://harm-smits.github.io/42docs/libs/minilibx) — Reference for pixel-level rendering equivalents (`mlx_pixel_put`, image buffers).
+* [Pygame Documentation](https://www.pygame.org/docs/) — Window management, event loop, surface buffers, and timing.
+* [The Pac-Man Dossier (Jamey Pittman)](https://www.gamedeveloper.com/design/the-pac-man-dossier) — Reference for classic Blinky, Pinky, Inky, and Clyde targeting personalities.
+* [Bresenham's Line Algorithm](https://en.wikipedia.org/wiki/Bresenham%27s_line_algorithm) — Rasterization algorithm used in `draw_line`.
+* [PyInstaller Manual](https://pyinstaller.org/en/stable/) — Spec file configuration and standalone executable bundling.
+
+### AI Usage
+AI tools were used responsibly during development as an assistant for:
+* Clarifying specific constraints of the project subject (such as MLX-equivalent rendering rules and packaging requirements).
+* Discussing modular software architecture and state-machine organization.
+* Debugging edge cases in pathfinding, collision timers, and packaging path resolution.
+* Generating initial visual assets/sprites for the game.
+* Proofreading, structuring, and correcting spelling/grammar in this `README.md`.
