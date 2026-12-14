@@ -13,7 +13,7 @@ lint:
 	$(UV) run mypy $(F) --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 debug:
-	$(UV) run python -m pdb $(PROJECT)
+	$(UV) run python -m pdb pac-man.py
 
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} +
