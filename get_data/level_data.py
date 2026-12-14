@@ -75,8 +75,8 @@ class LevelSettings(BaseModel):
         if self.number <= 0:
             raise ValueError("Level number must be positive")
 
-        if any(dimension <= 0 for dimension in self.size):
-            raise ValueError("Level dimensions must be positive")
+        if any(dimension < 8 for dimension in self.size):
+            raise ValueError("Level dimensions at least 8x8")
 
         if any(not 0 <= channel <= 255 for channel in self.maze_color):
             raise ValueError("Maze color values must be between 0 and 255")

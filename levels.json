@@ -2,7 +2,7 @@
     "levels": [
         {
             "number": 1,
-            "size": [1, 1],
+            "size": [11, 11],
             "level_time_ratio": 0.79,
             "maze_color": [0, 62, 255]
         },
