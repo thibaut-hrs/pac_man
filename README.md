@@ -109,11 +109,36 @@ Each entry in `levels.json` defines the dimensions, active bonus collectibles, s
     }
 ]
 ```
+**Here are the availible keys for this file. Some are mandatory, while others take on a default value if they are not provided :**
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `number` | `int` | Required | Level number. Must be positive and unique. |
+| `size` | `tuple[int, int]` | Required | Maze dimensions `(width, height)`. Both dimensions must be positive. |
+| `maze_color` | `tuple[int, int, int]` | `(0, 128, 0)` | Maze color in RGB format. Each channel must be between 0 and 255. |
+| `time_limit` | `int \| None` | `None` | Time limit for completing the level, in seconds. |
+| `pacgum_ratio` | `float` | `0.7` | Proportion of eligible cells containing pacgums. Must be between 0 and 1. |
+| `player_speed` | `float \| None` | `None` | Player movement speed. |
+| `ghost_speed` | `float \| None` | `None` | Initial ghost movement speed. |
+| `ghost_speed_increase_ratio` | `float \| None` | `None` | Ghost speed increase ratio between levels. |
+| `level_time_ratio` | `float \| None` | `None` | Ratio used to calculate the level time limit. |
+| `cherries_enabled` | `bool` | `False` | Enable or disable cherries. |
+| `cherry_ratio` | `float` | `0.1` | Proportion of eligible cells used for cherry spawning. Must be between 0 and 1. |
+| `points_per_cherry` | `int` | `100` | Points awarded when collecting a cherry. |
+| `apples_enabled` | `bool` | `False` | Enable or disable apples. |
+| `apple_ratio` | `float` | `0.1` | Proportion of eligible cells used for apple spawning. Must be between 0 and 1. |
+| `seconds_per_apple` | `int` | `15` | Additional time granted when collecting an apple. |
+| `watermelons_enabled` | `bool` | `False` | Enable or disable watermelons. |
+| `watermelon_ratio` | `float` | `0.1` | Proportion of eligible cells used for watermelon spawning. Must be between 0 and 1. |
+| `speed_increase_per_watermelon` | `float` | `0.03` | Player speed increase granted when collecting a watermelon. |
+| `blueberries_enabled` | `bool` | `False` | Enable or disable blueberries. |
+| `blueberry_ratio` | `float` | `0.1` | Proportion of eligible cells used for blueberry spawning. Must be between 0 and 1. |
+| `grapes_enabled` | `bool` | `False` | Enable or disable grapes. |
+| `grape_ratio` | `float` | `0.1` | Proportion of eligible cells used for grape spawning. Must be between 0 and 1. |
+| `bananas_enabled` | `bool` | `False` | Enable or disable bananas. |
+| `banana_ratio` | `float` | `0.1` | Proportion of eligible cells used for banana spawning. Must be between 0 and 1. |
+| `bat_enabled` | `bool` | `False` | Enable or disable the bat entity. |
 
-* `number`: Level number.
-* `size`: `[rows, columns]` dimensions of the maze grid.
-* `<item>_enabled` / `<item>_ratio`: Toggles each collectible (defaults to `false`) and controls how frequently it spawns on the map.
-* `maze_color`: `[R, G, B]` color values used to render the maze walls.
+If set to `None`, the values for `player_speed`, and `ghost_speed` are taken from the end of the previous level (or the main config file for the first level). `level_time_ratio` is calculated automatically, and `ghost_speed_increase_ratio` is taken from the main config file.
 
 ---
 
