@@ -143,6 +143,17 @@ class GameAssets:
         return ghost_sprites
 
     def load_sprites(self, name: str) -> list[pygame.Surface]:
+        """Load animation frames for a collectible item.
+
+        Args:
+            name: Name of the collectible subdirectory and sprite prefix.
+
+        Returns:
+            A list of loaded animation frame surfaces for the collectible.
+
+        Raises:
+            RuntimeError: If a required sprite file cannot be loaded.
+        """
         sprites: list[pygame.Surface] = []
         folder = self.assets_dir / "game" / name
 

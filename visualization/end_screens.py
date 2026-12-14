@@ -10,8 +10,8 @@ from visualization.primitives import scale_image
 
 
 @dataclass
-class GhostAnimation:
-    """Store the animation state and properties of a ghost."""
+class GhostEndAnimation:
+    """Store the animation state and properties of a end animationghost."""
 
     name: str
     appear_delay: float
@@ -50,7 +50,7 @@ class EndAnimation:
         self.pacman_x = self.start_pacman_x
         self.spawn_x = self.center_x - 500
 
-        self.ghost_data: list[GhostAnimation] = []
+        self.ghost_data: list[GhostEndAnimation] = []
 
         ghost_config = [
             ("RedGhost", 0.0),
@@ -79,7 +79,7 @@ class EndAnimation:
             )
 
             self.ghost_data.append(
-                GhostAnimation(
+                GhostEndAnimation(
                     name=name,
                     appear_delay=appear_delay,
                     x=self.spawn_x,
