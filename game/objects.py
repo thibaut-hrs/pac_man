@@ -6,6 +6,11 @@ from game.animation import SpriteAnimator
 
 
 class ObjectsManager:
+    """Manage the spawning, animation and collection of level objects.
+
+    Objects appear at random eligible positions in the maze. Their
+    animation and spawn timer are updated independently of the player.
+    """
     def __init__(
         self,
         maze: list[list[int]],
@@ -17,6 +22,22 @@ class ObjectsManager:
         enabled: bool = False,
         other_collectibles: set[tuple[int, int]] | None = None,
     ) -> None:
+        """Initialize a collectible object manager.
+
+        Stores the maze and collectible positions, initializes the animation
+        and calculates the delay before the first object spawn.
+
+        Args:
+            maze: Two-dimensional maze representation.
+            player_start: Initial player position as a (row, column) tuple.
+            pacgums: Positions occupied by normal pacgums.
+            super_pacgums: Positions occupied by super pacgums.
+            assets: Animation frames used by the collectible.
+            ratio: Spawn frequency factor. Higher values produce shorter
+                delays between spawns.
+            enabled: Whether object spawning and animation are enabled.
+            other_collectibles: Positions occupied by other collectible types.
+        """
         self.maze = maze
         self.player_start = player_start
         self.pacgums = pacgums
@@ -46,7 +67,12 @@ class ObjectsManager:
         )
 
     def get_next_spawn_delay(self) -> float:
-        """Return a random delay before the next object appears."""
+        """Calculate a random delay before the next object spawn.
+
+        Returns:
+            Random spawn delay in seconds. Returns infinity if spawning
+            is disabled or the spawn ratio is not positive.
+        """
 
         if not self.enabled or self.ratio <= 0:
             return float("inf")
@@ -57,7 +83,14 @@ class ObjectsManager:
         return random.uniform(min_delay, max_delay) / self.ratio
 
     def spawn(self, player_position: tuple[int, int]) -> None:
-        """Spawn one object on a random eligible cell."""
+        """Spawn an object at a random eligible maze position.
+
+        The selected position must be accessible and must not be occupied
+        by the player, the starting position, pacgums or another object.
+
+        Args:
+            player_position: Current player position as a (row, column) tuple.
+        """
 
         available_positions = []
 
@@ -96,7 +129,15 @@ class ObjectsManager:
         delta_time: float,
         player_position: tuple[int, int],
     ) -> None:
-        """Update the object animation and spawn timer."""
+        """Update the object animation and spawn timer.
+
+        When the timer reaches zero, attempts to spawn a new object and
+        calculates the delay before the following spawn.
+
+        Args:
+            delta_time: Time elapsed since the previous update, in seconds.
+            player_position: Current player position as a (row, column) tuple.
+        """
 
         if not self.enabled:
             return
@@ -114,7 +155,14 @@ class ObjectsManager:
             self.spawn_timer = self.get_next_spawn_delay()
 
     def collect(self, player_position: tuple[int, int]) -> bool:
-        """Remove an object if the player collects it."""
+        """Remove an object if the player occupies its position.
+
+        Args:
+            player_position: Player position as a (row, column) tuple.
+
+        Returns:
+            True if an object was collected, False otherwise.
+        """
 
         if player_position not in self.objects:
             return False
@@ -129,7 +177,17 @@ class ObjectsManager:
         offset_x: float,
         offset_y: float,
     ) -> None:
-        """Draw all objects using the current animation frame."""
+        """Draw all active objects using their current animation frame.
+
+        The sprite is scaled to fit the maze cells. Scaled images are cached
+        to avoid repeating the scaling operation.
+
+        Args:
+            screen: Pygame surface on which the objects are drawn.
+            cell_size: Size of one maze cell in pixels.
+            offset_x: Horizontal offset of the maze on the screen.
+            offset_y: Vertical offset of the maze on the screen.
+        """
 
         if not self.objects:
             return
@@ -158,24 +216,30 @@ class ObjectsManager:
 
 
 class AppleManager(ObjectsManager):
+    """Manage apple spawning, animation and collection."""
     pass
 
 
 class BlueberryManager(ObjectsManager):
+    """Manage blueberry spawning, animation and collection."""
     pass
 
 
 class CherryManager(ObjectsManager):
+    """Manage cherry spawning, animation and collection."""
     pass
 
 
 class GrapeManager(ObjectsManager):
+    """Manage grape spawning, animation and collection."""
     pass
 
 
 class WatermelonManager(ObjectsManager):
+    """Manage watermelon spawning, animation and collection."""
     pass
 
 
 class BananaManager(ObjectsManager):
+    """Manage banana spawning, animation and collection."""
     pass

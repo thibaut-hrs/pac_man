@@ -25,8 +25,14 @@ from visualization.assets import GameAssets
 
 @dataclass
 class LevelText:
-    """Define a text element displayed during a level."""
+    """Define a text element displayed during a level.
 
+    Attributes:
+        text: Text content to display.
+        position: Text position as an (x, y) tuple in screen coordinates.
+        color: RGB color used to render the text.
+        scale: Rendering scale applied to the text.
+    """
     text: str
     position: tuple[float, float]
     color: tuple[int, int, int] = (255, 255, 255)
@@ -34,7 +40,11 @@ class LevelText:
 
 
 class Level:
-    """Represent a complete playable level."""
+    """Represent a complete playable level.
+
+    Initializes and manages the maze, player, ghosts, collectibles,
+    optional bat, graphical surfaces and level-specific gameplay settings.
+    """
 
     def __init__(
         self,
@@ -69,6 +79,53 @@ class Level:
         banana_ratio: float = 0.1,
         bat_enabled: bool = False
     ) -> None:
+        """Initialize a level and all its gameplay components.
+
+        Generates the maze, initializes the player and ghosts, creates the
+        collectible managers and prepares the graphical surfaces used to
+        render the level.
+
+        Args:
+            level_number: Number identifying the level.
+            size: Maze dimensions as a (width, height) tuple.
+            seed: Random seed used for maze generation.
+            lives: Initial number of player lives.
+            player_speed: Initial player movement speed in maze
+                cells per second.
+            ghost_speed: Initial ghost movement speed in maze cells per second.
+            ghost_speed_increase_ratio: Rate at which ghost speed increases
+                over elapsed time.
+            game_assets: Loaded sprites and graphical assets required by
+                the level entities.
+            background_path: Optional path to the background image.
+                If None, a solid-color background is created.
+            background_color: RGB color used when no background
+                image is provided.
+            maze_color: RGB color used to render the maze.
+            texts: Optional list of text elements displayed during the level.
+            time_limit: Initial time limit of the level in seconds.
+            pacgum_ratio: Probability of placing a normal pacgum in an eligible
+                maze cell.
+            cherries_enabled: Whether cherries can spawn in the level.
+            cherry_ratio: Spawn frequency factor for cherries.
+            points_per_cherry: Number of points awarded for
+                collecting a cherry.
+            apples_enabled: Whether apples can spawn in the level.
+            apple_ratio: Spawn frequency factor for apples.
+            seconds_per_apple: Number of seconds added to the remaining time
+                when an apple is collected.
+            watermelons_enabled: Whether watermelons can spawn in the level.
+            watermelon_ratio: Spawn frequency factor for watermelons.
+            speed_increase_per_watermelon: Relative player speed increase
+                granted by collecting a watermelon.
+            blueberries_enabled: Whether blueberries can spawn in the level.
+            blueberry_ratio: Spawn frequency factor for blueberries.
+            grapes_enabled: Whether grapes can spawn in the level.
+            grape_ratio: Spawn frequency factor for grapes.
+            bananas_enabled: Whether bananas can spawn in the level.
+            banana_ratio: Spawn frequency factor for bananas.
+            bat_enabled: Whether the bat is enabled in the level.
+        """
 
         # Level information
         self.level_number = level_number
@@ -265,6 +322,21 @@ class Level:
         enabled: bool,
         other_collectibles: set[tuple[int, int]]
     ) -> ObjectsManager:
+        """Create and initialize a collectible object manager.
+
+        Provides the manager with the maze, player starting position,
+        pacgums and positions already occupied by other collectibles.
+
+        Args:
+            manager_cls: ObjectsManager subclass to instantiate.
+            assets: Animation frames used by the collectible.
+            ratio: Spawn frequency factor for the collectible.
+            enabled: Whether the collectible is enabled in the level.
+            other_collectibles: Positions occupied by other collectible types.
+
+        Returns:
+            Initialized collectible object manager.
+        """
         manager = manager_cls(
             maze=self.maze,
             player_start=self.player_start,
@@ -282,7 +354,22 @@ class Level:
         path: str | Path | None,
         color: tuple[int, int, int],
     ) -> pygame.Surface:
-        """Create the level background from an image or a solid color."""
+        """Create the level background from an image or a solid color.
+
+        If a path is provided, the corresponding image is loaded and scaled
+        to the dimensions of the game screen. Otherwise, a surface filled
+        with the specified color is created.
+
+        Args:
+            path: Optional path to the background image.
+            color: RGB color used when no image path is provided.
+
+        Returns:
+            Pygame surface containing the level background.
+
+        Raises:
+            RuntimeError: If the specified background image cannot be loaded.
+        """
 
         if path is not None:
             try:
@@ -304,7 +391,11 @@ class Level:
         return background
 
     def apply_ghost_speeds(self) -> None:
-        """Apply the current speed multiplier to every ghost."""
+        """Apply the current time-based speed multiplier to every ghost.
+
+        The multiplier increases according to the elapsed level time and
+        the configured ghost speed increase ratio.
+        """
 
         elapsed_minutes = self.elapsed_time / 60
 
@@ -318,7 +409,11 @@ class Level:
             ghost.set_speed_multiplier(multiplier)
 
     def update_ghost_speeds(self, delta_time: float) -> None:
-        """Update elapsed time and apply the new ghost speeds."""
+        """Update elapsed level time and recalculate ghost speeds.
+
+        Args:
+            delta_time: Time elapsed since the previous update, in seconds.
+        """
 
         self.elapsed_time += delta_time
         self.apply_ghost_speeds()

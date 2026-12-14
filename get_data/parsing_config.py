@@ -9,6 +9,23 @@ from get_data.parsing_levels import parsing_levels
 
 
 class BasicData(BaseModel):
+    """Store and validate the main game configuration.
+
+    Attributes:
+        highscore_filename: Path to the file storing high scores.
+        levels_filename: Path to the file containing level configurations.
+        levels: Optional validated collection of level configurations.
+        lives: Number of lives initially given to the player.
+        pacgum: Number of pacgums required to complete a level.
+        player_speed: Initial player movement speed.
+        ghost_speed: Initial ghost movement speed.
+        ghost_speed_increase_ratio: Ghost speed increase ratio between levels.
+        points_per_pacgum: Points awarded for collecting a normal pacgum.
+        points_per_super_pacgum: Points awarded for collecting a super pacgum.
+        points_per_ghost: Points awarded for eating a ghost.
+        seed: Random seed used by the game.
+        level_time_ratio: Ratio used to calculate the time limit of a level.
+    """
     highscore_filename: Path = Path("score.json")
     levels_filename: Path = Path("levels.json")
     levels: LevelsData | None = None
@@ -26,6 +43,19 @@ class BasicData(BaseModel):
     @model_validator(mode='before')
     @classmethod
     def handle_missing_or_invalid(cls, values: Any) -> Any:
+        """Fill missing configuration values and replace invalid ones.
+
+        Missing fields receive their default values. Invalid values for
+        supported numeric fields are also replaced with their defaults.
+        Warnings are printed when a replacement is necessary.
+
+        Args:
+            values: Raw configuration data provided before model validation.
+
+        Returns:
+            The configuration data with missing or invalid values replaced
+            by their defaults, or the original input if it is not a dictionary.
+        """
         if not isinstance(values, dict):
             return values
 
@@ -104,6 +134,26 @@ class BasicData(BaseModel):
 
 
 def parsing_config() -> BasicData:
+    """Load and validate the main game configuration.
+
+    The configuration file path is determined from the command-line
+    arguments. If no path is provided, the default config.json file
+    is used.
+
+    The function removes comment lines before parsing the JSON data,
+    validates the configuration, resolves the levels file path and
+    loads the level configurations.
+
+    Returns:
+        A validated BasicData instance.
+
+    Raises:
+        ValueError: If the command-line arguments are invalid or the
+            configuration file does not have a JSON extension.
+
+    SystemExit:
+        If the configuration file cannot be found or contains invalid JSON.
+    """
     if len(sys.argv) == 1:
         config_path = get_base_path() / "config.json"
     elif len(sys.argv) > 2:
