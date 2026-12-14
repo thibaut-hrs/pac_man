@@ -5,6 +5,19 @@ import sys
 
 
 def get_scores() -> list[tuple[str, int, int]]:
+    """Load and sort the saved high scores.
+
+    The function reads the high-score JSON file, ignores comment lines
+    and sorts the entries by score in descending order.
+
+    Returns:
+        A list of high-score entries. Each entry contains a player name,
+        a score and the last level played, ordered from highest to lowest
+        score.
+
+        Returns an empty list if the file cannot be read or contains
+        invalid JSON.
+    """
     scores_data = []
     try:
         file = get_base_path() / "data/high_score.json"
@@ -23,6 +36,20 @@ def get_scores() -> list[tuple[str, int, int]]:
 
 
 def push_scores(scores: list[tuple[str, int, int]]) -> None:
+    """Save the high scores to the JSON file.
+
+    The output path depends on the execution environment:
+    - In a PyInstaller executable, the file is saved relative to the
+      executable directory.
+    - During development, the file is saved relative to the project
+      base directory.
+
+    The parent directory is created if it does not already exist.
+
+    Args:
+        scores: High-score entries to save. Each entry contains a player
+            name, a score and the last level played.
+    """
     try:
         if getattr(sys, "frozen", False):
             base_dir = Path(sys.executable).resolve().parent

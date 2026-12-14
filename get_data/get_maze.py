@@ -7,14 +7,18 @@ def init_maze(
     size: tuple[int, int],
     seed: int = 0
 ) -> list[list[int]]:
-    """Generate a maze using the assigned MazeGenerator package.
+    """Generate a maze using the MazeGenerator package.
+
+    The random state is restored after generation to avoid modifying
+    the global random state used by the rest of the application.
 
     Args:
-        size: Width and height of the maze.
-        seed: Random seed used for maze generation.
+        size: Maze dimensions as (width, height).
+        seed: Seed used to generate the maze.
 
     Returns:
-        The generated maze as a matrix of integers.
+        A two-dimensional matrix representing the generated maze.
+        Each integer encodes the walls of a cell.
     """
     random_state = random.getstate()
 

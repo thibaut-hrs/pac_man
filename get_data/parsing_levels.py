@@ -9,6 +9,24 @@ def parsing_levels(
     filepath: str | Path,
     config_directory: str | Path | None = None,
 ) -> LevelsData:
+    """Load and validate the level configurations from a JSON file.
+
+    Comment lines beginning with '#' or '//' are ignored.
+    Relative paths can optionally be resolved from a configuration
+    directory.
+
+    Args:
+        filepath: Path to the JSON file containing level configurations.
+        config_directory: Optional directory used to resolve relative paths.
+
+    Returns:
+        A validated LevelsData instance.
+
+    Raises:
+        ValueError: If the file cannot be found, cannot be read, contains
+            invalid JSON or does not match the expected level configuration
+            structure.
+    """
     path = Path(filepath)
 
     # Resolve relative paths from the config directory

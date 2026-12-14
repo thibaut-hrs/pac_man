@@ -3,6 +3,36 @@ from typing import Self
 
 
 class LevelSettings(BaseModel):
+    """Store and validate the configuration of a single game level.
+
+    Attributes:
+        number: Unique level number.
+        size: Maze dimensions as (width, height).
+        maze_color: RGB color used to draw the maze.
+        time_limit: Optional time limit for completing the level.
+        pacgum_ratio: Proportion of eligible cells containing pacgums.
+        player_speed: Optional player movement speed.
+        ghost_speed: Optional initial ghost movement speed.
+        ghost_speed_increase_ratio: Optional ghost speed increase
+            ratio applied between levels.
+        level_time_ratio: Optional ratio used to calculate level duration.
+        cherries_enabled: Whether cherries can spawn.
+        cherry_ratio: Proportion of eligible cells used for cherries.
+        points_per_cherry: Points awarded when collecting a cherry.
+        apples_enabled: Whether apples can spawn.
+        apple_ratio: Proportion of eligible cells used for apples.
+        seconds_per_apple: Time granted when collecting an apple.
+        watermelons_enabled: Whether watermelons can spawn.
+        watermelon_ratio: Proportion of eligible cells used for watermelons.
+        speed_increase_per_watermelon: Speed increase granted by a watermelon.
+        blueberries_enabled: Whether blueberries can spawn.
+        blueberry_ratio: Proportion of eligible cells used for blueberries.
+        grapes_enabled: Whether grapes can spawn.
+        grape_ratio: Proportion of eligible cells used for grapes.
+        bananas_enabled: Whether bananas can spawn.
+        banana_ratio: Proportion of eligible cells used for bananas.
+        bat_enabled: Whether the bat entity is enabled.
+    """
     number: int
     size: tuple[int, int]
     maze_color: tuple[int, int, int] = (0, 128, 0)
@@ -31,6 +61,17 @@ class LevelSettings(BaseModel):
 
     @model_validator(mode="after")
     def validate_settings(self) -> Self:
+        """Validate the configuration values of the level.
+
+        Checks that dimensions, speeds, time limits, ratios and point
+        values satisfy their respective constraints.
+
+        Returns:
+            The validated LevelSettings instance.
+
+        Raises:
+            ValueError: If one or more configuration values are invalid.
+        """
         if self.number <= 0:
             raise ValueError("Level number must be positive")
 
@@ -107,10 +148,27 @@ class LevelSettings(BaseModel):
 
 
 class LevelsData(BaseModel):
+    """Store and validate the configuration of all game levels.
+
+    Attributes:
+        levels: List of configured levels.
+    """
     levels: list[LevelSettings]
 
     @model_validator(mode="after")
     def validate_levels(self) -> Self:
+        """Validate the collection of configured levels.
+
+        Ensures that at least one level exists and that every level
+        has a unique number.
+
+        Returns:
+            The validated LevelsData instance.
+
+        Raises:
+            ValueError: If no levels are configured or if level numbers
+                are not unique.
+        """
         if not self.levels:
             raise ValueError("At least one level must be configured")
 
