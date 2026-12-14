@@ -12,12 +12,25 @@ from utils.check_wall import (
 
 
 class Player:
+    """Represent the player character and manage its movement.
+
+    Handles keyboard input, maze collision detection, movement between
+    cell centers and animation updates.
+    """
     def __init__(
         self, position: tuple[int, int],
         lives: float,
         speed: float,
         assets: dict[str, list[pygame.Surface]]
     ) -> None:
+        """Initialize the player position, lives, speed and animation.
+
+        Args:
+            position: Initial position as a (row, column) tuple.
+            lives: Initial number of player lives.
+            speed: Movement speed in maze cells per second.
+            assets: Animation frames available for each movement direction.
+        """
         self.row, self.col = position
 
         self.x = float(self.col) + 0.5
@@ -54,12 +67,26 @@ class Player:
         ] = {}
 
     def get_current_cell(self) -> tuple[int, int]:
+        """Retrieve the maze cell currently occupied by the player.
+
+        The continuous player coordinates are converted to integer cell
+        coordinates.
+
+        Returns:
+            Current position as a (row, column) tuple.
+        """
         row = int(self.y)
         col = int(self.x)
 
         return row, col
 
     def get_distance_to_next_center(self) -> float:
+        """Calculate the distance to the next cell center.
+
+        Returns:
+            Distance to the next cell center in maze coordinates.
+            Returns 0.0 if no direction is currently selected.
+        """
         if self.direction == "UP":
             return self.y - (self.row - 0.5)
 
@@ -75,6 +102,15 @@ class Player:
         return 0.0
 
     def is_at_cell_center(self) -> bool:
+        """Check whether the player is sufficiently close to a cell center.
+
+        A small tolerance is used to account for floating-point movement
+        calculations.
+
+        Returns:
+            True if the player is within the allowed tolerance of a cell
+            center, False otherwise.
+        """
         target_col = round(self.x - 0.5)
         target_row = round(self.y - 0.5)
 
@@ -92,6 +128,20 @@ class Player:
         col: int,
         direction: str,
     ) -> bool:
+        """Check whether movement is possible from a given maze cell.
+
+        The movement is considered possible if the cell is within the maze
+        boundaries and has no wall in the requested direction.
+
+        Args:
+            maze: Two-dimensional maze representation.
+            row: Row index of the current cell.
+            col: Column index of the current cell.
+            direction: Direction to check ("UP", "DOWN", "LEFT" or "RIGHT").
+
+        Returns:
+            True if movement is possible, False otherwise.
+        """
         if not (0 <= row < len(maze)):
             return False
 
@@ -115,6 +165,11 @@ class Player:
         return False
 
     def move_distance(self, distance: float) -> None:
+        """Move the player by a specified distance in its current direction.
+
+        Args:
+            distance: Distance to move in maze coordinates.
+        """
         if self.direction == "UP":
             self.y -= distance
         elif self.direction == "DOWN":
@@ -129,6 +184,15 @@ class Player:
         maze: list[list[int]],
         delta_time: float,
     ) -> None:
+        """Update the player's position and animation.
+
+        Attempts to change direction at cell centers, checks for walls and
+        moves the player according to the elapsed time since the previous frame.
+
+        Args:
+            maze: Two-dimensional maze representation.
+            delta_time: Time elapsed since the previous update, in seconds.
+        """
         remaining_distance = self.speed * delta_time
         is_moving = False
 
@@ -183,6 +247,14 @@ class Player:
         self,
         event: pygame.event.Event,
     ) -> None:
+        """Process keyboard input to update the player's requested direction.
+
+        Arrow keys and WASD controls are supported. The requested direction
+        is applied later when the player reaches a cell center.
+
+        Args:
+            event: Pygame event to process.
+        """
         if event.type != pygame.KEYDOWN:
             return
 
@@ -199,6 +271,17 @@ class Player:
             self.next_direction = "RIGHT"
 
     def try_turn(self, maze: list[list[int]]) -> bool:
+        """Attempt to change the player's movement direction.
+
+        A turn is only performed when the player is sufficiently close to
+        a cell center and the requested direction is not blocked by a wall.
+
+        Args:
+            maze: Two-dimensional maze representation.
+
+        Returns:
+            True if the player successfully changed direction, False otherwise.
+        """
         if self.next_direction is None:
             return False
 
@@ -239,7 +322,17 @@ class Player:
         offset_x: float,
         offset_y: float,
     ) -> None:
-        """Draw Pac-Man using the current animation frame."""
+        """Draw the player using its current animation frame.
+
+        The sprite is scaled to fit the maze cell. Scaled sprites are cached
+        to avoid repeating the scaling operation.
+
+        Args:
+            screen: Pygame surface on which the player is drawn.
+            cell_size: Size of one maze cell in pixels.
+            offset_x: Horizontal offset of the maze on the screen.
+            offset_y: Vertical offset of the maze on the screen.
+        """
 
         center_x = int(offset_x + self.x * cell_size)
         center_y = int(offset_y + self.y * cell_size)

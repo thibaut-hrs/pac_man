@@ -9,14 +9,27 @@ from game.fruit_collection import FruitCollection
 
 
 class LevelManager:
-    """Manage level creation and game progression."""
+    """Manage level creation, progression and shared game resources.
+
+    Keeps track of level settings, current progression, movement speeds
+    and the fruits unlocked throughout the game.
+    """
 
     def __init__(
         self,
         data: BasicData,
         game_assets: GameAssets
     ) -> None:
+        """Initialize the level manager from the game configuration.
 
+        Args:
+            data: Global game configuration containing level settings,
+                initial speeds and other gameplay parameters.
+            game_assets: Loaded graphical assets used to initialize levels.
+
+        Raises:
+            ValueError: If no level configuration has been loaded.
+        """
         self.data = data
         self.game_assets = game_assets
 
@@ -36,10 +49,30 @@ class LevelManager:
 
     @property
     def has_next_level(self) -> bool:
+        """Check whether another level is available.
+
+        Returns:
+            True if at least one level remains after the current level,
+            False otherwise.
+        """
         return self.level_index + 1 < len(self.levels)
 
     def start(self, lives: float, player_speed: float) -> Level:
-        """Create the first level."""
+        """Initialize the game by creating its first level.
+
+        Resets level progression and fruit collection, then creates the
+        first level using the configured initial settings.
+
+        Args:
+            lives: Number of lives available to the player.
+            player_speed: Initial player movement speed.
+
+        Returns:
+            Newly created first level.
+
+        Raises:
+            ValueError: If no levels are configured.
+        """
 
         if not self.levels:
             raise ValueError("No levels configured")
@@ -67,7 +100,26 @@ class LevelManager:
         ghost_speed: float,
         ghost_speed_increase_ratio: float
     ) -> Level:
-        """Create the next level, preserving remaining lives."""
+        """Create a level from its settings and inherited game parameters.
+
+        Level-specific settings take precedence over the values inherited
+        from the previous level or global configuration. Fruits enabled
+        in the new level are unlocked in the shared fruit collection.
+
+        Args:
+            settings: Configuration settings for the level to create.
+            seed: Random seed used to generate the maze.
+            lives: Number of lives available to the player.
+            player_speed: Player movement speed to use if no level-specific
+                speed is configured.
+            ghost_speed: Ghost movement speed to use if no level-specific
+                speed is configured.
+            ghost_speed_increase_ratio: Rate at which ghost speed increases
+                over time if no level-specific ratio is configured.
+
+        Returns:
+            Newly created level.
+        """
         effective_player_speed = (
             settings.player_speed
             if settings.player_speed is not None
@@ -155,6 +207,17 @@ class LevelManager:
         return self.current_level
 
     def next_level(self) -> Level | None:
+        """Create the next level while preserving remaining game resources.
+
+        Carries over the player's remaining lives, remaining time and current
+        movement speeds. Generates a new random seed for the next maze.
+
+        Returns:
+            Newly created next level, or None if no further level is available.
+
+        Raises:
+            RuntimeError: If no current level has been initialized.
+        """
         if self.current_level is None:
             raise RuntimeError("No current level")
 
