@@ -12,7 +12,7 @@ This section records the project's phases, task statuses and timeline informatio
 | [Phase 2](phases/phase-2.md) | 0 | 0 | 3 |
 | [Phase 3](phases/phase-3.md) | 0 | 0 | 8 |
 | [Phase 4](phases/phase-4.md) | 0 | 0 | 3 |
-| [Phase 5](phases/phase-5.md) | 2 | 0 | 0 |
+| [Phase 5](phases/phase-5.md) | 0 | 1 | 1 |
 
 ## Kanban by phase
 

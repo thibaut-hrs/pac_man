@@ -9,6 +9,22 @@
 | Illia | `ikryvenk` | ... |
 | Thibaut | `thours` | ... |
 
+## Table of works
+
+Parsing of config file: Illia
+Generate a maze and display it: Illia
+Pacgums: Thibault
+Rewrite not existing functions in pygame equivalent in MLX: Thibault
+Make a pacman playble: Thibault
+Make a ghost moving: Illia
+All animation: Thibault
+Different screens: Illia
+Special object: Both
+Bat: Thibault
+Handeling of levels: Thibault
+Documentation: Both
+
+
 ## Shared responsibility
 
 Both teammates should understand the full project well enough to explain it during peer review.
@@ -22,3 +38,7 @@ Both teammates should understand the full project well enough to explain it duri
 - Hold a short team review regularly; agree the cadence together.
 - Communicate in person or on Slack.
 - Push all changes to the [GitHub repository](https://github.com/thibaut-hrs/pac_man).
+
+# Conclusion
+
+We had a fluid connection by slack and sometimes on the campus. We did good our part of job, for that we used different branches and after we merged it in the main. WE were ready to help eache other, we did really a good job
