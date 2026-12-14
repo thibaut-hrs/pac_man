@@ -13,7 +13,7 @@ class Images:
     """
     _assets_dir = get_base_path() / "assets"
 
-    bg_image = pygame.image.load(str(_assets_dir / "background.jpg"))
+    bg_image = pygame.image.load(str(_assets_dir / "background.png"))
     title_img = pygame.image.load(str(_assets_dir / "title.png"))
     mini_pacman_img = pygame.image.load(str(_assets_dir / "pacman.png"))
     empty_heart = pygame.image.load(

@@ -157,6 +157,7 @@ def handle_end_events(
         scores: All list of saved scores of previuos player.
         score_file: Path of the score file where scores are stocked.
     """
+
     if event.type == pygame.KEYDOWN:
         if event.key == pygame.K_RETURN:
             if states.player_name.strip() != "":
@@ -172,7 +173,10 @@ def handle_end_events(
         elif event.key == pygame.K_BACKSPACE:
             states.player_name = states.player_name[:-1]
         else:
-            if event.unicode.isprintable() and len(states.player_name) < 15:
+            if (
+                (event.unicode.isalnum() or event.unicode.isspace())
+                and len(states.player_name) < 15
+            ):
                 states.player_name += event.unicode
 
 
