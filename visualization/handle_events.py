@@ -177,7 +177,10 @@ def handle_end_events(
                 (event.unicode.isalnum() or event.unicode.isspace())
                 and len(states.player_name) < 15
             ):
-                states.player_name += event.unicode
+                if event.unicode.isspace():
+                    states.player_name += " "
+                else:
+                    states.player_name += event.unicode
 
 
 def handle_nextlevel_events(event: pygame.event.Event, states: States) -> None:
