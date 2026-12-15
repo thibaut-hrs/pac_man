@@ -403,7 +403,10 @@ class Level:
             1 + self.ghost_speed_increase_ratio * elapsed_minutes
         )
 
-        self.ghost_speed = self.initial_ghost_speed * multiplier
+        new_speed = self.initial_ghost_speed * multiplier
+        if new_speed > 15:
+            return
+        self.ghost_speed = new_speed
 
         for ghost in self.ghosts:
             ghost.set_speed_multiplier(multiplier)

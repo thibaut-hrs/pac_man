@@ -48,6 +48,8 @@ class Ghost(ABC):
         self.color = color
         self.base_speed = speed
         self.speed = speed
+        if self.speed >= 15:
+            self.speed = 15
 
         self.direction: str | None = None
         self.facing_direction = "RIGHT"

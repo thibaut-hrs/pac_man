@@ -125,12 +125,16 @@ class LevelManager:
             if settings.player_speed is not None
             else player_speed
         )
+        if effective_player_speed > 15:
+            effective_player_speed = 15
 
         effective_ghost_speed = (
             settings.ghost_speed
             if settings.ghost_speed is not None
             else ghost_speed
         )
+        if effective_ghost_speed > 15:
+            effective_ghost_speed = 15
 
         effective_ghost_speed_increase_ratio = (
             settings.ghost_speed_increase_ratio
@@ -148,6 +152,8 @@ class LevelManager:
             (settings.size[0] * settings.size[1])
             / (effective_level_time_ratio * math.sqrt(effective_player_speed))
         )
+        if calculated_time_limit <= 30:
+            calculated_time_limit = 30
 
         self.current_level = Level(
             level_number=settings.number,

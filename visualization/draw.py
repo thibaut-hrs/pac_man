@@ -92,9 +92,12 @@ def draw_score(
         screen: The Pygame surface on which to draw.
         score: The current player score.
     """
+    text = str(score)
+    if len(text) > 9:
+        text = text[:9] + "..."
     draw_text(
         screen,
-        f"Score: {score}",
+        f"Score: {text}",
         20, 20,
         (255, 255, 255),
         scale=4

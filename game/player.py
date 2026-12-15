@@ -39,6 +39,9 @@ class Player:
         self.color = (255, 255, 0)
 
         self.speed = speed
+        if self.speed >= 15:
+            self.speed = 15
+            print("Warning: pac-man speed was set to 15")
 
         self.direction: str | None = None
         self.next_direction: str | None = None
