@@ -68,7 +68,7 @@ class BasicData(BaseModel):
             "points_per_super_pacgum": 50,
             "points_per_ghost": 200,
             "seed": 42,
-            "level_time_ratio": 1.67
+            "level_time_ratio": 1.0
         }
 
         positive_int_fields = {

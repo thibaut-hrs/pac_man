@@ -76,73 +76,147 @@ class LevelSettings(BaseModel):
             raise ValueError("Level number must be positive")
 
         if any((dimension < 8 or dimension > 30) for dimension in self.size):
-            raise ValueError("Level dimensions must be netween 8x8 and 30x30")
+            print(
+                "Warning: Invalid value for 'size'. "
+                "Clamping to default: [15, 15]"
+            )
+            self.size = (15, 15)
 
         if any(not 0 <= channel <= 255 for channel in self.maze_color):
-            raise ValueError("Maze color values must be between 0 and 255")
+            print(
+                "Warning: Invalid value for 'maze_color'. "
+                "Clamping to default: [0, 62, 255]"
+            )
+            self.maze_color = (0, 62, 255)
 
         if self.time_limit is not None and self.time_limit <= 0:
-            raise ValueError("Time limit must be positive")
+            print(
+                "Warning: Invalid value for 'time_limit'. "
+                "Clamping to default: 180"
+            )
+            self.time_limit = 180
 
         if not 0 <= self.pacgum_ratio <= 1:
-            raise ValueError("Pacgum ratio must be between 0 and 1")
+            print(
+                "Warning: Invalid value for 'pacgum_ratio'. "
+                "Clamping to default: 0.5"
+            )
+            self.pacgum_ratio = 0.5
 
-        if self.player_speed is not None and self.player_speed <= 0:
-            raise ValueError("Player speed must be more than 0")
+        if self.player_speed is not None and not 0 < self.player_speed <= 15:
+            print(
+                "Warning: Invalid value for 'player_speed'. "
+                "Clamping to default: 4.0"
+            )
+            self.player_speed = 4.0
 
-        if self.ghost_speed is not None and self.ghost_speed <= 0:
-            raise ValueError("Ghost speed must be more than 0")
+        if self.ghost_speed is not None and not 0 < self.ghost_speed <= 15:
+            print(
+                "Warning: Invalid value for 'ghost_speed'. "
+                "Clamping to default: 3.0"
+            )
+            self.ghost_speed = 3.0
 
         if (
             self.ghost_speed_increase_ratio is not None
             and self.ghost_speed_increase_ratio < 0
         ):
-            raise ValueError("Ghost speed increase ratio cannot be negative")
+            print(
+                "Warning: Invalid value for 'ghost_speed_increase_ratio'. "
+                "Clamping to default: 0.05"
+            )
+            self.ghost_speed_increase_ratio = 0.05
 
         if (
             self.level_time_ratio is not None
             and self.level_time_ratio <= 0
         ):
-            raise ValueError("Level time ratio must be positive")
+            print(
+                "Warning: Invalid value for 'time_ratio'. "
+                "Clamping to default: 1.0"
+            )
+            self.level_time_ratio = 1.0
 
         if not isinstance(self.cherries_enabled, bool):
             raise ValueError("Cherries enabled must be a boolean")
 
         if not 0 <= self.cherry_ratio <= 1:
-            raise ValueError("Cherry ratio must be between 0 and 1")
+            print(
+                "Warning: Invalid value for 'cherry_ratio'. "
+                "Clamping to default: 0.5"
+            )
+            self.cherry_ratio = 0.5
 
         if self.points_per_cherry <= 0:
-            raise ValueError("Points per cherry must be positive")
+            print(
+                "Warning: Invalid value for 'points_per_cherry'. "
+                "Clamping to default: 100"
+            )
+            self.points_per_cherry = 100
 
         if not isinstance(self.apples_enabled, bool):
             raise ValueError("Apples enabled must be a boolean")
 
         if not 0 <= self.apple_ratio <= 1:
-            raise ValueError("Apple ratio must be between 0 and 1")
+            print(
+                "Warning: Invalid value for 'apple_ratio'. "
+                "Clamping to default: 0.5"
+            )
+            self.apple_ratio = 0.5
 
         if self.seconds_per_apple <= 0:
-            raise ValueError("Seconds per apple must be positive")
+            print(
+                "Warning: Invalid value for 'seconds_per_apple'. "
+                "Clamping to default: 15"
+            )
+            self.seconds_per_apple = 15
 
         if not isinstance(self.watermelons_enabled, bool):
             raise ValueError("Watermelons enabled must be a boolean")
 
         if not 0 <= self.watermelon_ratio <= 1:
-            raise ValueError("Watermelon ratio must be between 0 and 1")
+            print(
+                "Warning: Invalid value for 'watermelon_ratio'. "
+                "Clamping to default: 0.5"
+            )
+            self.watermelon_ratio = 0.5
 
         if self.speed_increase_per_watermelon <= 0:
-            raise ValueError("Speed increase per watermelon must be positive")
+            print(
+                "Warning: Invalid value for 'speed_increase_per_watermelon'. "
+                "Clamping to default: 0.02"
+            )
+            self.cherry_ratio = 0.02
 
         if not isinstance(self.blueberries_enabled, bool):
             raise ValueError("blueberries_enabled must be a boolean")
 
         if not 0 <= self.blueberry_ratio <= 1:
-            raise ValueError("blueberry_ratio must be between 0 and 1")
+            print(
+                "Warning: Invalid value for 'blueberry_ratio'. "
+                "Clamping to default: 0.5"
+            )
+            self.blueberry_ratio = 0.5
 
         if not isinstance(self.grapes_enabled, bool):
             raise ValueError("grapes_enabled must be a boolean")
 
         if not 0 <= self.grape_ratio <= 1:
-            raise ValueError("grape_ratio must be between 0 and 1")
+            print(
+                "Warning: Invalid value for 'grape_ratio'. "
+                "Clamping to default: 0.5"
+            )
+            self.grape_ratio = 0.5
+
+        if not isinstance(self.bananas_enabled, bool):
+            raise ValueError("Bananas enabled must be a boolean")
+
+        if not 0 <= self.banana_ratio <= 1:
+            print(
+                "Warning: Invalid value for 'banana_ratio'. "
+                "Clamping to default: 0.5"
+            )
+            self.banana_ratio = 0.5
 
         return self
 

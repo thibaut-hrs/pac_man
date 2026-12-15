@@ -249,7 +249,8 @@ def draw_lives(
     size = int(layout.cell_size * 0.85)
 
     max_hearts = math.ceil(max(start_lives, lives))
-
+    if max_hearts > 20:
+        max_hearts = 20
     for i in range(max_hearts):
         x = int(
             layout.cell_size
@@ -561,7 +562,7 @@ def draw_new_collectible_screen(
         "blueberry": textwrap.dedent("""
             You can now regain your HP!
 
-            But be carefull, this collectible is rare.
+            But be careful, this collectible is rare.
 
             Pick a blueberry to regain half a heart.
         """).strip(),

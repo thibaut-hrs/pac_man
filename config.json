@@ -7,7 +7,7 @@
 	"points_per_ghost": 200,
 	"seed": 42,
 	"player_speed": 2.6,
-    "ghost_speed": 1.23,
+	"ghost_speed": 1.23,
 	"ghost_speed_increase_ratio": 0.03,
 	"level_time_ratio": 0.70
 }

@@ -11,7 +11,7 @@ if __name__ == "__main__":
         basic_data = parsing_config()
         main_visual(basic_data)
     except (EOFError, KeyboardInterrupt):
-        print("Programm interrupted by user", file=stderr)
+        print("Program interrupted by user", file=stderr)
     except (
         json.JSONDecodeError, FileNotFoundError,
         ValidationError, TypeError, ValueError
