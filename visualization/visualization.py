@@ -432,6 +432,18 @@ def main_visual(data: BasicData) -> None:
                 ):
                     level_end_timer = 0.0
 
+                    if states.level_skip:
+                        if (
+                            current_level is not None
+                            and current_level.watermelons.enabled
+                        ):
+                            level_manager.player_speed = (
+                                level_manager.player_speed * 1.05
+                            )
+                        level_manager.ghost_speed = (
+                            level_manager.ghost_speed * 1.20
+                        )
+
                     if level_manager.has_next_level:
                         level_end_destination = states.next_level
                     else:
